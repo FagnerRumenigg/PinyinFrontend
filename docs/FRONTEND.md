@@ -41,8 +41,8 @@ O cliente da interface deve lidar com inicialização, serviço local indisponí
 | Emprestados | Abas Em aberto e Histórico. “Para quem” tem autocomplete e aceita um nome novo. |
 | Quero comprar | Abas **Pendentes**, Realizados e Desistidos. “Já adquiri” cria o exemplar e atualiza o desejo. |
 | Histórico do acervo | Exemplares que saíram, com data e motivo, e opção de restaurar. |
-| Configurações | Tema **Sistema** (padrão, segue o Windows), **Claro** ou **Escuro**, salvo localmente. *Tela a desenhar.* |
-| Erros e sem resultados | Distinguir catálogo indisponível, serviço local indisponível e busca sem resultados. *Telas a desenhar.* |
+| Configurações | Tema **Sistema** (padrão, segue o Windows), **Claro** ou **Escuro**, salvo localmente. [Desenho](desenhos/telas-novas.html). |
+| Erros e sem resultados | Distinguir catálogo indisponível, serviço local indisponível e busca sem resultados. [Desenhos](desenhos/telas-novas.html). |
 
 As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fallback exibe título, autor e editora quando disponíveis, com cor estável entre sessões. Mostrar **Único** para obra avulsa e omitir o volume quando não informado. Distinguir edição e exemplar, inclusive na confirmação de cadastrar outra cópia.
 

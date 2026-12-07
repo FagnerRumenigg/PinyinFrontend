@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca — telas novas</title>
+<style>
+  :root {
+    --bg: #f7f1e7; --surface: #fff9ef; --sidebar: #fff9ef; --text: #183d27; --muted: #6d5a45;
+    --primary: #214e32; --on-primary: #fff9ef; --accent: #bc9255; --selected: #cbd8b4;
+    --side-text: #183d27;
+  }
+  [data-theme="escuro"] {
+    --bg: #121016; --surface: #211b29; --sidebar: #19151f; --text: #f2edf5; --muted: #c2b5cb;
+    --primary: #b89af6; --on-primary: #121016; --accent: #eaa0d2; --selected: #2d2335;
+    --side-text: #f2edf5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 17px/1.45 "Source Serif 4", Cambria, Georgia, serif; background: var(--bg); color: var(--text); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .switcher { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #555; font: 13px system-ui, sans-serif; }
+  .switcher button { border: 0; border-radius: 6px; padding: 6px 12px; background: #ddd; color: #222; }
+  .switcher button[aria-pressed="true"] { background: #fff; font-weight: 700; outline: 2px solid #4aa3ff; }
+  .switcher span { flex: 1; }
+
+  .app { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 52px); }
+  aside { background: var(--sidebar); padding: 24px 9px; }
+  .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 29px; font-weight: 700; padding-bottom: 20px; }
+  .brand svg { width: 56px; height: 44px; }
+  .brand i { width: 135px; height: 2px; background: var(--accent); margin-top: 14px; }
+  nav a { display: flex; align-items: center; gap: 14px; padding: 15px; border-radius: 10px; color: var(--side-text); }
+  nav a.active { background: var(--selected); }
+  main { padding: 18px 40px 40px; min-width: 0; }
+  .top { display: flex; gap: 40px; }
+  .field { display: flex; align-items: center; gap: 12px; flex: 1; border: 1px solid var(--muted); border-radius: 10px; padding: 14px 20px; background: var(--surface); }
+  .field input { border: 0; background: none; flex: 1; outline: none; }
+  .btn { border: 1px solid var(--primary); border-radius: 10px; padding: 12px 24px; background: transparent; color: var(--text); }
+  .btn.primary { background: var(--primary); color: var(--on-primary); }
+  h1 { font-size: 46px; margin-top: 36px; }
+  h2 { font-size: 24px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 20px; }
+  .card { margin-top: 28px; background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; padding: 28px; }
+
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px; }
+  .themes label { display: block; border: 2px solid transparent; outline: 1px solid var(--accent); border-radius: 12px; padding: 14px; cursor: pointer; }
+  .themes label:has(:checked) { border-color: var(--primary); }
+  .themes input { accent-color: var(--primary); margin-right: 8px; }
+  .themes small { display: block; color: var(--muted); }
+  .preview { height: 90px; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--muted); }
+  .preview.light { background: linear-gradient(90deg, #fff9ef 25%, #f7f1e7 25%); }
+  .preview.dark { background: linear-gradient(90deg, #19151f 25%, #121016 25%); }
+  .preview.system { background: linear-gradient(135deg, #f7f1e7 50%, #121016 50%); }
+
+  .state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 70px 20px; }
+  .state > svg { width: 84px; height: 84px; color: var(--accent); stroke-width: 1.2; }
+  .state h2 { font-size: 30px; }
+  .state p { color: var(--muted); max-width: 520px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 12px; }
+
+  .alert { display: flex; gap: 14px; align-items: center; border: 2px solid var(--accent); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+  .alert p { flex: 1; }
+  .card label.title { font-size: 22px; font-weight: 700; display: block; margin-bottom: 8px; }
+  .footer { display: flex; justify-content: flex-end; gap: 14px; margin-top: 28px; }
+
+  .screen { display: none; }
+  .screen.visible { display: block; }
+  .full-screen aside, .full-screen .top { display: none; }
+  .full-screen .app { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+
+<div class="switcher" id="switcher">
+  <button data-screen="configuracoes">Configurações</button>
+  <button data-screen="sem-resultados-acervo">Sem resultados (acervo)</button>
+  <button data-screen="sem-resultados-catalogo">Sem resultados (catálogo)</button>
+  <button data-screen="erro-catalogo">Erro: catálogo</button>
+  <button data-screen="erro-salvar">Erro: ao salvar</button>
+  <button data-screen="erro-abrir">Erro: ao abrir</button>
+  <span></span>
+  <button data-set-theme="claro">Claro</button>
+  <button data-set-theme="escuro">Escuro</button>
+</div>
+
+<svg style="display: none">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2l3 11h10l2-8H7"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 010 7M17 14c3 0 4 3 4 6"/></symbol>
+  <symbol id="history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 9 9 0 00-7 3M4 3v5h5M12 8v5l3 2"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></symbol>
+  <symbol id="offline" viewBox="0 0 24 24"><path d="M7 18a5 5 0 010-10 6 6 0 0111 1 4.5 4.5 0 01-1 9zM4 3l16 18"/></symbol>
+  <symbol id="warning" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.1"/></symbol>
+</svg>
+
+<div class="app">
+  <aside>
+    <div class="brand"><svg><use href="#book"/></svg>Biblioteca<i></i></div>
+    <nav>
+      <a data-nav="biblioteca"><svg><use href="#book"/></svg>Minha biblioteca</a>
+      <a><svg><use href="#layers"/></svg>Coleções</a>
+      <a><svg><use href="#cart"/></svg>Quero comprar</a>
+      <a><svg><use href="#people"/></svg>Emprestados</a>
+      <a><svg><use href="#history"/></svg>Histórico do acervo</a>
+      <a data-nav="configuracoes"><svg><use href="#gear"/></svg>Configurações</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div class="field"><svg><use href="#search"/></svg><input id="search" placeholder="Pesquisar no meu acervo por título ou ISBN"></div>
+      <button class="btn primary">+ Adicionar</button>
+    </div>
+
+    <section class="screen" id="configuracoes" data-nav="configuracoes">
+      <h1>Configurações</h1>
+      <div class="card">
+        <h2>Aparência</h2>
+        <p class="sub">Escolha o tema do aplicativo.</p>
+        <div class="themes">
+          <label><div class="preview system"></div><input type="radio" name="theme" value="sistema" checked>Sistema<small>Acompanha o tema do Windows.</small></label>
+          <label><div class="preview light"></div><input type="radio" name="theme" value="claro">Claro<small>Sempre claro.</small></label>
+          <label><div class="preview dark"></div><input type="radio" name="theme" value="escuro">Escuro<small>Sempre escuro.</small></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="sem-resultados-acervo" data-nav="biblioteca" data-search="Sandman">
+      <h1>Minha biblioteca</h1>
+      <p class="sub">0 resultados para “Sandman”</p>
+      <div class="card state">
+        <svg><use href="#search"/></svg>
+        <h2>Nenhum exemplar encontrado</h2>
+        <p>Confira a escrita ou pesquise pelo ISBN. Se o livro ainda não está no acervo, adicione agora.</p>
+        <div class="actions"><button class="btn">Limpar busca</button><button class="btn primary">Adicionar “Sandman”</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="sem-resultados-catalogo" data-nav="biblioteca">
+      <h1>Adicionar exemplar</h1>
+      <p class="sub">Encontre uma edição e revise os dados antes de adicionar.</p>
+      <div class="card state">
+        <svg><use href="#book"/></svg>
+        <h2>Nada encontrado no catálogo</h2>
+        <p>Nenhuma edição corresponde a “Sandman”. Tente outro título, autor ou ISBN, ou preencha os dados você mesmo.</p>
+        <div class="actions"><button class="btn">Buscar outro termo</button><button class="btn primary">Cadastrar manualmente</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="erro-catalogo" data-nav="biblioteca">
+      <h1>Adicionar exemplar</h1>
+      <p class="sub">Encontre uma edição e revise os dados antes de adicionar.</p>
+      <div class="card state">
+        <svg><use href="#offline"/></svg>
+        <h2>Catálogo indisponível</h2>
+        <p>Não foi possível consultar o catálogo online. Verifique sua internet. O cadastro manual funciona sem conexão.</p>
+        <div class="actions"><button class="btn">Tentar novamente</button><button class="btn primary">Cadastrar manualmente</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="erro-salvar" data-nav="biblioteca">
+      <h1>Adicionar exemplar</h1>
+      <p class="sub">Comece pelo título. Os detalhes podem ficar para depois.</p>
+      <div class="card">
+        <div class="alert" role="alert">
+          <svg><use href="#warning"/></svg>
+          <p><strong>Não foi possível salvar.</strong> O que você preencheu continua aqui.</p>
+        </div>
+        <label class="title" for="titulo">Título *</label>
+        <div class="field"><input id="titulo" value="Sandman: Prelúdios e Noturnos"></div>
+        <div class="footer"><button class="btn">Cancelar</button><button class="btn primary">Tentar novamente</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="erro-abrir" data-full-screen>
+      <div class="state">
+        <svg><use href="#warning"/></svg>
+        <h2>Não foi possível abrir sua biblioteca</h2>
+        <p>O serviço local do aplicativo não respondeu. Tente novamente. Se continuar, feche e abra o aplicativo.</p>
+        <div class="actions"><button class="btn">Fechar</button><button class="btn primary">Tentar novamente</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const screens = document.querySelectorAll('.screen');
+  const themeButtons = document.querySelectorAll('[data-set-theme]');
+  const screenButtons = document.querySelectorAll('[data-screen]');
+
+  function press(buttons, isActive) {
+    buttons.forEach(button => button.setAttribute('aria-pressed', isActive(button)));
+  }
+
+  function showScreen(id) {
+    const screen = document.getElementById(id);
+    screens.forEach(item => item.classList.toggle('visible', item === screen));
+    document.body.classList.toggle('full-screen', 'fullScreen' in screen.dataset);
+    document.querySelectorAll('nav a').forEach(link =>
+      link.classList.toggle('active', link.dataset.nav === screen.dataset.nav));
+    document.getElementById('search').value = screen.dataset.search ?? '';
+    press(screenButtons, button => button.dataset.screen === id);
+  }
+
+  function showTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    press(themeButtons, button => button.dataset.setTheme === theme);
+  }
+
+  screenButtons.forEach(button => button.addEventListener('click', () => showScreen(button.dataset.screen)));
+  themeButtons.forEach(button => button.addEventListener('click', () => showTheme(button.dataset.setTheme)));
+
+  const params = new URLSearchParams(location.search);
+  showScreen(params.get('tela') ?? 'configuracoes');
+  showTheme(params.get('tema') ?? 'claro');
+</script>
+</body>
+</html>
