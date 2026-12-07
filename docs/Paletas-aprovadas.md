@@ -4,11 +4,20 @@
 
 | Uso | Modo claro | Modo escuro |
 |---|---|---|
-| Fundo | #F7F1E7 | #121016 |
-| Superfícies e páginas | #FFF9EF | #211B29 |
-| Texto principal | #183D27 | #F2EDF5 |
-| Ações principais | #214E32 | #B89AF6 |
-| Detalhes decorativos | #BC9255 | #EAA0D2 |
+| Fundo | #C4C4C1 | #121016 |
+| Superfícies e páginas | #D7D7D4 | #211B29 |
+| Texto principal | #1D1D1B | #F2EDF5 |
+| Ações principais | #F0C032 | #B89AF6 |
+| Detalhes decorativos | #6E5300 | #EAA0D2 |
+
+## Cores auxiliares do modo claro
+
+- Menu lateral: #2C2C2A
+- Texto do menu: #ECECEA
+- Texto secundário: #43433F
+- Texto sobre botão amarelo e item selecionado: #1F1900
+
+As imagens em [telas/](telas/) usam a paleta verde anterior; no tema claro, valem para o layout.
 
 ## Cores auxiliares do modo escuro
 
@@ -19,7 +28,7 @@
 
 ## Direção visual
 
-Modo claro: creme, marfim, verde profundo e madeira quente.
+Modo claro (grafite e amarelo): cinzas neutros, menu grafite, um único destaque amarelo e a madeira da estante.
 Modo escuro: preto ameixa, superfícies roxas discretas, violeta nas ações e rosa pontual nos detalhes. Sem brilho neon.
 As capas preservam suas cores originais em ambos os temas.
 Sem títulos abaixo das prateleiras. Quando não há imagem, a capa padrão apresenta título e, se cadastrados, autor e editora.
