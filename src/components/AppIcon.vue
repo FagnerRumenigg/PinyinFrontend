@@ -1,0 +1,36 @@
+<script setup lang="ts">
+const PATHS = {
+  book: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',
+  layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+  cart: 'M3 4h2l3 11h10l2-8H7M9 18v1M17 18v1',
+  people:
+    'M9 4.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 010 7M17 14c3 0 4 3 4 6',
+  history: 'M4 12a8 8 0 108-8 9 9 0 00-7 3M4 3v5h5M12 8v5l3 2',
+  gear: 'M12 9a3 3 0 110 6 3 3 0 010-6zM12 5a7 7 0 110 14 7 7 0 010-14zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+  search: 'M10 3a7 7 0 110 14 7 7 0 010-14zM15 15l6 6',
+  plus: 'M12 5v14M5 12h14',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+defineProps<{ name: IconName }>()
+</script>
+
+<template>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path :d="PATHS[name]" />
+  </svg>
+</template>
+
+<style scoped>
+svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>

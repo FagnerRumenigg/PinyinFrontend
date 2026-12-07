@@ -10,7 +10,7 @@ onMounted(load)
 </script>
 
 <template>
-  <main>
+  <section>
     <h1>Minha biblioteca</h1>
 
     <p v-if="isLoading">Carregando…</p>
@@ -22,5 +22,5 @@ onMounted(load)
     <ul v-else>
       <li v-for="copy in copies" :key="copy.id">{{ copy.title }}</li>
     </ul>
-  </main>
+  </section>
 </template>
