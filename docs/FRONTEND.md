@@ -2,7 +2,7 @@
 
 Documento 2 de 2 · Proposta para revisão
 
-Complementa o [BACKEND.md](https://github.com/FagnerRumenigg/PinyinBackend/blob/main/docs/BACKEND.md). O produto é um app desktop Windows de acervo pessoal para livros, HQs e mangás. Consultar o acervo, cadastrar manualmente e organizar exemplares funciona offline. A consulta opcional ao catálogo externo depende de internet. As telas aprovadas estão em [telas/](telas/). **Quando este documento e as telas divergirem, valem as telas.**
+Complementa o [BACKEND.md](https://github.com/FagnerRumenigg/PinyinBackend/blob/main/docs/BACKEND.md). O produto é um app desktop Windows de acervo pessoal para livros, HQs e mangás. Consultar o acervo, cadastrar manualmente e organizar exemplares funciona offline. A consulta opcional ao catálogo externo depende de internet. As telas aprovadas estão em [telas/](telas/). **Pinyin** é o nome do projeto; na interface o aplicativo se chama **Biblioteca**. **Quando este documento e as telas divergirem, valem as telas.**
 
 ## Stack proposta
 
@@ -20,12 +20,12 @@ Electron é o ponto de partida. Tauri entra na comparação caso tamanho do inst
 
 ## Integração local e ordem de trabalho
 
-1. **IntelliJ primeiro.** Subir Spring Boot no IntelliJ com perfil dev e PostgreSQL local. Rodar o front com Vite no navegador. Um proxy exclusivo de desenvolvimento encaminha a API ao Spring Boot em loopback. Validar o fluxo real de cadastrar só com título, listar, buscar e abrir o exemplar.
+1. **IntelliJ primeiro.** Subir Spring Boot no IntelliJ com perfil dev e um banco SQLite local. Rodar o front com Vite no navegador. Um proxy exclusivo de desenvolvimento encaminha a API ao Spring Boot em loopback. Validar o fluxo real de cadastrar só com título, listar, buscar e abrir o exemplar.
 2. **Janela desktop.** Carregar o mesmo renderer em Electron e testar seleção de arquivo, teclado e temas. Enquanto o empacotamento estiver em prova, o back-end pode continuar iniciado pelo IntelliJ.
-3. **Instalação Windows.** Com o primeiro fluxo integrado funcionando, validar cedo o pacote em Windows limpo. Em produção, o processo principal do Electron inicia PostgreSQL e Java, espera a confirmação de prontidão após as migrações e gerencia o encerramento. A instalação precisa funcionar offline e preservar o diretório de dados em atualizações.
+3. **Instalação Windows.** Com o primeiro fluxo integrado funcionando, validar cedo o pacote em Windows limpo. Em produção, o processo principal do Electron inicia o Java, espera a confirmação de prontidão após as migrações e gerencia o encerramento. A instalação precisa funcionar offline e preservar o diretório de dados em atualizações.
 4. **Demais fluxos.** Integrar coleções, empréstimos, desejos e histórico do acervo.
 
-No pacote, o renderer carrega recursos locais. O processo principal conhece a porta e o token de sessão da API e faz as chamadas autenticadas ao Spring Boot. O preload expõe operações de domínio restritas e valida as entradas no IPC. Manter isolamento de contexto, sandbox e integração Node desativada no renderer. Evitar expor IPC genérico, acesso arbitrário ao disco ou credenciais do banco. O PostgreSQL é acessado pelo Spring Boot. [1][6]
+No pacote, o renderer carrega recursos locais. O processo principal conhece a porta e o token de sessão da API e faz as chamadas autenticadas ao Spring Boot. O preload expõe operações de domínio restritas e valida as entradas no IPC. Manter isolamento de contexto, sandbox e integração Node desativada no renderer. Evitar expor IPC genérico, acesso arbitrário ao disco ou credenciais do banco. O banco SQLite é acessado somente pelo Spring Boot. [1][6]
 
 O cliente da interface deve lidar com inicialização, serviço local indisponível e falha do catálogo como estados distintos. Manter dados do formulário em falhas recuperáveis. Bloquear o botão durante o envio e aguardar a resposta da API antes de confirmar empréstimo, aquisição, remoção ou movimentação. O back-end garante as transações e a proteção contra reenvios.
 
@@ -65,7 +65,7 @@ Fechar diálogos com Escape e devolver o foco à origem. Validar janelas menores
 - Mostrar falhas da API local sem perder o formulário.
 - Executar no navegador com o Spring Boot iniciado no IntelliJ. Depois, repetir o fluxo no pacote de teste do Windows sem dependências pré-instaladas.
 
-A tecnologia do instalador e a integração com os processos Java e PostgreSQL são decisões a validar na prática. A stack é uma proposta de entrada para implementação futura.
+A tecnologia do instalador e a integração com o processo Java são decisões a validar na prática. A stack é uma proposta de entrada para implementação futura.
 
 ## Referências
 
