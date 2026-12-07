@@ -1,6 +1,15 @@
 import { createApp } from 'vue'
+
+import '@fontsource-variable/source-serif-4'
+import './assets/theme.css'
+import './assets/base.css'
+
 import App from './App.vue'
+import { useTheme } from './composables/useTheme'
 import router from './router'
+
+// Applied before mounting so the window does not flash the wrong theme
+useTheme()
 
 const app = createApp(App)
 

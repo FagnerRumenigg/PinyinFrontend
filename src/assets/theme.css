@@ -1,0 +1,26 @@
+/* Approved palettes: docs/Paletas-aprovadas.md */
+:root {
+  color-scheme: light;
+  --color-background: #f7f1e7;
+  --color-surface: #fff9ef;
+  --color-sidebar: #fff9ef;
+  --color-text: #183d27;
+  --color-text-muted: #6d5a45;
+  --color-primary: #214e32;
+  --color-on-primary: #fff9ef;
+  --color-accent: #bc9255;
+  --color-selected: #cbd8b4;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #121016;
+  --color-surface: #211b29;
+  --color-sidebar: #19151f;
+  --color-text: #f2edf5;
+  --color-text-muted: #c2b5cb;
+  --color-primary: #b89af6;
+  --color-on-primary: #121016;
+  --color-accent: #eaa0d2;
+  --color-selected: #2d2335;
+}
