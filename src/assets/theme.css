@@ -1,0 +1,33 @@
+/* Approved palettes: docs/Paletas-aprovadas.md */
+:root {
+  color-scheme: light;
+  --color-background: #c4c4c1;
+  --color-surface: #d7d7d4;
+  --color-sidebar: #2c2c2a;
+  --color-sidebar-text: #ececea;
+  --color-text: #1d1d1b;
+  --color-text-muted: #43433f;
+  --color-primary: #f0c032;
+  --color-on-primary: #1f1900;
+  --color-accent: #6e5300;
+  --color-selected: #f0c032;
+  --color-selected-text: #1f1900;
+  /* Marks the chosen option; the yellow alone is too faint on light grey */
+  --color-emphasis: #6e5300;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #121016;
+  --color-surface: #211b29;
+  --color-sidebar: #19151f;
+  --color-sidebar-text: #f2edf5;
+  --color-text: #f2edf5;
+  --color-text-muted: #c2b5cb;
+  --color-primary: #b89af6;
+  --color-on-primary: #121016;
+  --color-accent: #eaa0d2;
+  --color-selected: #2d2335;
+  --color-selected-text: #f2edf5;
+  --color-emphasis: #b89af6;
+}
