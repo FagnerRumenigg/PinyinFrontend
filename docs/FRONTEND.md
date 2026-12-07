@@ -18,6 +18,36 @@ Complementa o [BACKEND.md](https://github.com/FagnerRumenigg/PinyinBackend/blob/
 
 Electron é o ponto de partida. Tauri entra na comparação caso tamanho do instalador ou consumo de memória se torne um problema medido. No Windows, Tauri usa WebView2 e adiciona requisitos de ferramentas nativas ao desenvolvimento. [5]
 
+## Arquitetura
+
+Em camadas, com a mesma lógica do back-end:
+
+```text
+view ──► composable ──► api ──► back-end
+  └──► components
+```
+
+| Pasta em `src` | Responsabilidade | Equivalente no back-end |
+|---|---|---|
+| `views` | Uma por tela: monta a página e reage ao usuário. | `controller` |
+| `components` | Peças reutilizáveis, como capa, botão e menu. | — |
+| `composables` | Lógica das telas: carregar, salvar e tratar erros. | `service` |
+| `api` | Única parte que fala com o back-end. | `repository` |
+| `types` | Formato dos dados que vão e voltam. | `dto` |
+| `router` | Qual URL abre qual tela. | `config` |
+| `assets` | Temas, fontes e ícones. | — |
+
+Regras:
+
+- Componentes não chamam o back-end direto; passam por composable e `api`.
+- Código em inglês e textos da interface em português.
+- Componentes pequenos, com uma responsabilidade, em `<script setup>` com TypeScript e estilo `scoped`.
+- CSS próprio, com as paletas em variáveis; sem biblioteca de componentes.
+- Sem estado global (Pinia) até haver necessidade.
+- Testes com Vitest e Vue Test Utils; ESLint e Prettier padronizam o código.
+
+O navegador não conhece o token da API. No desenvolvimento, o proxy do Vite o acrescenta, lendo um `.env` sem valores padrão. No app instalado, o processo principal do Electron faz esse papel, e só a pasta `api` muda.
+
 ## Integração local e ordem de trabalho
 
 1. **IntelliJ primeiro.** Subir Spring Boot no IntelliJ com perfil dev e um banco SQLite local. Rodar o front com Vite no navegador. Um proxy exclusivo de desenvolvimento encaminha a API ao Spring Boot em loopback. Validar o fluxo real de cadastrar só com título, listar, buscar e abrir o exemplar.

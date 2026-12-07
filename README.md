@@ -2,7 +2,35 @@
 
 Interface do Pinyin, um aplicativo desktop para organizar livros, HQs e mangás: acervo, coleções, empréstimos e lista de compras.
 
-**Situação:** em planejamento, ainda sem código.
+**Situação:** início do MVP 1.
+
+## Como rodar
+
+Requer o Node 26 (veja `.node-version`) e o [back-end](https://github.com/FagnerRumenigg/PinyinBackend) rodando.
+
+Copie o `.env.example` para `.env`, na raiz do projeto, e preencha:
+
+| Variável | Para que serve | Exemplo |
+|---|---|---|
+| `PINYIN_API_URL` | Endereço do back-end | `http://127.0.0.1:8092` |
+| `PINYIN_API_TOKEN` | O mesmo token configurado no back-end | — |
+
+Não há valores padrão. O token é usado só pelo proxy do Vite e não chega ao navegador.
+
+```bash
+npm install
+npm run dev
+```
+
+## Verificações
+
+```bash
+npm run test:unit
+npm run build
+npm run lint
+```
+
+No Windows, rode os testes a partir de um caminho com a letra do disco em maiúscula (`C:\`); com `c:\`, o Vitest falha ao carregar.
 
 | Claro | Escuro |
 |---|---|
