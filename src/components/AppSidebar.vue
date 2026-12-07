@@ -25,6 +25,7 @@ import AppIcon from './AppIcon.vue'
 aside {
   padding: 24px 9px;
   background: var(--color-sidebar);
+  color: var(--color-sidebar-text);
 }
 
 .brand {
@@ -56,12 +57,17 @@ a {
   gap: 14px;
   padding: 15px;
   border-radius: 10px;
-  color: var(--color-text);
+  color: inherit;
   text-decoration: none;
+}
+
+a:focus-visible {
+  outline-color: var(--color-sidebar-text);
 }
 
 a.router-link-exact-active {
   background: var(--color-selected);
+  color: var(--color-selected-text);
   font-weight: 600;
 }
 </style>

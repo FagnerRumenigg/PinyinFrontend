@@ -66,7 +66,7 @@ legend {
 }
 
 .option:has(:checked) {
-  border-color: var(--color-primary);
+  border-color: var(--color-emphasis);
 }
 
 .option:has(:focus-visible) {
@@ -75,7 +75,7 @@ legend {
 
 input {
   margin-right: 8px;
-  accent-color: var(--color-primary);
+  accent-color: var(--color-emphasis);
 }
 
 small {
@@ -90,11 +90,11 @@ small {
 
 /* Miniatures show each theme, so they do not follow the current one */
 .preview.system {
-  background: linear-gradient(135deg, #f7f1e7 50%, #121016 50%);
+  background: linear-gradient(135deg, #c4c4c1 50%, #121016 50%);
 }
 
 .preview.light {
-  background: linear-gradient(90deg, #fff9ef 25%, #f7f1e7 25%);
+  background: linear-gradient(90deg, #2c2c2a 25%, #c4c4c1 25%);
 }
 
 .preview.dark {
