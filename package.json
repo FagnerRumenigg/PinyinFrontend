@@ -4,6 +4,7 @@
   "description": "Biblioteca: acervo pessoal de livros, HQs e mangás",
   "author": "Pinyin",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "main": "dist-electron/main.cjs",
   "scripts": {
