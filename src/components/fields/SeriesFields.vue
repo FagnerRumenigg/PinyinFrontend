@@ -13,7 +13,7 @@ const draft = defineModel<CopyDraft>({ required: true })
 defineProps<{ errors: FieldErrors }>()
 const emit = defineEmits<{ filled: [] }>()
 
-const { suggestions, notice, suggest, applyChosen } = useSeriesAutofill(() => draft.value)
+const { options, notice, suggest, applyChosen } = useSeriesAutofill(() => draft.value)
 
 async function chooseSeries() {
   if (await applyChosen()) {
@@ -37,7 +37,7 @@ async function chooseSeries() {
         @change="chooseSeries"
       />
       <datalist id="series-options">
-        <option v-for="series in suggestions" :key="series.name" :value="series.name" />
+        <option v-for="series in options" :key="series.name" :value="series.name" />
       </datalist>
       <p v-if="errors.series" class="error">{{ errors.series }}</p>
       <p v-else-if="notice" class="hint" role="status">{{ notice }}</p>

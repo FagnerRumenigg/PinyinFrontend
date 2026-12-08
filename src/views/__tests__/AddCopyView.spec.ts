@@ -137,7 +137,6 @@ describe('AddCopyView', () => {
       await flushPromises()
 
       expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/series?query=locke+%26+key')
-      expect(form.wrapper.get('datalist option').attributes('value')).toBe('Locke & Key')
       expect(valueOf(form, 'series')).toBe('Locke & Key')
       expect(valueOf(form, 'authors')).toBe('Joe Hill; Gabriel Rodríguez')
       expect(valueOf(form, 'type')).toBe('COMIC')
@@ -146,6 +145,20 @@ describe('AddCopyView', () => {
         'Preenchido a partir de Locke & Key: autores, tipo, idioma.',
       )
       expect(form.wrapper.get('details').attributes('open')).toBeDefined()
+    })
+
+    it('closes the suggestions once a series is chosen', async () => {
+      respondWith([SERIES], 200)
+      const form = await openForm()
+      const options = () => form.wrapper.findAll('datalist option')
+
+      await form.fill('series', 'Lock')
+      await flushPromises()
+      expect(options().map((option) => option.attributes('value'))).toEqual(['Locke & Key'])
+
+      await form.fill('series', 'Locke & Key')
+      await flushPromises()
+      expect(options()).toHaveLength(0)
     })
 
     it('leaves a new series as typed', async () => {

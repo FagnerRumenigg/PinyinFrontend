@@ -1,4 +1,4 @@
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import { ApiError } from '@/api/ApiError'
 import { searchSeries } from '@/api/seriesApi'
@@ -15,6 +15,12 @@ export function useSeriesAutofill(draft: () => CopyDraft) {
   const notice = ref<string | null>(null)
   let latestRequest = 0
   let pending = Promise.resolve()
+
+  // Once the field holds a saved name the choice is made, and the browser must close the list
+  const options = computed(() => {
+    const isChosen = suggestions.value.some((series) => series.name === draft().series)
+    return isChosen ? [] : suggestions.value
+  })
 
   function suggest() {
     pending = load(draft().series)
@@ -55,7 +61,7 @@ export function useSeriesAutofill(draft: () => CopyDraft) {
     return true
   }
 
-  return { suggestions, notice, suggest, applyChosen }
+  return { options, notice, suggest, applyChosen }
 }
 
 function comparable(text: string): string {
