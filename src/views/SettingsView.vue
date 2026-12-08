@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UpdateSettings from '@/components/UpdateSettings.vue'
 import { useTheme } from '@/composables/useTheme'
 import type { ThemePreference } from '@/types/theme'
 
@@ -36,6 +37,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
       </div>
     </fieldset>
   </section>
+
+  <UpdateSettings />
 </template>
 
 <style scoped>
