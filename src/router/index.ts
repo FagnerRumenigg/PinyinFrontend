@@ -5,6 +5,7 @@ import AddCopyView from '@/views/AddCopyView.vue'
 import ComingSoonView from '@/views/ComingSoonView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
+import HistoryView from '@/views/HistoryView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
@@ -12,6 +13,7 @@ import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
+  history: HistoryView,
   settings: SettingsView,
 }
 
