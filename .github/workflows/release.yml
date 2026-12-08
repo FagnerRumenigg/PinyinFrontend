@@ -1,0 +1,115 @@
+# When main has a version without a release, builds the installer and leaves a draft.
+# The draft is invisible to the installed applications until someone publishes it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      # Drafts are only listed to who can write
+      contents: write
+    outputs:
+      number: ${{ steps.read.outputs.number }}
+      is_new: ${{ steps.read.outputs.is_new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(jq -r .version package.json)
+          releases=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')
+          if grep -qx "v$number" <<< "$releases"; then is_new=false; else is_new=true; fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "is_new=$is_new" >> "$GITHUB_OUTPUT"
+          echo "Versão $number, release nova: $is_new"
+
+  # Runs the code of the dependencies, so it only has read access
+  build:
+    needs: version
+    if: needs.version.outputs.is_new == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: PinyinFrontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: PinyinFrontend
+          persist-credentials: false
+      # The installer script expects the back-end in the folder beside
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FagnerRumenigg/PinyinBackend
+          path: PinyinBackend
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: PinyinFrontend/.node-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: microsoft
+          java-version: '25'
+      - run: npm ci
+      - name: Lint
+        run: |
+          npx oxlint .
+          npx eslint .
+      - name: Testes do front-end
+        run: npm run test:unit -- --run
+      - name: Conferência de tipos
+        run: npm run type-check
+      - name: Testes do back-end e instalador
+        run: npm run dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          if-no-files-found: error
+          # Already compressed
+          compression-level: 0
+          path: |
+            PinyinFrontend/release/Biblioteca-Setup.exe
+            PinyinFrontend/release/Biblioteca-Setup.exe.blockmap
+            PinyinFrontend/release/latest.yml
+
+  draft:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.number }}
+        run: |
+          hash=$(sha256sum Biblioteca-Setup.exe | cut -d' ' -f1)
+          cat > notes.md <<NOTES
+          **Página de download:** https://fagnerrumenigg.github.io/PinyinFrontendDownloadPage/
+
+          Windows 11, 64 bits. O instalador não tem assinatura digital: se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
+
+          SHA-256 de \`Biblioteca-Setup.exe\`:
+
+          \`\`\`
+          $hash
+          \`\`\`
+          NOTES
+          gh release create "v$VERSION" Biblioteca-Setup.exe Biblioteca-Setup.exe.blockmap latest.yml \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "Biblioteca $VERSION" --notes-file notes.md --generate-notes
