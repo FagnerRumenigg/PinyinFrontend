@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
 import BookShelf from '@/components/BookShelf.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
+import ErrorNotice from '@/components/ErrorNotice.vue'
 import NoResults from '@/components/NoResults.vue'
 import { useCopies } from '@/composables/useCopies'
 import { searchTerm } from '@/router/search'
@@ -67,7 +68,9 @@ load(term.value)
     <div class="status">
       <p v-if="isLoading" role="status">Carregando…</p>
       <template v-else-if="errorMessage">
-        <p class="error" role="alert">{{ errorMessage }}</p>
+        <ErrorNotice>
+          <p>{{ errorMessage }}</p>
+        </ErrorNotice>
         <button type="button" class="button" @click="retry">Tentar novamente</button>
       </template>
       <button v-else-if="hasMore" type="button" class="button" @click="loadMore">

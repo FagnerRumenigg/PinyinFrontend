@@ -3,13 +3,17 @@ import { RouterLink } from 'vue-router'
 
 import { libraryLocation } from '@/router/search'
 
+import ErrorNotice from './ErrorNotice.vue'
+
 defineProps<{ message: string }>()
 defineEmits<{ retry: [] }>()
 </script>
 
 <template>
   <div class="card failure">
-    <p class="error" role="alert">{{ message }}</p>
+    <ErrorNotice>
+      <p>{{ message }}</p>
+    </ErrorNotice>
     <div class="actions">
       <RouterLink :to="libraryLocation()" class="button">Voltar à biblioteca</RouterLink>
       <button type="button" class="button primary" @click="$emit('retry')">Tentar novamente</button>

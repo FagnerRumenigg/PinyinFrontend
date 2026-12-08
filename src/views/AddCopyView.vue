@@ -20,13 +20,22 @@ const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission(create
 
 const previewAuthor = computed(() => splitAuthors(draft.value.authors).join(', '))
 
+// "Tentar novamente" repeats the action that failed
+let isRegisteringAnother = false
+
+function submitForm() {
+  return errorMessage.value && isRegisteringAnother ? addAndStartAnother() : addAndLeave()
+}
+
 async function addAndLeave() {
+  isRegisteringAnother = false
   if (await submit(draft.value)) {
     await router.push('/')
   }
 }
 
 async function addAndStartAnother() {
+  isRegisteringAnother = true
   savedTitle.value = null
   const saved = await submit(draft.value)
   if (saved) {
@@ -50,7 +59,7 @@ async function addAndStartAnother() {
 
   <p v-if="savedTitle" class="card saved" role="status">“{{ savedTitle }}” foi adicionado.</p>
 
-  <form class="card" novalidate @submit.prevent="addAndLeave">
+  <form class="card" novalidate @submit.prevent="submitForm">
     <FormStatus :message="errorMessage" />
 
     <fieldset class="plain" :disabled="isSaving">
@@ -69,7 +78,9 @@ async function addAndStartAnother() {
         <button type="button" class="button another" @click="addAndStartAnother">
           Adicionar e cadastrar outro
         </button>
-        <button type="submit" class="button primary">Adicionar ao acervo</button>
+        <button type="submit" class="button primary">
+          {{ errorMessage ? 'Tentar novamente' : 'Adicionar ao acervo' }}
+        </button>
       </div>
     </fieldset>
   </form>
