@@ -41,6 +41,10 @@ O aplicativo instalado:
 - inicia o back-end numa porta livre, com um token novo a cada abertura, e o encerra ao fechar;
 - guarda o banco (`pinyin.db`) e o log (`logs/backend.log`) em `%APPDATA%\Biblioteca`, mantidos em atualizações e na desinstalação.
 
+### Atualização automática
+
+O app instalado procura versões novas no [GitHub Releases](https://github.com/FagnerRumenigg/PinyinFrontend/releases) ao abrir e em **Configurações**. Nada é baixado ou instalado sem confirmação. A release precisa conter o `Biblioteca-Setup.exe`, o `Biblioteca-Setup.exe.blockmap` e o `latest.yml` gerados pelo `npm run dist`.
+
 O instalador não tem assinatura digital, então o Windows avisa que o editor é desconhecido.
 
 ## Verificações
