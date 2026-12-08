@@ -84,6 +84,20 @@ export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
   return filled
 }
 
+/** The form for the next copy: inside a series, what is shared stays and the volume advances. */
+export function nextDraft(saved: CopyDraft): CopyDraft {
+  if (!saved.series.trim()) {
+    return emptyDraft()
+  }
+  const { series, authors, type, publisher, language, format } = saved
+  const next = { ...emptyDraft(), series, authors, type, publisher, language, format }
+  if (saved.volumeKind === 'numbered') {
+    next.volumeKind = 'numbered'
+    next.volumeNumber = String(Number(saved.volumeNumber) + 1)
+  }
+  return next
+}
+
 function joinAuthors(authors: string[]): string {
   return authors.join(`${AUTHOR_SEPARATOR} `)
 }

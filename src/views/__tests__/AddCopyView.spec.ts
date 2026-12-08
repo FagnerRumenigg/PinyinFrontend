@@ -169,6 +169,31 @@ describe('AddCopyView', () => {
       expect(valueOf(form, 'series')).toBe('Uzumaki')
       expect(form.wrapper.find('datalist option').exists()).toBe(false)
     })
+
+    it('prepares the next volume when registering another one', async () => {
+      vi.stubGlobal('fetch', async (path: string) =>
+        path.startsWith('/api/series')
+          ? new Response('[]')
+          : new Response(JSON.stringify({ id: 1, title: 'Bem-vindo a Lovecraft' }), {
+              status: 201,
+            }),
+      )
+      const form = await openForm()
+      await form.fill('title', 'Bem-vindo a Lovecraft')
+      await form.fill('series', 'Locke & Key')
+      await form.wrapper.get('input[value="numbered"]').setValue()
+      await form.fill('volumeNumber', '1')
+      await form.fill('publisher', 'Panini')
+      await form.fill('isbn', '9788576573135')
+
+      await form.wrapper.get('.another').trigger('click')
+      await flushPromises()
+
+      expect(form.titleValue()).toBe('')
+      expect(valueOf(form, 'volumeNumber')).toBe('2')
+      expect(valueOf(form, 'publisher')).toBe('Panini')
+      expect(valueOf(form, 'isbn')).toBe('')
+    })
   })
 
   it('shows each error of the back-end under its field', async () => {
