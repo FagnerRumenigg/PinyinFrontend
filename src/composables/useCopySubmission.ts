@@ -1,21 +1,21 @@
 import { ref, shallowRef } from 'vue'
 
 import { ApiError } from '@/api/ApiError'
-import { createCopy } from '@/api/copiesApi'
-import type { Copy } from '@/types/copy'
+import type { Copy, CopyRequest } from '@/types/copy'
 
 import { isMissingVolumeNumber, toRequest, type CopyDraft } from './copyDraft'
 
 /** Messages by form field. */
 export type FieldErrors = Record<string, string>
 
-export function useCopyRegistration() {
+/** State of sending the form, either to register or to change a copy. */
+export function useCopySubmission(send: (request: CopyRequest) => Promise<Copy>) {
   const isSaving = ref(false)
   const errorMessage = ref<string | null>(null)
   const fieldErrors = shallowRef<FieldErrors>({})
 
   /** Returns the saved copy, or null when nothing was saved. */
-  async function register(draft: CopyDraft): Promise<Copy | null> {
+  async function submit(draft: CopyDraft): Promise<Copy | null> {
     if (isSaving.value) {
       return null
     }
@@ -28,7 +28,7 @@ export function useCopyRegistration() {
 
     isSaving.value = true
     try {
-      return await createCopy(toRequest(draft))
+      return await send(toRequest(draft))
     } catch (error) {
       if (!(error instanceof ApiError)) {
         throw error
@@ -50,5 +50,5 @@ export function useCopyRegistration() {
     }
   }
 
-  return { isSaving, errorMessage, fieldErrors, register }
+  return { isSaving, errorMessage, fieldErrors, submit }
 }
