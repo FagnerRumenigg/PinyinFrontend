@@ -1,23 +1,19 @@
 import type { Copy, CopyPage, CopyRequest } from '@/types/copy'
 
-import { getJson, postJson, putJson } from './httpClient'
+import { backend } from './activeBackend'
 
 export function listCopies(page = 0, query = ''): Promise<CopyPage> {
-  const params = new URLSearchParams({ page: String(page) })
-  if (query.trim()) {
-    params.set('query', query.trim())
-  }
-  return getJson<CopyPage>(`/copies?${params}`)
+  return backend.listCopies(page, query)
 }
 
 export function createCopy(request: CopyRequest): Promise<Copy> {
-  return postJson<Copy>('/copies', request)
+  return backend.createCopy(request)
 }
 
 export function getCopy(id: number): Promise<Copy> {
-  return getJson<Copy>(`/copies/${id}`)
+  return backend.getCopy(id)
 }
 
 export function updateCopy(id: number, request: CopyRequest): Promise<Copy> {
-  return putJson<Copy>(`/copies/${id}`, request)
+  return backend.updateCopy(id, request)
 }

@@ -1,0 +1,13 @@
+// TSConfig for the desktop main process and preload, and their tests.
+{
+  "extends": "./tsconfig.node.json",
+  "include": ["env.d.ts", "electron/**/*.ts"],
+  "compilerOptions": {
+    // The api layer is shared with the screens, so it needs the web types too
+    "lib": ["ES2023", "DOM"],
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.electron.tsbuildinfo"
+  }
+}

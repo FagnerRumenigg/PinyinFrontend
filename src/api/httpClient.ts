@@ -2,43 +2,50 @@ import type { ErrorResponse } from '@/types/apiError'
 
 import { ApiError } from './ApiError'
 
-const BASE_PATH = '/api'
 const UNAVAILABLE = 'Não foi possível falar com o serviço local.'
 
-export function getJson<T>(path: string, options: { timeoutMs?: number } = {}): Promise<T> {
-  const signal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined
-  return requestJson<T>(path, { method: 'GET', ...(signal && { signal }) })
+export interface HttpClient {
+  getJson<T>(path: string, options?: { timeoutMs?: number }): Promise<T>
+  postJson<T>(path: string, body: unknown): Promise<T>
+  putJson<T>(path: string, body: unknown): Promise<T>
 }
 
-export function postJson<T>(path: string, body: unknown): Promise<T> {
-  return sendJson<T>('POST', path, body)
-}
-
-export function putJson<T>(path: string, body: unknown): Promise<T> {
-  return sendJson<T>('PUT', path, body)
-}
-
-function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
-  return requestJson<T>(path, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-}
-
-async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await send(path, init)
-  if (!response.ok) {
-    throw await toApiError(response)
+export function createHttpClient(baseUrl: string, headers?: Record<string, string>): HttpClient {
+  async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
+    const response = await send(path, init)
+    if (!response.ok) {
+      throw await toApiError(response)
+    }
+    return (await response.json()) as T
   }
-  return (await response.json()) as T
-}
 
-async function send(path: string, init: RequestInit): Promise<Response> {
-  try {
-    return await fetch(BASE_PATH + path, init)
-  } catch {
-    throw unavailable()
+  async function send(path: string, init: RequestInit): Promise<Response> {
+    const allHeaders = { ...headers, ...(init.headers as Record<string, string> | undefined) }
+    try {
+      return await fetch(baseUrl + path, {
+        ...init,
+        ...(Object.keys(allHeaders).length > 0 && { headers: allHeaders }),
+      })
+    } catch {
+      throw unavailable()
+    }
+  }
+
+  function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
+    return requestJson<T>(path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  }
+
+  return {
+    getJson<T>(path: string, options: { timeoutMs?: number } = {}) {
+      const signal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined
+      return requestJson<T>(path, { method: 'GET', ...(signal && { signal }) })
+    },
+    postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
+    putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
   }
 }
 

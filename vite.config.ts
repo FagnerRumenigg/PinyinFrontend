@@ -1,10 +1,26 @@
 import { fileURLToPath, URL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ProxyOptions } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { apiProxy } from './config/apiProxy.ts'
+
+// The built page may only use its own files. Development needs inline scripts, so it is left out.
+const contentSecurityPolicy: Plugin = {
+  name: 'content-security-policy',
+  apply: 'build',
+  transformIndexHtml: () => [
+    {
+      tag: 'meta',
+      attrs: {
+        'http-equiv': 'Content-Security-Policy',
+        content: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
+      },
+      injectTo: 'head-prepend',
+    },
+  ],
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
@@ -15,7 +31,9 @@ export default defineConfig(({ command, mode }) => {
     : {}
 
   return {
-    plugins: [vue(), vueDevTools()],
+    // Relative paths, so that the desktop window can open the page from disk
+    base: './',
+    plugins: [vue(), vueDevTools(), contentSecurityPolicy],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
