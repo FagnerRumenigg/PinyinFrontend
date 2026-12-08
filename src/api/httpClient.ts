@@ -5,17 +5,29 @@ import { ApiError } from './ApiError'
 const BASE_PATH = '/api'
 const UNAVAILABLE = 'Não foi possível falar com o serviço local.'
 
-export async function getJson<T>(path: string): Promise<T> {
-  const response = await send(path)
+export function getJson<T>(path: string): Promise<T> {
+  return requestJson<T>(path, { method: 'GET' })
+}
+
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return requestJson<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
+  const response = await send(path, init)
   if (!response.ok) {
     throw await toApiError(response)
   }
   return (await response.json()) as T
 }
 
-async function send(path: string): Promise<Response> {
+async function send(path: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetch(BASE_PATH + path)
+    return await fetch(BASE_PATH + path, init)
   } catch {
     throw new ApiError(UNAVAILABLE)
   }
