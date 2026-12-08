@@ -1,6 +1,8 @@
 {
   "name": "pinyin-frontend",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Biblioteca: acervo pessoal de livros, HQs e mangás",
+  "author": "Pinyin",
   "private": true,
   "type": "module",
   "main": "dist-electron/main.cjs",
@@ -14,9 +16,10 @@
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/ electron/ config/ vite.config.ts vite.electron.config.ts",
+    "format": "prettier --write --experimental-cli src/ electron/ config/ vite.config.ts vite.electron.config.ts scripts/",
     "build:desktop": "vite build && vite build -c vite.electron.config.ts --mode main && vite build -c vite.electron.config.ts --mode preload",
-    "desktop": "npm run build:desktop && electron ."
+    "desktop": "npm run build:desktop && electron .",
+    "dist": "node scripts/dist.mjs"
   },
   "dependencies": {
     "@fontsource-variable/source-serif-4": "^5.3.2",
@@ -33,6 +36,7 @@
     "@vue/test-utils": "^2.5.0",
     "@vue/tsconfig": "^0.9.1",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.10.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-oxlint": "~1.82.0",
