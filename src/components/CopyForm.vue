@@ -9,7 +9,8 @@ const draft = defineModel<CopyDraft>({ required: true })
 const props = defineProps<{ errors: FieldErrors }>()
 
 const titleInput = useTemplateRef<HTMLInputElement>('titleInput')
-const isDetailsOpen = ref(false)
+// Starts open when a field inside it already comes filled
+const isDetailsOpen = ref(draft.value.isbn !== '')
 const today = computed(() => new Date().toLocaleDateString('en-CA'))
 
 // An error inside the collapsed section must be visible

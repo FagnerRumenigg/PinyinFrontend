@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BookCover from '@/components/BookCover.vue'
 import CopyForm from '@/components/CopyForm.vue'
-import { emptyDraft, splitAuthors } from '@/composables/copyDraft'
+import { emptyDraft, initialDraft, splitAuthors } from '@/composables/copyDraft'
 import { useCopyRegistration } from '@/composables/useCopyRegistration'
 
 // Neutral color of the preview; the definitive one is drawn when the copy is saved
@@ -12,7 +12,7 @@ const PREVIEW_COLOR = '#3f3f3b'
 
 const router = useRouter()
 const form = useTemplateRef('form')
-const draft = ref(emptyDraft())
+const draft = ref(initialDraft(useRoute().query))
 const savedTitle = ref<string | null>(null)
 const { isSaving, errorMessage, fieldErrors, register } = useCopyRegistration()
 
