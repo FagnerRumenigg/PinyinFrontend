@@ -1,4 +1,5 @@
 import type { Copy, CopyRequest, WorkType } from '@/types/copy'
+import type { Series } from '@/types/series'
 
 export type VolumeKind = 'unknown' | 'single' | 'numbered'
 
@@ -49,7 +50,7 @@ export function toDraft(copy: Copy): CopyDraft {
   return {
     title: copy.title,
     type: copy.type ?? '',
-    authors: copy.authors.join(`${AUTHOR_SEPARATOR} `),
+    authors: joinAuthors(copy.authors),
     publisher: copy.publisher ?? '',
     language: copy.language ?? '',
     format: copy.format ?? '',
@@ -60,6 +61,31 @@ export function toDraft(copy: Copy): CopyDraft {
     acquiredOn: copy.acquiredOn ?? '',
     notes: copy.notes ?? '',
   }
+}
+
+/** Fills only the empty fields and returns the names of the ones filled. */
+export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
+  const filled: string[] = []
+  function fill<Field extends 'authors' | 'type' | 'publisher' | 'language' | 'format'>(
+    field: Field,
+    value: CopyDraft[Field] | null,
+    label: string,
+  ) {
+    if (!draft[field] && value) {
+      draft[field] = value
+      filled.push(label)
+    }
+  }
+  fill('authors', joinAuthors(series.authors), 'autores')
+  fill('type', series.type, 'tipo')
+  fill('publisher', series.publisher, 'editora')
+  fill('language', series.language, 'idioma')
+  fill('format', series.format, 'formato')
+  return filled
+}
+
+function joinAuthors(authors: string[]): string {
+  return authors.join(`${AUTHOR_SEPARATOR} `)
 }
 
 export function splitAuthors(authors: string): string[] {

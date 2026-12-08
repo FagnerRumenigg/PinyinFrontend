@@ -116,6 +116,61 @@ describe('AddCopyView', () => {
     expect(router.currentRoute.value.path).toBe('/adicionar')
   })
 
+  describe('series', () => {
+    const SERIES = {
+      name: 'Locke & Key',
+      authors: ['Joe Hill', 'Gabriel Rodríguez'],
+      type: 'COMIC',
+      publisher: 'Panini',
+      language: 'Português',
+      format: null,
+    }
+    const valueOf = (form: Awaited<ReturnType<typeof openForm>>, field: string) =>
+      form.wrapper.get<HTMLInputElement>(`#${field}`).element.value
+
+    it('suggests the saved series and fills only the empty fields', async () => {
+      const fetchMock = respondWith([SERIES], 200)
+      const form = await openForm()
+      await form.fill('publisher', 'Devir')
+
+      await form.fill('series', 'locke & key')
+      await flushPromises()
+
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/series?query=locke+%26+key')
+      expect(form.wrapper.get('datalist option').attributes('value')).toBe('Locke & Key')
+      expect(valueOf(form, 'series')).toBe('Locke & Key')
+      expect(valueOf(form, 'authors')).toBe('Joe Hill; Gabriel Rodríguez')
+      expect(valueOf(form, 'type')).toBe('COMIC')
+      expect(valueOf(form, 'publisher')).toBe('Devir')
+      expect(form.wrapper.text()).toContain(
+        'Preenchido a partir de Locke & Key: autores, tipo, idioma.',
+      )
+      expect(form.wrapper.get('details').attributes('open')).toBeDefined()
+    })
+
+    it('leaves a new series as typed', async () => {
+      respondWith([SERIES], 200)
+      const form = await openForm()
+
+      await form.fill('series', 'Locke')
+      await flushPromises()
+
+      expect(valueOf(form, 'series')).toBe('Locke')
+      expect(valueOf(form, 'authors')).toBe('')
+    })
+
+    it('keeps working as plain text when the suggestions fail', async () => {
+      respondWith('Bad Gateway', 502)
+      const form = await openForm()
+
+      await form.fill('series', 'Uzumaki')
+      await flushPromises()
+
+      expect(valueOf(form, 'series')).toBe('Uzumaki')
+      expect(form.wrapper.find('datalist option').exists()).toBe(false)
+    })
+  })
+
   it('shows each error of the back-end under its field', async () => {
     respondWith(
       {
