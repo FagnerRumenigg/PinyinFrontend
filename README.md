@@ -43,7 +43,16 @@ O aplicativo instalado:
 
 ### Atualização automática
 
-O app instalado procura versões novas no [GitHub Releases](https://github.com/FagnerRumenigg/PinyinFrontend/releases) ao abrir e em **Configurações**. Nada é baixado ou instalado sem confirmação. A release precisa conter o `Biblioteca-Setup.exe`, o `Biblioteca-Setup.exe.blockmap` e o `latest.yml` gerados pelo `npm run dist`.
+O app instalado procura versões novas no [GitHub Releases](https://github.com/FagnerRumenigg/PinyinFrontend/releases) ao abrir e em **Configurações**. Nada é baixado ou instalado sem confirmação.
+
+### Como publicar uma versão
+
+1. Mude a versão (`npm version 1.2.0 --no-git-tag-version`) em um pull request e faça o merge.
+2. O fluxo [Release](.github/workflows/release.yml) testa o front-end e a `main` do back-end, gera o instalador e cria uma release **em rascunho**.
+3. Baixe o `.exe` do rascunho, instale e teste.
+4. Clique em **Publish release**. Só então os apps instalados enxergam a versão.
+
+Para gerar de novo a mesma versão, apague o rascunho e rode o fluxo manualmente na aba Actions.
 
 O instalador não tem assinatura digital, então o Windows avisa que o editor é desconhecido.
 
