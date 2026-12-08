@@ -1,0 +1,157 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { routes } from '@/router'
+
+import AddCopyView from '../AddCopyView.vue'
+
+function respondWith(body: object | string, status = 201) {
+  const fetchMock = vi.fn<typeof fetch>(
+    async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function sentBody(fetchMock: ReturnType<typeof respondWith>) {
+  return JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)
+}
+
+async function openForm() {
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.push('/adicionar')
+  await router.isReady()
+  const wrapper = mount(AddCopyView, { global: { plugins: [router] }, attachTo: document.body })
+
+  const fill = (field: string, value: string) => wrapper.get(`#${field}`).setValue(value)
+  const submit = async () => {
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+  }
+  const titleValue = () => wrapper.get<HTMLInputElement>('#title').element.value
+  return { wrapper, router, fill, submit, titleValue }
+}
+
+describe('AddCopyView', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.body.innerHTML = ''
+  })
+
+  it('registers with only the title and goes back to the library', async () => {
+    const fetchMock = respondWith({ id: 1, title: 'Duna' })
+    const { router, fill, submit } = await openForm()
+
+    await fill('title', '  Duna ')
+    await submit()
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/copies')
+    expect(sentBody(fetchMock)).toMatchObject({ title: 'Duna', authors: [], volume: null })
+    expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('converts the optional information', async () => {
+    const fetchMock = respondWith({ id: 1, title: 'Locke & Key' })
+    const { fill, submit } = await openForm()
+
+    await fill('title', 'Locke & Key')
+    await fill('authors', 'Joe Hill; Gabriel Rodríguez;')
+    await fill('type', 'COMIC')
+    await fill('volumeKind', 'numbered')
+    await fill('volumeNumber', '2')
+    await fill('acquiredOn', '2026-11-20')
+    await submit()
+
+    expect(sentBody(fetchMock)).toMatchObject({
+      type: 'COMIC',
+      authors: ['Joe Hill', 'Gabriel Rodríguez'],
+      volume: 2,
+      acquiredOn: '2026-11-20',
+      publisher: null,
+    })
+  })
+
+  it('sends zero for a single volume', async () => {
+    const fetchMock = respondWith({ id: 1, title: 'Duna' })
+    const { fill, submit } = await openForm()
+
+    await fill('title', 'Duna')
+    await fill('volumeKind', 'single')
+    await submit()
+
+    expect(sentBody(fetchMock).volume).toBe(0)
+  })
+
+  it('asks for the number of a numbered volume before sending', async () => {
+    const fetchMock = respondWith({})
+    const { wrapper, fill, submit } = await openForm()
+
+    await fill('title', 'Duna')
+    await fill('volumeKind', 'numbered')
+    await submit()
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Informe o número do volume.')
+  })
+
+  it('clears the form to register another one', async () => {
+    respondWith({ id: 1, title: 'Duna' })
+    const { wrapper, router, fill, titleValue } = await openForm()
+
+    await fill('title', 'Duna')
+    await wrapper.get('.another').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[role="status"]').text()).toBe('“Duna” foi adicionado.')
+    expect(titleValue()).toBe('')
+    expect(router.currentRoute.value.path).toBe('/adicionar')
+  })
+
+  it('shows each error of the back-end under its field', async () => {
+    respondWith(
+      {
+        message: 'Há campos inválidos.',
+        fields: [
+          { field: 'isbn', message: 'O ISBN deve ter 10 ou 13 dígitos.' },
+          { field: 'authors[0]', message: 'Autor inválido.' },
+        ],
+      },
+      400,
+    )
+    const { wrapper, fill, submit } = await openForm()
+
+    await fill('title', 'Duna')
+    await submit()
+
+    expect(wrapper.get('#isbn').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.text()).toContain('O ISBN deve ter 10 ou 13 dígitos.')
+    expect(wrapper.text()).toContain('Autor inválido.')
+    expect(wrapper.get('details').attributes('open')).toBeDefined()
+  })
+
+  it('keeps what was typed when the service is down', async () => {
+    respondWith('Bad Gateway', 502)
+    const { wrapper, router, fill, submit, titleValue } = await openForm()
+
+    await fill('title', 'Duna')
+    await submit()
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('O que você preencheu continua aqui.')
+    expect(titleValue()).toBe('Duna')
+    expect(router.currentRoute.value.path).toBe('/adicionar')
+  })
+
+  it('does not register twice while saving', async () => {
+    const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { wrapper, fill, submit } = await openForm()
+
+    await fill('title', 'Duna')
+    await submit()
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(wrapper.get('fieldset').attributes('disabled')).toBeDefined()
+  })
+})

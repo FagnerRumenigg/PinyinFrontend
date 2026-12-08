@@ -27,7 +27,7 @@ describe('LibraryView', () => {
 
     const wrapper = await openLibrary()
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies')
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies', { method: 'GET' })
     expect(wrapper.findAll('li').map((item) => item.text())).toEqual(['Duna', 'Uzumaki'])
   })
 

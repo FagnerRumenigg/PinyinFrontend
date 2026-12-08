@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
 import { MENU_ITEMS } from '@/router/menu'
 
 import AppIcon from './AppIcon.vue'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -13,7 +15,12 @@ import AppIcon from './AppIcon.vue'
       Biblioteca
     </p>
     <nav aria-label="Menu principal">
-      <RouterLink v-for="item in MENU_ITEMS" :key="item.name" :to="item.path">
+      <RouterLink
+        v-for="item in MENU_ITEMS"
+        :key="item.name"
+        :to="item.path"
+        :class="{ current: route.meta.menu === item.name }"
+      >
         <AppIcon :name="item.icon" />
         {{ item.label }}
       </RouterLink>
@@ -65,7 +72,7 @@ a:focus-visible {
   outline-color: var(--color-sidebar-text);
 }
 
-a.router-link-exact-active {
+a.current {
   background: var(--color-selected);
   color: var(--color-selected-text);
   font-weight: 600;

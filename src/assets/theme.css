@@ -14,6 +14,7 @@
   --color-selected-text: #1f1900;
   /* Marks the chosen option; the yellow alone is too faint on light grey */
   --color-emphasis: #6e5300;
+  --color-error: #8f1d14;
 }
 
 :root[data-theme='dark'] {
@@ -30,4 +31,5 @@
   --color-selected: #2d2335;
   --color-selected-text: #f2edf5;
   --color-emphasis: #b89af6;
+  --color-error: #ff9d92;
 }

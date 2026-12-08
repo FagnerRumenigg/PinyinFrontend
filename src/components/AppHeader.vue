@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 import AppIcon from './AppIcon.vue'
 
-// Search and registration are connected in their own tasks
+// The search is connected in its own task
 </script>
 
 <template>
@@ -16,10 +18,10 @@ import AppIcon from './AppIcon.vue'
         disabled
       />
     </div>
-    <button type="button" title="Em breve" disabled>
+    <RouterLink to="/adicionar" class="button primary">
       <AppIcon name="plus" />
       Adicionar
-    </button>
+    </RouterLink>
   </header>
 </template>
 
@@ -45,16 +47,5 @@ input {
   min-width: 0;
   border: 0;
   background: none;
-}
-
-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 24px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 </style>
