@@ -12,6 +12,10 @@ node_modules
 dist
 dist-ssr
 dist-electron
+
+# Installer
+build/
+release/
 coverage
 *.local
 

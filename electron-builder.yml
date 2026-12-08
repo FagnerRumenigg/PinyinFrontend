@@ -1,0 +1,36 @@
+appId: org.fr.pinyin
+productName: Biblioteca
+# The interface is only in Portuguese
+electronLanguages:
+  - pt-BR
+  - en-US
+# There are no native Node modules to rebuild
+npmRebuild: false
+
+directories:
+  output: release
+  buildResources: packaging
+
+# Only what is built goes in: the interface bundle already contains its libraries
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+  - '!node_modules/**'
+
+extraResources:
+  - from: build/backend
+    to: backend
+  - from: build/runtime
+    to: runtime
+
+win:
+  target: nsis
+  icon: packaging/icon.ico
+
+# Installs for the current user, without administrator rights, and keeps the data on removal
+nsis:
+  oneClick: true
+  perMachine: false
+  artifactName: Biblioteca-Setup.${ext}
+  deleteAppDataOnUninstall: false

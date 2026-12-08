@@ -3,13 +3,16 @@ import { join } from 'node:path'
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session } from 'electron'
 
+import type { Backend } from '@/api/Backend'
 import { createHttpBackend } from '@/api/httpBackend'
 import { createHttpClient } from '@/api/httpClient'
 
-import { apiVariables, type ApiVariables } from '../config/apiVariables'
+import { apiVariables } from '../config/apiVariables'
 
 import { backendChannel, CLOSE_CHANNEL } from './channels'
 import { createHandlers, type Handlers } from './handlers'
+import { launchBackend } from './launchBackend'
+import { createLocalService, type LocalService } from './localService'
 
 const ENV_FILE = join(__dirname, '../.env')
 const PAGE = join(__dirname, '../dist/index.html')
@@ -17,16 +20,29 @@ const PRELOAD = join(__dirname, 'preload.cjs')
 
 let window: BrowserWindow | null = null
 
-function readVariables(): ApiVariables {
+/** Installed, the application runs its own back-end. */
+function ownBackend(): LocalService {
+  return createLocalService(() =>
+    launchBackend({
+      java: join(process.resourcesPath, 'runtime/bin/javaw.exe'),
+      jar: join(process.resourcesPath, 'backend/pinyin.jar'),
+      dataDirectory: app.getPath('userData'),
+    }),
+  )
+}
+
+/** In development, the back-end is started apart and described by the .env file. */
+function externalBackend(): LocalService {
   if (existsSync(ENV_FILE)) {
     process.loadEnvFile(ENV_FILE)
   }
-  return apiVariables(process.env)
+  const { url, token } = apiVariables(process.env)
+  const http = createHttpClient(url, { Authorization: `Bearer ${token}` })
+  return { backend: createHttpBackend(http), stop: () => {} }
 }
 
-function registerHandlers({ url, token }: ApiVariables) {
-  const http = createHttpClient(url, { Authorization: `Bearer ${token}` })
-  const handlers = createHandlers(createHttpBackend(http))
+function registerHandlers(backend: Backend) {
+  const handlers = createHandlers(backend)
 
   for (const operation of Object.keys(handlers) as (keyof Handlers)[]) {
     ipcMain.handle(backendChannel(operation), (event, ...args) => {
@@ -74,13 +90,20 @@ async function start() {
     allow(false),
   )
   try {
-    registerHandlers(readVariables())
+    const service = app.isPackaged ? ownBackend() : externalBackend()
+    registerHandlers(service.backend)
+    app.on('will-quit', () => service.stop())
   } catch (error) {
     dialog.showErrorBox('Biblioteca', (error as Error).message)
     app.quit()
     return
   }
   openWindow()
+}
+
+// Installed, data goes to a folder of its own, apart from the program and from development
+if (app.isPackaged && !app.commandLine.hasSwitch('user-data-dir')) {
+  app.setPath('userData', join(app.getPath('appData'), 'Biblioteca'))
 }
 
 // A second launch only brings the open window forward
