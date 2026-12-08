@@ -1,6 +1,7 @@
 import type { Backend } from '@/api/Backend'
 
 import type { InvalidField } from './apiError'
+import type { UpdatesBridge } from './updates'
 
 /** Errors travel as data because their class is lost between processes. */
 export type Reply<T> =
@@ -12,4 +13,4 @@ export type DesktopBridge = {
   [Operation in keyof Backend]: (
     ...args: Parameters<Backend[Operation]>
   ) => Promise<Reply<Awaited<ReturnType<Backend[Operation]>>>>
-} & { close(): void }
+} & { close(): void; updates: UpdatesBridge }

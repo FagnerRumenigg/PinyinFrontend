@@ -24,6 +24,12 @@ extraResources:
   - from: build/runtime
     to: runtime
 
+# Where the installed application looks for new versions
+publish:
+  provider: github
+  owner: FagnerRumenigg
+  repo: PinyinFrontend
+
 win:
   target: nsis
   icon: packaging/icon.ico
