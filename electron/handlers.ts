@@ -1,0 +1,37 @@
+import { ApiError } from '@/api/ApiError'
+import type { Backend } from '@/api/Backend'
+import type { Reply } from '@/types/desktop'
+
+import { copyRequest, id, pageNumber, text } from './validation'
+
+export type Handlers = {
+  [Operation in keyof Backend]: (...args: unknown[]) => Promise<Reply<unknown>>
+}
+
+/** What the main process does for each message, never trusting what comes from the window. */
+export function createHandlers(backend: Backend): Handlers {
+  return {
+    listCopies: replying(([page, query]) => backend.listCopies(pageNumber(page), text(query))),
+    getCopy: replying(([copyId]) => backend.getCopy(id(copyId))),
+    createCopy: replying(([request]) => backend.createCopy(copyRequest(request))),
+    updateCopy: replying(([copyId, request]) =>
+      backend.updateCopy(id(copyId), copyRequest(request)),
+    ),
+    searchSeries: replying(([query]) => backend.searchSeries(text(query))),
+    checkService: replying(() => backend.checkService()),
+  }
+}
+
+function replying(run: (args: unknown[]) => Promise<unknown>) {
+  return async (...args: unknown[]): Promise<Reply<unknown>> => {
+    try {
+      return { ok: true, data: await run(args) }
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        throw error
+      }
+      const { message, fields, isUnavailable } = error
+      return { ok: false, error: { message, fields, isUnavailable } }
+    }
+  }
+}
