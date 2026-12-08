@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BookCover from '@/components/BookCover.vue'
+import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
+import { REASON_LABELS } from '@/composables/removalLabels'
 import { useCopy } from '@/composables/useCopy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useNotice } from '@/composables/useNotice'
+import { useRestore } from '@/composables/useRestore'
 import { previousAddress } from '@/router/previous'
 import { libraryLocation } from '@/router/search'
 
@@ -16,20 +21,40 @@ const router = useRouter()
 const id = Number(route.params.id)
 const { copy, errorMessage, load } = useCopy(id)
 
-// Going back to the library keeps the search that was open
-const library = previousAddress(router, 'library') ?? libraryLocation()
+// Going back keeps the search or the filters that were open
+const history = previousAddress(router, 'history')
+const origin = history ?? previousAddress(router, 'library') ?? libraryLocation()
+
+const { notify } = useNotice()
+const { isRestoring, restoreError, restore } = useRestore()
+const isRemoving = ref(false)
+
+async function leaveAfterRemoval() {
+  const title = copy.value?.title
+  isRemoving.value = false
+  await router.push(libraryLocation())
+  notify(`“${title}” foi removido do acervo.`)
+}
+
+async function bringBack() {
+  if (copy.value && (await restore(id, copy.value.title))) {
+    await load()
+  }
+}
 
 const edition = computed(() => (copy.value ? editionDetails(copy.value) : []))
 const series = computed(() =>
   [copy.value?.series, volumeLabel(copy.value?.volume ?? null)].filter(Boolean).join(' · '),
 )
 
-useEscapeKey(() => router.push(library))
+useEscapeKey(() => router.push(origin))
 load()
 </script>
 
 <template>
-  <RouterLink :to="library" class="back">← Voltar à biblioteca</RouterLink>
+  <RouterLink :to="origin" class="back">
+    ← Voltar {{ history ? 'ao histórico' : 'à biblioteca' }}
+  </RouterLink>
   <h1>Detalhes do exemplar</h1>
 
   <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
@@ -46,14 +71,37 @@ load()
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
       <p class="badge">
-        <AppIcon name="book" />
-        No acervo
+        <AppIcon :name="copy.removal ? 'history' : 'book'" />
+        {{ copy.removal ? 'Fora do acervo' : 'No acervo' }}
       </p>
       <p v-if="copy.acquiredOn" class="hint">Adquirido em {{ formatDate(copy.acquiredOn) }}</p>
     </div>
 
     <div class="page">
-      <div class="actions">
+      <ErrorNotice v-if="restoreError">
+        <p>{{ restoreError }}</p>
+      </ErrorNotice>
+
+      <section v-if="copy.removal">
+        <h3>Saída do acervo</h3>
+        <dl>
+          <dt>Data</dt>
+          <dd>{{ formatDate(copy.removal.removedOn) }}</dd>
+          <dt>Motivo</dt>
+          <dd>{{ copy.removal.reason ? REASON_LABELS[copy.removal.reason] : 'Não informado' }}</dd>
+          <template v-if="copy.removal.note">
+            <dt>Observação</dt>
+            <dd>{{ copy.removal.note }}</dd>
+          </template>
+        </dl>
+      </section>
+
+      <div v-if="copy.removal" class="actions">
+        <button type="button" class="button primary" :disabled="isRestoring" @click="bringBack">
+          Restaurar exemplar
+        </button>
+      </div>
+      <div v-else class="actions">
         <button type="button" class="button primary" title="Em breve" disabled>
           <AppIcon name="people" />
           Emprestar
@@ -81,10 +129,17 @@ load()
         <p class="notes">{{ copy.notes }}</p>
       </section>
 
-      <button type="button" class="button remove" title="Em breve" disabled>
+      <button v-if="!copy.removal" type="button" class="button remove" @click="isRemoving = true">
         Remover do acervo
       </button>
     </div>
+
+    <RemoveCopyDialog
+      v-if="isRemoving"
+      :copy="copy"
+      @close="isRemoving = false"
+      @removed="leaveAfterRemoval"
+    />
   </div>
 </template>
 

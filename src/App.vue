@@ -2,6 +2,7 @@
 import { RouterView, useRoute } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
+import AppNotice from '@/components/AppNotice.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 import StartupFailure from '@/components/StartupFailure.vue'
 import UpdateBanner from '@/components/UpdateBanner.vue'
@@ -23,6 +24,7 @@ check()
     <AppSidebar />
     <div class="content">
       <AppHeader />
+      <AppNotice />
       <main>
         <RouterView />
       </main>

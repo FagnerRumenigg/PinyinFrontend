@@ -108,6 +108,13 @@ textarea {
   color: var(--color-on-primary);
 }
 
+/* For what takes something away */
+.button.danger {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-surface);
+}
+
 .button:disabled {
   cursor: default;
   opacity: 0.6;
