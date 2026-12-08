@@ -1,0 +1,29 @@
+import type { Copy, CopyPage } from '@/types/copy'
+import type { Series } from '@/types/series'
+
+import type { Backend } from './Backend'
+import type { HttpClient } from './httpClient'
+
+const STARTUP_TIMEOUT_MS = 10_000
+
+/** The REST contract of the back-end, used by the browser and by the desktop main process. */
+export function createHttpBackend(http: HttpClient): Backend {
+  return {
+    listCopies(page, query) {
+      const params = new URLSearchParams({ page: String(page) })
+      if (query.trim()) {
+        params.set('query', query.trim())
+      }
+      return http.getJson<CopyPage>(`/copies?${params}`)
+    },
+    getCopy: (id) => http.getJson<Copy>(`/copies/${id}`),
+    createCopy: (request) => http.postJson<Copy>('/copies', request),
+    updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
+    searchSeries: (query) =>
+      http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),
+    // Asks for as little as possible, only to know whether the service answers
+    async checkService() {
+      await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
+    },
+  }
+}
