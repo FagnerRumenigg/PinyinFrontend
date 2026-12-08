@@ -50,9 +50,20 @@ export function launchBackend(files: BackendFiles): ServiceProcess {
     hasExited: () => isOver,
     stop() {
       isOver = true
-      child?.kill()
+      return end(child)
     },
   }
+}
+
+function end(child: ChildProcess | undefined): Promise<void> {
+  const isGone = !child?.pid || child.exitCode !== null || child.signalCode !== null
+  if (isGone) {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => {
+    child.once('exit', () => resolve())
+    child.kill()
+  })
 }
 
 function run({ java, jar, dataDirectory }: BackendFiles, port: number, token: string) {

@@ -6,12 +6,14 @@ export interface ServiceProcess {
   /** Resolves when it answers, rejects when it cannot be started. */
   ready: Promise<Backend>
   hasExited(): boolean
-  stop(): void
+  /** Resolves once the process is gone and its files are free. */
+  stop(): Promise<void>
 }
 
 export interface LocalService {
   backend: Backend
-  stop(): void
+  /** Ends it for good: nothing starts it again. */
+  stop(): Promise<void>
 }
 
 /**
@@ -20,8 +22,12 @@ export interface LocalService {
  */
 export function createLocalService(launch: () => ServiceProcess): LocalService {
   let running: ServiceProcess | null = null
+  let isClosed = false
 
   async function connect(): Promise<Backend> {
+    if (isClosed) {
+      throw unavailable()
+    }
     if (!running || running.hasExited()) {
       running = launch()
     }
@@ -29,12 +35,16 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
     try {
       return await current.ready
     } catch {
-      current.stop()
+      void current.stop()
       if (running === current) {
         running = null
       }
-      throw new ApiError('Não foi possível iniciar o serviço local.', [], true)
+      throw unavailable()
     }
+  }
+
+  function unavailable() {
+    return new ApiError('Não foi possível iniciar o serviço local.', [], true)
   }
 
   return {
@@ -47,6 +57,9 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       searchSeries: async (query) => (await connect()).searchSeries(query),
       checkService: async () => (await connect()).checkService(),
     },
-    stop: () => running?.stop(),
+    async stop() {
+      isClosed = true
+      await running?.stop()
+    },
   }
 }
