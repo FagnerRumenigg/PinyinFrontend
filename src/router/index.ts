@@ -3,6 +3,8 @@ import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-rou
 
 import AddCopyView from '@/views/AddCopyView.vue'
 import ComingSoonView from '@/views/ComingSoonView.vue'
+import CopyDetailsView from '@/views/CopyDetailsView.vue'
+import EditCopyView from '@/views/EditCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
@@ -24,6 +26,13 @@ export const routes: RouteRecordRaw[] = [
   ...menuRoutes,
   // Screens outside the menu keep highlighted the item they belong to
   { name: 'add-copy', path: '/adicionar', component: AddCopyView, meta: { menu: 'library' } },
+  { name: 'copy', path: '/exemplar/:id', component: CopyDetailsView, meta: { menu: 'library' } },
+  {
+    name: 'edit-copy',
+    path: '/exemplar/:id/editar',
+    component: EditCopyView,
+    meta: { menu: 'library' },
+  },
 ]
 
 // Hash history also works when the desktop app loads the page from a local file

@@ -61,12 +61,12 @@ describe('AddCopyView', () => {
 
   it('converts the optional information', async () => {
     const fetchMock = respondWith({ id: 1, title: 'Locke & Key' })
-    const { fill, submit } = await openForm()
+    const { wrapper, fill, submit } = await openForm()
 
     await fill('title', 'Locke & Key')
     await fill('authors', 'Joe Hill; Gabriel Rodríguez;')
     await fill('type', 'COMIC')
-    await fill('volumeKind', 'numbered')
+    await wrapper.get('input[value="numbered"]').setValue()
     await fill('volumeNumber', '2')
     await fill('acquiredOn', '2026-11-20')
     await submit()
@@ -82,10 +82,10 @@ describe('AddCopyView', () => {
 
   it('sends zero for a single volume', async () => {
     const fetchMock = respondWith({ id: 1, title: 'Duna' })
-    const { fill, submit } = await openForm()
+    const { wrapper, fill, submit } = await openForm()
 
     await fill('title', 'Duna')
-    await fill('volumeKind', 'single')
+    await wrapper.get('input[value="single"]').setValue()
     await submit()
 
     expect(sentBody(fetchMock).volume).toBe(0)
@@ -96,7 +96,7 @@ describe('AddCopyView', () => {
     const { wrapper, fill, submit } = await openForm()
 
     await fill('title', 'Duna')
-    await fill('volumeKind', 'numbered')
+    await wrapper.get('input[value="numbered"]').setValue()
     await submit()
 
     expect(fetchMock).not.toHaveBeenCalled()

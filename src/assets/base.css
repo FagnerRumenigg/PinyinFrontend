@@ -112,3 +112,59 @@ textarea {
   cursor: default;
   opacity: 0.6;
 }
+
+.back {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--color-text);
+}
+
+fieldset.plain {
+  min-width: 0;
+  border: 0;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.field-grid .wide {
+  grid-column: 1 / -1;
+}
+
+/* Cover beside the fields */
+.form-columns {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-accent);
+}
+
+/* Cancelling stays apart from the actions that save */
+.form-actions .cancel {
+  margin-right: auto;
+}
+
+@media (max-width: 900px) {
+  .form-columns {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .form-columns > :last-child {
+    justify-self: stretch;
+  }
+}

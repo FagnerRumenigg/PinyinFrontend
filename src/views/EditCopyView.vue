@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
+
+import { updateCopy } from '@/api/copiesApi'
+import BookCover from '@/components/BookCover.vue'
+import CopyEditForm from '@/components/CopyEditForm.vue'
+import FormStatus from '@/components/FormStatus.vue'
+import LoadFailure from '@/components/LoadFailure.vue'
+import { splitAuthors, toDraft, type CopyDraft } from '@/composables/copyDraft'
+import { useCopy } from '@/composables/useCopy'
+import { useCopySubmission } from '@/composables/useCopySubmission'
+import { useEscapeKey } from '@/composables/useEscapeKey'
+import { previousAddress } from '@/router/previous'
+
+const route = useRoute()
+const router = useRouter()
+const id = Number(route.params.id)
+const details = { name: 'copy', params: { id } }
+
+const { copy, errorMessage: loadError, load } = useCopy(id)
+const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission((request) =>
+  updateCopy(id, request),
+)
+const draft = ref<CopyDraft | null>(null)
+let isSaved = false
+
+const hasChanges = computed(
+  () => !!copy.value && JSON.stringify(draft.value) !== JSON.stringify(toDraft(copy.value)),
+)
+const previewVolume = computed(() =>
+  draft.value?.volumeKind === 'numbered' ? Number(draft.value.volumeNumber) || null : null,
+)
+
+async function loadDraft() {
+  await load()
+  draft.value = copy.value && toDraft(copy.value)
+}
+
+/** Returns to the details, undoing the history step that led here when possible. */
+function leave() {
+  return previousAddress(router, 'copy') ? router.back() : router.replace(details)
+}
+
+async function save() {
+  if (draft.value && (await submit(draft.value))) {
+    isSaved = true
+    leave()
+  }
+}
+
+onBeforeRouteLeave(
+  () => isSaved || !hasChanges.value || window.confirm('Descartar as alterações não salvas?'),
+)
+useEscapeKey(leave)
+loadDraft()
+</script>
+
+<template>
+  <RouterLink :to="details" class="back">← Voltar ao exemplar</RouterLink>
+  <h1>Editar exemplar</h1>
+  <p class="subtitle">Apenas o título é obrigatório.</p>
+
+  <LoadFailure v-if="loadError" :message="loadError" @retry="loadDraft" />
+  <p v-else-if="!copy || !draft" role="status">Carregando…</p>
+  <form v-else class="card" novalidate @submit.prevent="save">
+    <FormStatus :message="errorMessage" />
+
+    <fieldset class="plain" :disabled="isSaving">
+      <div class="form-columns">
+        <div class="preview">
+          <BookCover
+            :title="draft.title || 'Título do livro'"
+            :author="splitAuthors(draft.authors).join(', ')"
+            :publisher="draft.publisher"
+            :volume="previewVolume"
+            :color="copy.fallbackCoverColor"
+          />
+          <p class="hint">A cor da capa padrão é sorteada uma vez e mantida.</p>
+        </div>
+        <CopyEditForm v-model="draft" :errors="fieldErrors" />
+      </div>
+
+      <div class="form-actions">
+        <RouterLink :to="details" class="button cancel">Cancelar</RouterLink>
+        <button type="submit" class="button primary">Salvar alterações</button>
+      </div>
+    </fieldset>
+  </form>
+</template>
+
+<style scoped>
+.preview {
+  display: grid;
+  gap: 14px;
+  max-width: 200px;
+  text-align: center;
+}
+</style>

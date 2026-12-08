@@ -10,8 +10,16 @@ export function getJson<T>(path: string): Promise<T> {
 }
 
 export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return sendJson<T>('POST', path, body)
+}
+
+export function putJson<T>(path: string, body: unknown): Promise<T> {
+  return sendJson<T>('PUT', path, body)
+}
+
+function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
   return requestJson<T>(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
