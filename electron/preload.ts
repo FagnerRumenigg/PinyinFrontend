@@ -2,11 +2,24 @@ import { contextBridge, ipcRenderer } from 'electron'
 
 import type { Backend } from '@/api/Backend'
 import type { DesktopBridge } from '@/types/desktop'
+import type { UpdatesBridge, UpdateState } from '@/types/updates'
 
-import { backendChannel, CLOSE_CHANNEL } from './channels'
+import { backendChannel, CLOSE_CHANNEL, UPDATE_CHANNELS } from './channels'
 
 function invoke(operation: keyof Backend) {
   return (...args: unknown[]) => ipcRenderer.invoke(backendChannel(operation), ...args)
+}
+
+const updates: UpdatesBridge = {
+  getSnapshot: () => ipcRenderer.invoke(UPDATE_CHANNELS.getSnapshot),
+  check: () => ipcRenderer.invoke(UPDATE_CHANNELS.check),
+  download: () => ipcRenderer.invoke(UPDATE_CHANNELS.download),
+  install: () => ipcRenderer.invoke(UPDATE_CHANNELS.install),
+  onChange(listener) {
+    const forward = (_event: unknown, state: UpdateState) => listener(state)
+    ipcRenderer.on(UPDATE_CHANNELS.changed, forward)
+    return () => ipcRenderer.off(UPDATE_CHANNELS.changed, forward)
+  },
 }
 
 // Only these named operations are exposed, never ipcRenderer itself
@@ -18,6 +31,7 @@ const bridge: DesktopBridge = {
   searchSeries: invoke('searchSeries'),
   checkService: invoke('checkService'),
   close: () => ipcRenderer.send(CLOSE_CHANNEL),
+  updates,
 }
 
 contextBridge.exposeInMainWorld('biblioteca', bridge)

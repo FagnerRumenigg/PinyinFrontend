@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 // The sandboxed preload cannot require other local files.
 export default defineConfig(({ mode }) => ({
   publicDir: false,
+  // The installer carries no node_modules, so the libraries go inside the bundle
+  ssr: { noExternal: true },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

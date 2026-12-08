@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView, useRoute } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 import StartupFailure from '@/components/StartupFailure.vue'
+import UpdateBanner from '@/components/UpdateBanner.vue'
 import { useServiceStatus } from '@/composables/useServiceStatus'
 
+const route = useRoute()
 const { status, check } = useServiceStatus()
 
 check()
 </script>
 
 <template>
+  <!-- Outside the screens: a fix can be installed even if the library does not open.
+       The settings already show it. -->
+  <UpdateBanner v-if="route.name !== 'settings'" />
   <p v-if="status === 'checking'" class="opening" role="status">Abrindo sua biblioteca…</p>
   <StartupFailure v-else-if="status === 'unavailable'" @retry="check" />
   <div v-else class="app">

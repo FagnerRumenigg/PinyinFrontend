@@ -1,7 +1,16 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  type IpcMainInvokeEvent,
+  Menu,
+  nativeTheme,
+  session,
+} from 'electron'
 
 import type { Backend } from '@/api/Backend'
 import { createHttpBackend } from '@/api/httpBackend'
@@ -9,10 +18,13 @@ import { createHttpClient } from '@/api/httpClient'
 
 import { apiVariables } from '../config/apiVariables'
 
-import { backendChannel, CLOSE_CHANNEL } from './channels'
+import { backendChannel, CLOSE_CHANNEL, UPDATE_CHANNELS } from './channels'
 import { createHandlers, type Handlers } from './handlers'
+import { rememberVersion } from './lastVersion'
 import { launchBackend } from './launchBackend'
 import { createLocalService, type LocalService } from './localService'
+import { createReleasesSource } from './releasesSource'
+import { createUpdates, type Updates } from './updates'
 
 const ENV_FILE = join(__dirname, '../.env')
 const PAGE = join(__dirname, '../dist/index.html')
@@ -38,22 +50,50 @@ function externalBackend(): LocalService {
   }
   const { url, token } = apiVariables(process.env)
   const http = createHttpClient(url, { Authorization: `Bearer ${token}` })
-  return { backend: createHttpBackend(http), stop: () => {} }
+  return { backend: createHttpBackend(http), stop: async () => {} }
+}
+
+/** Only the application page itself may ask for something */
+function handleFromPage(channel: string, answer: (...args: unknown[]) => unknown) {
+  ipcMain.handle(channel, (event: IpcMainInvokeEvent, ...args) => {
+    if (event.senderFrame !== window?.webContents.mainFrame) {
+      throw new Error('Origem não permitida.')
+    }
+    return answer(...args)
+  })
 }
 
 function registerHandlers(backend: Backend) {
   const handlers = createHandlers(backend)
 
   for (const operation of Object.keys(handlers) as (keyof Handlers)[]) {
-    ipcMain.handle(backendChannel(operation), (event, ...args) => {
-      // Only the application page itself may ask for something
-      if (event.senderFrame !== window?.webContents.mainFrame) {
-        throw new Error('Origem não permitida.')
-      }
-      return handlers[operation](...args)
-    })
+    handleFromPage(backendChannel(operation), handlers[operation])
   }
   ipcMain.on(CLOSE_CHANNEL, () => window?.close())
+}
+
+/** In development there is nothing to update. */
+function ownUpdates(service: LocalService): Updates | null {
+  if (!app.isPackaged) {
+    return null
+  }
+  return createUpdates(createReleasesSource(), {
+    currentVersion: app.getVersion(),
+    previousVersion: rememberVersion(app.getPath('userData'), app.getVersion()),
+    beforeInstall: () => service.stop(),
+    onChange: (state) => window?.webContents.send(UPDATE_CHANNELS.changed, state),
+  })
+}
+
+function registerUpdateHandlers(updates: Updates | null) {
+  handleFromPage(UPDATE_CHANNELS.getSnapshot, () => ({
+    version: app.getVersion(),
+    isSupported: updates !== null,
+    state: updates?.current() ?? { status: 'idle' },
+  }))
+  handleFromPage(UPDATE_CHANNELS.check, () => updates?.check())
+  handleFromPage(UPDATE_CHANNELS.download, () => updates?.download())
+  handleFromPage(UPDATE_CHANNELS.install, () => updates?.install())
 }
 
 function openWindow() {
@@ -89,16 +129,20 @@ async function start() {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, allow) =>
     allow(false),
   )
+  let updates: Updates | null = null
   try {
     const service = app.isPackaged ? ownBackend() : externalBackend()
     registerHandlers(service.backend)
     app.on('will-quit', () => service.stop())
+    updates = ownUpdates(service)
+    registerUpdateHandlers(updates)
   } catch (error) {
     dialog.showErrorBox('Biblioteca', (error as Error).message)
     app.quit()
     return
   }
   openWindow()
+  updates?.checkQuietly()
 }
 
 // Installed, data goes to a folder of its own, apart from the program and from development

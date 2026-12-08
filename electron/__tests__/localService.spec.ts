@@ -7,7 +7,11 @@ import { createLocalService, type ServiceProcess } from '../localService'
 const backend = { searchSeries: async () => [] } as unknown as Backend
 
 function processThat(ready: Promise<Backend>, hasExited = () => false) {
-  return { ready, hasExited, stop: vi.fn<() => void>() } satisfies ServiceProcess
+  return {
+    ready,
+    hasExited,
+    stop: vi.fn<() => Promise<void>>(async () => {}),
+  } satisfies ServiceProcess
 }
 
 describe('local service', () => {
@@ -54,8 +58,17 @@ describe('local service', () => {
     const service = createLocalService(() => running)
     await service.backend.searchSeries('')
 
-    service.stop()
+    await service.stop()
 
     expect(running.stop).toHaveBeenCalled()
+  })
+
+  it('does not start again after being stopped', async () => {
+    const launch = vi.fn<() => ServiceProcess>(() => processThat(Promise.resolve(backend)))
+    const service = createLocalService(launch)
+    await service.stop()
+
+    await expect(service.backend.searchSeries('')).rejects.toMatchObject({ isUnavailable: true })
+    expect(launch).not.toHaveBeenCalled()
   })
 })
