@@ -15,12 +15,15 @@ Copie o `.env.example` para `.env`, na raiz do projeto, e preencha:
 | `PINYIN_API_URL` | Endereço do back-end | `http://127.0.0.1:8092` |
 | `PINYIN_API_TOKEN` | O mesmo token configurado no back-end | — |
 
-Não há valores padrão. O token é usado só pelo proxy do Vite e não chega ao navegador.
+Não há valores padrão. O token é usado só pelo proxy do Vite (ou pelo processo principal do Electron) e não chega à tela.
 
 ```bash
 npm install
-npm run dev
+npm run dev       # no navegador
+npm run desktop   # em janela própria (Electron)
 ```
+
+Na primeira vez, o `npm run desktop` baixa o Electron.
 
 ## Verificações
 
