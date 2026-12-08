@@ -6,7 +6,7 @@ import { createCopy } from '@/api/copiesApi'
 import BookCover from '@/components/BookCover.vue'
 import CopyForm from '@/components/CopyForm.vue'
 import FormStatus from '@/components/FormStatus.vue'
-import { emptyDraft, initialDraft, splitAuthors } from '@/composables/copyDraft'
+import { initialDraft, nextDraft, splitAuthors } from '@/composables/copyDraft'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 
 // Neutral color of the preview; the definitive one is drawn when the copy is saved
@@ -31,7 +31,7 @@ async function addAndStartAnother() {
   const saved = await submit(draft.value)
   if (saved) {
     savedTitle.value = saved.title
-    draft.value = emptyDraft()
+    draft.value = nextDraft(draft.value)
     await nextTick()
     form.value?.focusTitle()
   }

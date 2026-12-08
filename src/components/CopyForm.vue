@@ -10,7 +10,7 @@ import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesFields from './fields/SeriesFields.vue'
 import TitleField from './fields/TitleField.vue'
 
-// Registration: only the title is in sight, the rest is collapsed
+// Registration: title, series and volume are in sight, the rest is collapsed
 const draft = defineModel<CopyDraft>({ required: true })
 const props = defineProps<{ errors: FieldErrors }>()
 
@@ -18,11 +18,14 @@ const titleField = useTemplateRef('titleField')
 // Starts open when a field inside it already comes filled
 const isDetailsOpen = ref(draft.value.isbn !== '')
 
+// Shown outside the collapsed section
+const ALWAYS_VISIBLE = ['title', 'series', 'volume']
+
 // An error inside the collapsed section must be visible
 watch(
   () => props.errors,
   (errors) => {
-    if (Object.keys(errors).some((field) => field !== 'title')) {
+    if (Object.keys(errors).some((field) => !ALWAYS_VISIBLE.includes(field))) {
       isDetailsOpen.value = true
     }
   },
@@ -40,19 +43,21 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
       hint="Este é o único campo obrigatório."
     />
 
+    <!-- What was filled by the series must be in sight -->
+    <SeriesFields v-model="draft" :errors="errors" @filled="isDetailsOpen = true" />
+
     <details
       :open="isDetailsOpen"
       @toggle="isDetailsOpen = ($event.target as HTMLDetailsElement).open"
     >
       <summary>
         Mais informações
-        <small>Autor, edição, série, volume e outros detalhes opcionais</small>
+        <small>Autor, edição e outros detalhes opcionais</small>
       </summary>
 
       <div class="fields inside">
         <AuthorsAndTypeFields v-model="draft" :errors="errors" />
         <EditionFields v-model="draft" :errors="errors" />
-        <SeriesFields v-model="draft" :errors="errors" />
         <OwnershipFields v-model="draft" :errors="errors" />
       </div>
     </details>
