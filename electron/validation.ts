@@ -1,10 +1,11 @@
 import { ApiError } from '@/api/ApiError'
-import type { CopyRequest, WorkType } from '@/types/copy'
+import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
 
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
 const MAXIMUM_QUERY_LENGTH = 500
 const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
+const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
 
 export function id(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : reject()
@@ -12,6 +13,14 @@ export function id(value: unknown): number {
 
 export function pageNumber(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : reject()
+}
+
+export function listing(value: unknown): Listing | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+  const { sort, size } = (value ?? {}) as Record<string, unknown>
+  return SORTS.includes(sort) ? { sort: sort as CopySort, size: id(size) } : reject()
 }
 
 export function text(value: unknown): string {

@@ -1,9 +1,9 @@
-import type { Copy, CopyPage, CopyRequest } from '@/types/copy'
+import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
 
 import { backend } from './activeBackend'
 
-export function listCopies(page = 0, query = ''): Promise<CopyPage> {
-  return backend.listCopies(page, query)
+export function listCopies(page = 0, query = '', listing?: Listing): Promise<CopyPage> {
+  return backend.listCopies(page, query, listing)
 }
 
 export function createCopy(request: CopyRequest): Promise<Copy> {

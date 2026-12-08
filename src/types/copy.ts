@@ -1,5 +1,13 @@
 export type WorkType = 'BOOK' | 'COMIC' | 'MANGA'
 
+export type CopySort = 'SHELF' | 'TITLE' | 'TITLE_DESC' | 'NEWEST'
+
+/** Order and size of the pages; without it, the back-end uses the ones of the shelf. */
+export interface Listing {
+  sort: CopySort
+  size: number
+}
+
 export interface CopySummary {
   id: number
   title: string

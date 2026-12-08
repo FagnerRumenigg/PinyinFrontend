@@ -46,6 +46,8 @@ describe('desktop handlers', () => {
     ['getCopy', ['../series']],
     ['getCopy', [-1]],
     ['listCopies', [0.5, '']],
+    ['listCopies', [0, '', { sort: 'PRICE', size: 10 }]],
+    ['listCopies', [0, '', { sort: 'TITLE', size: '10' }]],
     ['searchSeries', [{}]],
     ['createCopy', [{ ...REQUEST, authors: [1] }]],
     ['createCopy', [{ ...REQUEST, type: 'OTHER' }]],
