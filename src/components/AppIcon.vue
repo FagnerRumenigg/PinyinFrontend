@@ -9,6 +9,8 @@ const PATHS = {
   gear: 'M12 9a3 3 0 110 6 3 3 0 010-6zM12 5a7 7 0 110 14 7 7 0 010-14zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   search: 'M10 3a7 7 0 110 14 7 7 0 010-14zM15 15l6 6',
   plus: 'M12 5v14M5 12h14',
+  shelf: 'M5 4v16M10 4v16M14 5l5 15',
+  list: 'M4 6h16M4 12h16M4 18h16',
 } as const
 
 export type IconName = keyof typeof PATHS
