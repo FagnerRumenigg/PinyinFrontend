@@ -1,32 +1,44 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
 import BookShelf from '@/components/BookShelf.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
+import NoResults from '@/components/NoResults.vue'
 import { useCopies } from '@/composables/useCopies'
+import { searchTerm } from '@/router/search'
 
 const { copies, total, hasMore, isLoading, errorMessage, load, loadMore } = useCopies()
+
+const route = useRoute()
+const term = computed(() => searchTerm(route.query).trim())
 
 const hasCopies = computed(() => copies.value.length > 0)
 const isEmpty = computed(() => !hasCopies.value && !isLoading.value && !errorMessage.value)
 
 const summary = computed(() => {
-  if (isEmpty.value) {
-    return 'Nenhum exemplar no acervo.'
-  }
-  if (!hasCopies.value) {
+  if (!hasCopies.value && !isEmpty.value) {
     return ''
   }
-  return total.value === 1 ? '1 exemplar no acervo' : `${total.value} exemplares no acervo`
+  const count = hasCopies.value ? total.value : 0
+  if (term.value) {
+    return `${count === 1 ? '1 resultado' : `${count} resultados`} para “${term.value}”`
+  }
+  if (count === 0) {
+    return 'Nenhum exemplar no acervo.'
+  }
+  return count === 1 ? '1 exemplar no acervo' : `${count} exemplares no acervo`
 })
 
 /** Retries what failed: the next page, or the first one when nothing was loaded. */
 function retry() {
-  return hasCopies.value ? loadMore() : load()
+  return hasCopies.value ? loadMore() : load(term.value)
 }
 
-onMounted(load)
+// The route may already be another screen while this one is still mounted
+watch(term, () => route.name === 'library' && load(term.value))
+load(term.value)
 </script>
 
 <template>
@@ -49,6 +61,7 @@ onMounted(load)
     </div>
 
     <BookShelf v-if="hasCopies" :copies="copies" />
+    <NoResults v-else-if="isEmpty && term" :term="term" />
     <EmptyLibrary v-else-if="isEmpty" />
 
     <div class="status">

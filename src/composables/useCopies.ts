@@ -4,7 +4,7 @@ import { ApiError } from '@/api/ApiError'
 import { listCopies } from '@/api/copiesApi'
 import type { CopySummary } from '@/types/copy'
 
-/** The collection, loaded one page at a time. */
+/** The collection, or a search in it, loaded one page at a time. */
 export function useCopies() {
   const copies = shallowRef<CopySummary[]>([])
   const total = ref(0)
@@ -15,10 +15,18 @@ export function useCopies() {
 
   const hasMore = computed(() => loadedPages.value < totalPages.value)
 
+  let currentQuery = ''
+  // Answers of a previous search are ignored when they arrive late
+  let currentSearch = 0
+
   /** Starts over from the first page. */
-  function load() {
+  function load(query = '') {
+    currentQuery = query
+    currentSearch += 1
     loadedPages.value = 0
+    totalPages.value = 0
     copies.value = []
+    isLoading.value = false
     return fetchNextPage()
   }
 
@@ -26,10 +34,14 @@ export function useCopies() {
     if (isLoading.value) {
       return
     }
+    const search = currentSearch
     isLoading.value = true
     errorMessage.value = null
     try {
-      const page = await listCopies(loadedPages.value)
+      const page = await listCopies(loadedPages.value, currentQuery)
+      if (search !== currentSearch) {
+        return
+      }
       copies.value = [...copies.value, ...page.items]
       total.value = page.totalElements
       totalPages.value = page.totalPages
@@ -38,9 +50,13 @@ export function useCopies() {
       if (!(error instanceof ApiError)) {
         throw error
       }
-      errorMessage.value = error.message
+      if (search === currentSearch) {
+        errorMessage.value = error.message
+      }
     } finally {
-      isLoading.value = false
+      if (search === currentSearch) {
+        isLoading.value = false
+      }
     }
   }
 

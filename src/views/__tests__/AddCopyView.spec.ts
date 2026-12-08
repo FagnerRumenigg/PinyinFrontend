@@ -18,9 +18,9 @@ function sentBody(fetchMock: ReturnType<typeof respondWith>) {
   return JSON.parse(fetchMock.mock.calls[0]?.[1]?.body as string)
 }
 
-async function openForm() {
+async function openForm(address = '/adicionar') {
   const router = createRouter({ history: createMemoryHistory(), routes })
-  router.push('/adicionar')
+  router.push(address)
   await router.isReady()
   const wrapper = mount(AddCopyView, { global: { plugins: [router] }, attachTo: document.body })
 
@@ -49,6 +49,14 @@ describe('AddCopyView', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/copies')
     expect(sentBody(fetchMock)).toMatchObject({ title: 'Duna', authors: [], volume: null })
     expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('starts with what was searched', async () => {
+    const { wrapper, titleValue } = await openForm('/adicionar?titulo=Sandman&isbn=9788576573135')
+
+    expect(titleValue()).toBe('Sandman')
+    expect(wrapper.get<HTMLInputElement>('#isbn').element.value).toBe('9788576573135')
+    expect(wrapper.get('details').attributes('open')).toBeDefined()
   })
 
   it('converts the optional information', async () => {

@@ -37,6 +37,12 @@ export function emptyDraft(): CopyDraft {
   }
 }
 
+/** A new draft, filled with what came in the address (for instance, from a search). */
+export function initialDraft(query: Record<string, unknown>): CopyDraft {
+  const text = (value: unknown) => (typeof value === 'string' ? value : '')
+  return { ...emptyDraft(), title: text(query.titulo), isbn: text(query.isbn) }
+}
+
 export function splitAuthors(authors: string): string[] {
   return authors
     .split(AUTHOR_SEPARATOR)

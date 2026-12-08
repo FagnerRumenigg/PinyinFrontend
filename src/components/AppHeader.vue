@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
+import { useHeaderSearch } from '@/composables/useHeaderSearch'
+
 import AppIcon from './AppIcon.vue'
 
-// The search is connected in its own task
+const { text, searchNow, searchAfterPause } = useHeaderSearch()
 </script>
 
 <template>
   <header>
-    <div class="search">
+    <form class="search" role="search" @submit.prevent="searchNow">
       <AppIcon name="search" />
       <input
         type="search"
         aria-label="Pesquisar no meu acervo"
         placeholder="Pesquisar no meu acervo por título ou ISBN"
-        title="Em breve"
-        disabled
+        v-model="text"
+        @input="searchAfterPause"
       />
-    </div>
+    </form>
     <RouterLink to="/adicionar" class="button primary">
       <AppIcon name="plus" />
       Adicionar
