@@ -54,7 +54,10 @@ async function click(wrapper: Library, label: string) {
 }
 
 describe('LibraryView', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
 
   it('puts the copies on the shelf and counts them', async () => {
     const fetchMock = respondWith(page([copy(1, 'Duna'), copy(2, 'Uzumaki')]))
@@ -190,5 +193,81 @@ describe('LibraryView', () => {
     await flushPromises()
 
     expect(shownTitles(wrapper)).toEqual(['Duna'])
+  })
+
+  describe('as a list', () => {
+    const linksTo = (wrapper: Library) =>
+      wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))
+
+    it('is chosen by the user and remembered', async () => {
+      respondWith(page([copy(1, 'Duna')]))
+      const wrapper = await openLibrary()
+      const fetchMock = respondWith(page([copy(1, 'Duna')]))
+
+      await click(wrapper, 'Lista')
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&sort=TITLE&size=10', {
+        method: 'GET',
+      })
+      expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+      expect(localStorage.getItem('libraryView')).toBe('list')
+    })
+
+    it('shows one page at a time, taken from the address', async () => {
+      localStorage.setItem('libraryView', 'list')
+      const fetchMock = respondWith(page([copy(11, 'Uzumaki')], 12, 2))
+
+      const wrapper = await openLibrary('/?pagina=2')
+
+      expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/copies?page=1&sort=TITLE&size=10')
+      expect(wrapper.text()).toContain('Mostrando 11–12 de 12 exemplares')
+      expect(wrapper.text()).not.toContain('Carregar mais')
+      expect(linksTo(wrapper)).toContainEqual({ name: 'library', query: {} })
+    })
+
+    it('goes back to the first page when the order changes', async () => {
+      localStorage.setItem('libraryView', 'list')
+      respondWith(page([copy(11, 'Uzumaki')], 12, 2))
+      const wrapper = await openLibrary('/?pagina=2')
+      const fetchMock = respondWith(page([copy(1, 'Duna')], 12, 2))
+
+      await wrapper.get('#order').setValue('NEWEST')
+      await flushPromises()
+
+      expect(wrapper.router.currentRoute.value.query).toEqual({})
+      expect(fetchMock.mock.lastCall?.[0]).toBe('/api/copies?page=0&sort=NEWEST&size=10')
+    })
+
+    it('leaves an address beyond the last page', async () => {
+      localStorage.setItem('libraryView', 'list')
+      vi.stubGlobal('fetch', async (path: string) =>
+        path.includes('page=8')
+          ? new Response(page([], 3, 1))
+          : new Response(page([copy(1, 'Duna')], 3, 1)),
+      )
+
+      const wrapper = await openLibrary('/?pagina=9')
+      await flushPromises()
+
+      expect(wrapper.router.currentRoute.value.query).toEqual({})
+      expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    })
+
+    it('shows the series and volume of each copy', async () => {
+      localStorage.setItem('libraryView', 'list')
+      respondWith(
+        page([
+          { ...copy(1, 'Chaves', 'Locke & Key'), volume: 2 },
+          { ...copy(2, 'Duna'), volume: 0 },
+        ]),
+      )
+
+      const wrapper = await openLibrary()
+
+      const rows = wrapper.findAll('tbody tr').map((row) => row.text())
+      expect(rows[0]).toContain('Locke & Key')
+      expect(rows[0]).toContain('Volume 2')
+      expect(rows[1]).toContain('Único')
+    })
   })
 })

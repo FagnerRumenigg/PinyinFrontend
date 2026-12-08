@@ -2,7 +2,7 @@ import { computed, ref, shallowRef } from 'vue'
 
 import { ApiError } from '@/api/ApiError'
 import { listCopies } from '@/api/copiesApi'
-import type { CopySummary } from '@/types/copy'
+import type { CopySummary, Listing } from '@/types/copy'
 
 /** The collection, or a search in it, loaded one page at a time. */
 export function useCopies() {
@@ -16,14 +16,17 @@ export function useCopies() {
   const hasMore = computed(() => loadedPages.value < totalPages.value)
 
   let currentQuery = ''
+  let currentListing: Listing | undefined
   // Answers of a previous search are ignored when they arrive late
   let currentSearch = 0
 
-  /** Starts over from the first page. */
-  function load(query = '') {
+  /** Starts over, from the first page unless another one is asked for. */
+  function load(query = '', { page = 0, listing }: { page?: number; listing?: Listing } = {}) {
     currentQuery = query
+    currentListing = listing
     currentSearch += 1
-    loadedPages.value = 0
+    loadedPages.value = page
+    total.value = 0
     totalPages.value = 0
     copies.value = []
     isLoading.value = false
@@ -38,7 +41,7 @@ export function useCopies() {
     isLoading.value = true
     errorMessage.value = null
     try {
-      const page = await listCopies(loadedPages.value, currentQuery)
+      const page = await listCopies(loadedPages.value, currentQuery, currentListing)
       if (search !== currentSearch) {
         return
       }
@@ -60,5 +63,14 @@ export function useCopies() {
     }
   }
 
-  return { copies, total, hasMore, isLoading, errorMessage, load, loadMore: fetchNextPage }
+  return {
+    copies,
+    total,
+    totalPages,
+    hasMore,
+    isLoading,
+    errorMessage,
+    load,
+    loadMore: fetchNextPage,
+  }
 }
