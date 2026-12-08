@@ -2,7 +2,7 @@
 
 Interface do Pinyin, um aplicativo desktop para organizar livros, HQs e mangás: acervo, coleções, empréstimos e lista de compras.
 
-**Situação:** início do MVP 1.
+**Situação:** MVP 1 (acervo: cadastro, estante, busca, detalhes e edição).
 
 ## Como rodar
 
@@ -24,6 +24,24 @@ npm run desktop   # em janela própria (Electron)
 ```
 
 Na primeira vez, o `npm run desktop` baixa o Electron.
+
+## Instalador para Windows
+
+Com o repositório [PinyinBackend](https://github.com/FagnerRumenigg/PinyinBackend) na pasta ao lado e um JDK 25 instalado:
+
+```bash
+npm run dist
+```
+
+O comando testa e empacota o back-end, monta um Java reduzido e gera `release/Biblioteca-Setup.exe`.
+
+O aplicativo instalado:
+
+- instala só para o usuário atual, sem administrador, e não precisa de Java nem de `.env`;
+- inicia o back-end numa porta livre, com um token novo a cada abertura, e o encerra ao fechar;
+- guarda o banco (`pinyin.db`) e o log (`logs/backend.log`) em `%APPDATA%\Biblioteca`, mantidos em atualizações e na desinstalação.
+
+O instalador não tem assinatura digital, então o Windows avisa que o editor é desconhecido.
 
 ## Verificações
 
