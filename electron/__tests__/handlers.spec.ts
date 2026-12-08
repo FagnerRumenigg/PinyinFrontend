@@ -30,6 +30,9 @@ function fakeBackend() {
     updateCopy: vi.fn<Backend['updateCopy']>(),
     searchSeries: vi.fn<Backend['searchSeries']>(),
     checkService: vi.fn<Backend['checkService']>(),
+    listRemovals: vi.fn<Backend['listRemovals']>(),
+    removeCopy: vi.fn<Backend['removeCopy']>(),
+    restoreCopy: vi.fn<Backend['restoreCopy']>(),
   }
 }
 
@@ -86,5 +89,19 @@ describe('desktop handlers', () => {
       'Content-Type': 'application/json',
     })
     vi.unstubAllGlobals()
+  })
+
+  it('refuses a departure or a search with unexpected values', async () => {
+    const removeCopy = vi.fn<Backend['removeCopy']>()
+    const listRemovals = vi.fn<Backend['listRemovals']>()
+    const handlers = createHandlers({ removeCopy, listRemovals } as unknown as Backend)
+
+    const departure = await handlers.removeCopy(1, { removedOn: '2026-11-17', reason: 'STOLEN' })
+    const search = await handlers.listRemovals({ page: 0, query: '', reason: null, sort: 'PRICE' })
+
+    expect(departure.ok).toBe(false)
+    expect(search.ok).toBe(false)
+    expect(removeCopy).not.toHaveBeenCalled()
+    expect(listRemovals).not.toHaveBeenCalled()
   })
 })

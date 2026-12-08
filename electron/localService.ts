@@ -55,6 +55,9 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       createCopy: async (request) => (await connect()).createCopy(request),
       updateCopy: async (id, request) => (await connect()).updateCopy(id, request),
       searchSeries: async (query) => (await connect()).searchSeries(query),
+      listRemovals: async (search) => (await connect()).listRemovals(search),
+      removeCopy: async (id, removal) => (await connect()).removeCopy(id, removal),
+      restoreCopy: async (id) => (await connect()).restoreCopy(id),
       checkService: async () => (await connect()).checkService(),
     },
     async stop() {

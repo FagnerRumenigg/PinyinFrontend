@@ -20,6 +20,7 @@ const COPY: Copy = {
   notes: 'Reler.',
   fallbackCoverColor: '#333333',
   createdAt: '2026-11-21T10:00:00Z',
+  removal: null,
 }
 
 function respondWith(body: object, status = 200) {

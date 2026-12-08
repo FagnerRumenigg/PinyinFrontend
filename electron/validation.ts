@@ -1,11 +1,14 @@
 import { ApiError } from '@/api/ApiError'
 import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
+import type { Removal, RemovalReason, RemovalSearch, RemovalSort } from '@/types/removal'
 
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
 const MAXIMUM_QUERY_LENGTH = 500
 const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
 const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
+const REMOVAL_REASONS: readonly unknown[] = ['DONATED', 'SOLD', 'LOST']
+const REMOVAL_SORTS: readonly unknown[] = ['RECENT', 'OLDEST', 'TITLE']
 
 export function id(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : reject()
@@ -53,6 +56,36 @@ export function copyRequest(value: unknown): CopyRequest {
     acquiredOn: optionalText(request.acquiredOn),
     notes: optionalText(request.notes),
   }
+}
+
+export function removalRequest(value: unknown): Removal {
+  const request = record(value)
+  return {
+    removedOn: text(request.removedOn),
+    reason: optionalReason(request.reason),
+    note: optionalText(request.note),
+  }
+}
+
+export function removalSearch(value: unknown): RemovalSearch {
+  const search = record(value)
+  return {
+    page: pageNumber(search.page),
+    query: text(search.query),
+    reason: optionalReason(search.reason),
+    sort: REMOVAL_SORTS.includes(search.sort) ? (search.sort as RemovalSort) : reject(),
+    size: id(search.size),
+  }
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : reject()
+}
+
+function optionalReason(value: unknown): RemovalReason | null {
+  return value === null || REMOVAL_REASONS.includes(value)
+    ? (value as RemovalReason | null)
+    : reject()
 }
 
 function optionalText(value: unknown): string | null {

@@ -2,7 +2,15 @@ import { ApiError } from '@/api/ApiError'
 import type { Backend } from '@/api/Backend'
 import type { Reply } from '@/types/desktop'
 
-import { copyRequest, id, listing, pageNumber, text } from './validation'
+import {
+  copyRequest,
+  id,
+  listing,
+  pageNumber,
+  removalRequest,
+  removalSearch,
+  text,
+} from './validation'
 
 export type Handlers = {
   [Operation in keyof Backend]: (...args: unknown[]) => Promise<Reply<unknown>>
@@ -20,6 +28,11 @@ export function createHandlers(backend: Backend): Handlers {
       backend.updateCopy(id(copyId), copyRequest(request)),
     ),
     searchSeries: replying(([query]) => backend.searchSeries(text(query))),
+    listRemovals: replying(([search]) => backend.listRemovals(removalSearch(search))),
+    removeCopy: replying(([copyId, removal]) =>
+      backend.removeCopy(id(copyId), removalRequest(removal)),
+    ),
+    restoreCopy: replying(([copyId]) => backend.restoreCopy(id(copyId))),
     checkService: replying(() => backend.checkService()),
   }
 }
