@@ -8,15 +8,22 @@ export interface HttpClient {
   getJson<T>(path: string, options?: { timeoutMs?: number }): Promise<T>
   postJson<T>(path: string, body: unknown): Promise<T>
   putJson<T>(path: string, body: unknown): Promise<T>
+  /** For what answers without a body. */
+  delete(path: string): Promise<void>
 }
 
 export function createHttpClient(baseUrl: string, headers?: Record<string, string>): HttpClient {
   async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
+    const response = await request(path, init)
+    return (await response.json()) as T
+  }
+
+  async function request(path: string, init: RequestInit): Promise<Response> {
     const response = await send(path, init)
     if (!response.ok) {
       throw await toApiError(response)
     }
-    return (await response.json()) as T
+    return response
   }
 
   async function send(path: string, init: RequestInit): Promise<Response> {
@@ -46,6 +53,9 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
     },
     postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
     putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
+    async delete(path) {
+      await request(path, { method: 'DELETE' })
+    },
   }
 }
 

@@ -20,6 +20,7 @@ const COPY: Copy = {
   notes: 'Reler.',
   fallbackCoverColor: '#333333',
   createdAt: '2026-11-21T10:00:00Z',
+  removal: null,
 }
 
 function respondWith(body: object, status = 200) {
@@ -87,6 +88,75 @@ describe('CopyDetailsView', () => {
 
     expect(wrapper.get('[role="alert"]').text()).toBe('Exemplar 9 não encontrado.')
     expect(wrapper.text()).toContain('Voltar à biblioteca')
+  })
+})
+
+describe('Remover do acervo', () => {
+  async function openDialog() {
+    respondWith(COPY)
+    const screen = await open('/exemplar/7')
+    await screen.wrapper.get('button.remove').trigger('click')
+    return screen
+  }
+
+  it('sends the exit and goes back to the library', async () => {
+    const { wrapper, currentPath, submit } = await openDialog()
+    // the library, opened next, asks for a page of the collection
+    const fetchMock = respondWith({ items: [], totalElements: 0, totalPages: 0 }, 201)
+
+    await wrapper.get('#reason').setValue('SOLD')
+    await wrapper.get('#removed-on').setValue('2026-11-30')
+    await submit()
+
+    const [path, init] = fetchMock.mock.calls[0]!
+    expect(path).toBe('/api/copies/7/removal')
+    expect(init?.method).toBe('POST')
+    expect(JSON.parse(init?.body as string)).toEqual({
+      removedOn: '2026-11-30',
+      reason: 'SOLD',
+      note: null,
+    })
+    expect(currentPath()).toBe('/')
+  })
+
+  it('stays open and tells what went wrong', async () => {
+    const { wrapper, submit } = await openDialog()
+    respondWith({ message: 'Este exemplar já saiu do acervo.', fields: [] }, 409)
+
+    await submit()
+
+    expect(wrapper.get('dialog').text()).toContain('Este exemplar já saiu do acervo.')
+  })
+
+  it('closes with Escape without leaving the details', async () => {
+    const { wrapper, currentPath } = await openDialog()
+
+    await wrapper.get('dialog').trigger('keydown', { key: 'Escape' })
+
+    expect(wrapper.find('dialog').exists()).toBe(false)
+    expect(currentPath()).toBe('/exemplar/7')
+  })
+
+  it('offers to restore a copy that left the collection', async () => {
+    respondWith({ ...COPY, removal: { removedOn: '2026-11-30', reason: 'DONATED', note: 'Ana' } })
+    const { wrapper } = await open('/exemplar/7')
+
+    expect(wrapper.text()).toContain('Fora do acervo')
+    expect(wrapper.text()).toContain('30/11/2026')
+    expect(wrapper.text()).toContain('Doado')
+    expect(wrapper.find('button.remove').exists()).toBe(false)
+
+    const fetchMock = vi.fn<typeof fetch>(async (_, init) =>
+      init?.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : new Response(JSON.stringify(COPY)),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    await wrapper.get('button.primary').trigger('click')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/copies/7/removal', { method: 'DELETE' }])
+    expect(wrapper.text()).toContain('No acervo')
   })
 })
 

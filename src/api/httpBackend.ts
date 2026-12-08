@@ -1,4 +1,5 @@
 import type { Copy, CopyPage } from '@/types/copy'
+import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
 
 import type { Backend } from './Backend'
@@ -25,6 +26,18 @@ export function createHttpBackend(http: HttpClient): Backend {
     updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
     searchSeries: (query) =>
       http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),
+    listRemovals({ page, query, reason, sort, size }) {
+      const params = new URLSearchParams({ page: String(page), sort, size: String(size) })
+      if (query.trim()) {
+        params.set('query', query.trim())
+      }
+      if (reason) {
+        params.set('reason', reason)
+      }
+      return http.getJson<RemovedCopyPage>(`/removals?${params}`)
+    },
+    removeCopy: (id, removal) => http.postJson<Removal>(`/copies/${id}/removal`, removal),
+    restoreCopy: (id) => http.delete(`/copies/${id}/removal`),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })

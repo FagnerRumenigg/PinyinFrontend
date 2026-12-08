@@ -1,3 +1,5 @@
+import type { Removal } from './removal'
+
 export type WorkType = 'BOOK' | 'COMIC' | 'MANGA'
 
 export type CopySort = 'SHELF' | 'TITLE' | 'TITLE_DESC' | 'NEWEST'
@@ -47,4 +49,6 @@ export interface Copy extends CopyRequest {
   id: number
   fallbackCoverColor: string
   createdAt: string
+  /** null while the copy is in the collection */
+  removal: Removal | null
 }

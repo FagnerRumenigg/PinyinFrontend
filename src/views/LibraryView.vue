@@ -118,7 +118,7 @@ reload()
       <div class="card list">
         <CopyList :copies="copies" />
         <ListPagination
-          :term="term"
+          :location-for="(number: number) => libraryLocation(term, number)"
           :page="page"
           :total-pages="totalPages"
           :page-size="LIST_PAGE_SIZE"
