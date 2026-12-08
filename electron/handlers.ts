@@ -2,7 +2,7 @@ import { ApiError } from '@/api/ApiError'
 import type { Backend } from '@/api/Backend'
 import type { Reply } from '@/types/desktop'
 
-import { copyRequest, id, pageNumber, text } from './validation'
+import { copyRequest, id, listing, pageNumber, text } from './validation'
 
 export type Handlers = {
   [Operation in keyof Backend]: (...args: unknown[]) => Promise<Reply<unknown>>
@@ -11,7 +11,9 @@ export type Handlers = {
 /** What the main process does for each message, never trusting what comes from the window. */
 export function createHandlers(backend: Backend): Handlers {
   return {
-    listCopies: replying(([page, query]) => backend.listCopies(pageNumber(page), text(query))),
+    listCopies: replying(([page, query, options]) =>
+      backend.listCopies(pageNumber(page), text(query), listing(options)),
+    ),
     getCopy: replying(([copyId]) => backend.getCopy(id(copyId))),
     createCopy: replying(([request]) => backend.createCopy(copyRequest(request))),
     updateCopy: replying(([copyId, request]) =>

@@ -9,10 +9,14 @@ const STARTUP_TIMEOUT_MS = 10_000
 /** The REST contract of the back-end, used by the browser and by the desktop main process. */
 export function createHttpBackend(http: HttpClient): Backend {
   return {
-    listCopies(page, query) {
+    listCopies(page, query, listing) {
       const params = new URLSearchParams({ page: String(page) })
       if (query.trim()) {
         params.set('query', query.trim())
+      }
+      if (listing) {
+        params.set('sort', listing.sort)
+        params.set('size', String(listing.size))
       }
       return http.getJson<CopyPage>(`/copies?${params}`)
     },
