@@ -243,6 +243,22 @@ describe('AddCopyView', () => {
     expect(router.currentRoute.value.path).toBe('/adicionar')
   })
 
+  it('repeats the failed action when trying again', async () => {
+    respondWith('Bad Gateway', 502)
+    const { wrapper, router, fill, submit, titleValue } = await openForm()
+    await fill('title', 'Duna')
+    await wrapper.get('.another').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('button[type="submit"]').text()).toBe('Tentar novamente')
+
+    respondWith({ id: 1, title: 'Duna' })
+    await submit()
+
+    expect(router.currentRoute.value.path).toBe('/adicionar')
+    expect(titleValue()).toBe('')
+    expect(wrapper.get('button[type="submit"]').text()).toBe('Adicionar ao acervo')
+  })
+
   it('does not register twice while saving', async () => {
     const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}))
     vi.stubGlobal('fetch', fetchMock)

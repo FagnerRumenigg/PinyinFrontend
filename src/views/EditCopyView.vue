@@ -83,7 +83,9 @@ loadDraft()
 
       <div class="form-actions">
         <RouterLink :to="details" class="button cancel">Cancelar</RouterLink>
-        <button type="submit" class="button primary">Salvar alterações</button>
+        <button type="submit" class="button primary">
+          {{ errorMessage ? 'Tentar novamente' : 'Salvar alterações' }}
+        </button>
       </div>
     </fieldset>
   </form>

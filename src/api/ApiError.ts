@@ -4,8 +4,12 @@ import type { InvalidField } from '@/types/apiError'
 export class ApiError extends Error {
   readonly fields: InvalidField[]
 
-  constructor(message: string, fields: InvalidField[] = []) {
+  /** The local service did not answer at all, as opposed to answering with an error. */
+  readonly isUnavailable: boolean
+
+  constructor(message: string, fields: InvalidField[] = [], isUnavailable = false) {
     super(message)
+    this.isUnavailable = isUnavailable
     this.name = 'ApiError'
     this.fields = fields
   }

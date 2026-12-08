@@ -5,8 +5,9 @@ import { ApiError } from './ApiError'
 const BASE_PATH = '/api'
 const UNAVAILABLE = 'Não foi possível falar com o serviço local.'
 
-export function getJson<T>(path: string): Promise<T> {
-  return requestJson<T>(path, { method: 'GET' })
+export function getJson<T>(path: string, options: { timeoutMs?: number } = {}): Promise<T> {
+  const signal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined
+  return requestJson<T>(path, { method: 'GET', ...(signal && { signal }) })
 }
 
 export function postJson<T>(path: string, body: unknown): Promise<T> {
@@ -37,16 +38,20 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(BASE_PATH + path, init)
   } catch {
-    throw new ApiError(UNAVAILABLE)
+    throw unavailable()
   }
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
   try {
     const body = (await response.json()) as ErrorResponse
-    return new ApiError(body.message ?? UNAVAILABLE, body.fields)
+    return body.message ? new ApiError(body.message, body.fields) : unavailable()
   } catch {
     // The body is not JSON when the back-end is down and the proxy answers instead
-    return new ApiError(UNAVAILABLE)
+    return unavailable()
   }
+}
+
+function unavailable(): ApiError {
+  return new ApiError(UNAVAILABLE, [], true)
 }
