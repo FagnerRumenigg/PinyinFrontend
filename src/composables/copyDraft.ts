@@ -1,4 +1,4 @@
-import type { CopyRequest, WorkType } from '@/types/copy'
+import type { Copy, CopyRequest, WorkType } from '@/types/copy'
 
 export type VolumeKind = 'unknown' | 'single' | 'numbered'
 
@@ -41,6 +41,25 @@ export function emptyDraft(): CopyDraft {
 export function initialDraft(query: Record<string, unknown>): CopyDraft {
   const text = (value: unknown) => (typeof value === 'string' ? value : '')
   return { ...emptyDraft(), title: text(query.titulo), isbn: text(query.isbn) }
+}
+
+/** The saved copy as it is shown in the form. */
+export function toDraft(copy: Copy): CopyDraft {
+  const numbered = copy.volume === 0 ? 'single' : 'numbered'
+  return {
+    title: copy.title,
+    type: copy.type ?? '',
+    authors: copy.authors.join(`${AUTHOR_SEPARATOR} `),
+    publisher: copy.publisher ?? '',
+    language: copy.language ?? '',
+    format: copy.format ?? '',
+    isbn: copy.isbn ?? '',
+    series: copy.series ?? '',
+    volumeKind: copy.volume === null ? 'unknown' : numbered,
+    volumeNumber: copy.volume ? String(copy.volume) : '',
+    acquiredOn: copy.acquiredOn ?? '',
+    notes: copy.notes ?? '',
+  }
 }
 
 export function splitAuthors(authors: string): string[] {
