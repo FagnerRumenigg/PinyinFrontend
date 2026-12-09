@@ -1,12 +1,16 @@
 import { ref, shallowRef } from 'vue'
 
 import { ApiError } from '@/api/ApiError'
-import { listRemovals } from '@/api/removalsApi'
-import type { RemovalSearch, RemovedCopy } from '@/types/removal'
 
-/** One page of the copies that left the collection. */
-export function useRemovals() {
-  const removals = shallowRef<RemovedCopy[]>([])
+interface Page<Item> {
+  items: Item[]
+  totalElements: number
+  totalPages: number
+}
+
+/** One page of a search, whatever is being listed. */
+export function usePagedList<Search, Item>(list: (search: Search) => Promise<Page<Item>>) {
+  const items = shallowRef<Item[]>([])
   const total = ref(0)
   const totalPages = ref(0)
   const isLoading = ref(false)
@@ -15,16 +19,16 @@ export function useRemovals() {
   // Answers of a previous search are ignored when they arrive late
   let currentSearch = 0
 
-  async function load(search: RemovalSearch) {
+  async function load(search: Search) {
     const thisSearch = ++currentSearch
     isLoading.value = true
     errorMessage.value = null
     try {
-      const page = await listRemovals(search)
+      const page = await list(search)
       if (thisSearch !== currentSearch) {
         return
       }
-      removals.value = page.items
+      items.value = page.items
       total.value = page.totalElements
       totalPages.value = page.totalPages
     } catch (error) {
@@ -32,7 +36,7 @@ export function useRemovals() {
         throw error
       }
       if (thisSearch === currentSearch) {
-        removals.value = []
+        items.value = []
         errorMessage.value = error.message
       }
     } finally {
@@ -42,5 +46,5 @@ export function useRemovals() {
     }
   }
 
-  return { removals, total, totalPages, isLoading, errorMessage, load }
+  return { items, total, totalPages, isLoading, errorMessage, load }
 }
