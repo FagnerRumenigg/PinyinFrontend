@@ -109,6 +109,13 @@ export function splitAuthors(authors: string): string[] {
     .filter((author) => author !== '')
 }
 
+/** Splits what is typed in the authors field: the finished names and the one being written. */
+export function typedAuthor(authors: string): { kept: string; part: string } {
+  const start = authors.lastIndexOf(AUTHOR_SEPARATOR) + 1
+  const part = authors.slice(start).trimStart()
+  return { kept: authors.slice(0, authors.length - part.length), part }
+}
+
 export function isMissingVolumeNumber(draft: CopyDraft): boolean {
   return draft.volumeKind === 'numbered' && !/^[1-9]\d*$/.test(String(draft.volumeNumber))
 }

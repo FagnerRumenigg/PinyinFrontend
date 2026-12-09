@@ -2,15 +2,15 @@
 import { reactive } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import { lendCopy } from '@/api/loansApi'
+import { lendCopy, suggestRecipients } from '@/api/loansApi'
 import BookCover from '@/components/BookCover.vue'
 import FormStatus from '@/components/FormStatus.vue'
+import SuggestionInput from '@/components/fields/SuggestionInput.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import { today } from '@/composables/copyDetails'
 import { useCopy } from '@/composables/useCopy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useNotice } from '@/composables/useNotice'
-import { useRecipientSuggestions } from '@/composables/useRecipientSuggestions'
 import { useSubmission } from '@/composables/useSubmission'
 import type { LoanRequest } from '@/types/loan'
 
@@ -23,7 +23,6 @@ const { notify } = useNotice()
 
 const maximumDate = today()
 const form = reactive({ recipient: '', lentOn: maximumDate, dueOn: '', note: '' })
-const { options, suggest } = useRecipientSuggestions(() => form.recipient)
 const {
   isSaving,
   errorMessage: saveError,
@@ -82,19 +81,13 @@ open()
       <div class="field-grid">
         <div class="field wide">
           <label for="recipient">Para quem? *</label>
-          <input
+          <SuggestionInput
             id="recipient"
             v-model="form.recipient"
-            list="recipient-options"
-            autocomplete="off"
+            :find="suggestRecipients"
             :aria-invalid="!!fieldErrors.recipient"
             aria-describedby="recipient-hint"
-            @focus="suggest"
-            @input="suggest"
           />
-          <datalist id="recipient-options">
-            <option v-for="name in options" :key="name" :value="name" />
-          </datalist>
           <p v-if="fieldErrors.recipient" id="recipient-hint" class="error">
             {{ fieldErrors.recipient }}
           </p>

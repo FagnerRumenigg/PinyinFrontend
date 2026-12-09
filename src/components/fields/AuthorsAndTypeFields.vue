@@ -1,16 +1,32 @@
 <script setup lang="ts">
-import type { CopyDraft } from '@/composables/copyDraft'
+import { suggestValues } from '@/api/suggestionsApi'
+import { splitAuthors, typedAuthor, type CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
+
+import SuggestionInput from './SuggestionInput.vue'
 
 const draft = defineModel<CopyDraft>({ required: true })
 defineProps<{ errors: FieldErrors }>()
+
+// Someone already in the field is not suggested again
+async function findAuthors(query: string) {
+  const chosen = splitAuthors(typedAuthor(draft.value.authors).kept)
+  const found = await suggestValues('AUTHOR', query)
+  return found.filter((author) => !chosen.includes(author))
+}
 </script>
 
 <template>
   <div class="field-grid">
     <div class="field">
       <label for="authors">Autor(es)</label>
-      <input id="authors" v-model="draft.authors" :aria-invalid="!!errors.authors" />
+      <SuggestionInput
+        id="authors"
+        v-model="draft.authors"
+        :find="findAuthors"
+        :split="typedAuthor"
+        :aria-invalid="!!errors.authors"
+      />
       <p v-if="errors.authors" class="error">{{ errors.authors }}</p>
       <p v-else class="hint">Separe vários autores com ponto e vírgula.</p>
     </div>

@@ -6,11 +6,18 @@ import { routes } from '@/router'
 
 import AddCopyView from '../AddCopyView.vue'
 
+/** The suggestions of the fields are answered apart, so that they do not count as calls. */
+function stubFetch(fetchMock: typeof fetch) {
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+    path.startsWith('/api/suggestions') ? new Response('[]') : fetchMock(path, init),
+  )
+}
+
 function respondWith(body: object | string, status = 201) {
   const fetchMock = vi.fn<typeof fetch>(
     async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status }),
   )
-  vi.stubGlobal('fetch', fetchMock)
+  stubFetch(fetchMock)
   return fetchMock
 }
 
@@ -184,8 +191,8 @@ describe('AddCopyView', () => {
     })
 
     it('prepares the next volume when registering another one', async () => {
-      vi.stubGlobal('fetch', async (path: string) =>
-        path.startsWith('/api/series')
+      stubFetch(async (path) =>
+        String(path).startsWith('/api/series')
           ? new Response('[]')
           : new Response(JSON.stringify({ id: 1, title: 'Bem-vindo a Lovecraft' }), {
               status: 201,
