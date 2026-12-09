@@ -21,6 +21,14 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(search)),
     suggestRecipients: async (query) => unwrap(await bridge.suggestRecipients(query)),
     suggestValues: async (field, query) => unwrap(await bridge.suggestValues(field, query)),
+    listCollections: async (query, sort) => unwrap(await bridge.listCollections(query, sort)),
+    getCollection: async (id) => unwrap(await bridge.getCollection(id)),
+    createCollection: async (request) => unwrap(await bridge.createCollection(request)),
+    updateCollection: async (id, request) => unwrap(await bridge.updateCollection(id, request)),
+    deleteCollection: async (id) => unwrap(await bridge.deleteCollection(id)),
+    addToCollection: async (id, copyIds) => unwrap(await bridge.addToCollection(id, copyIds)),
+    removeFromCollection: async (id, copyIds) =>
+      unwrap(await bridge.removeFromCollection(id, copyIds)),
     checkService: async () => unwrap(await bridge.checkService()),
   }
 }

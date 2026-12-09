@@ -1,3 +1,4 @@
+import type { CollectionRef } from './collection'
 import type { Loan } from './loan'
 import type { Removal } from './removal'
 
@@ -9,6 +10,12 @@ export type CopySort = 'SHELF' | 'TITLE' | 'TITLE_DESC' | 'NEWEST'
 export interface Listing {
   sort: CopySort
   size: number
+  /** Only the copies of this collection */
+  collectionId?: number
+  /** Only the copies outside this collection */
+  excludedCollectionId?: number
+  /** The query also matches the names of the authors */
+  searchAuthors?: boolean
 }
 
 export interface CopySummary {
@@ -22,8 +29,14 @@ export interface CopySummary {
   fallbackCoverColor: string
 }
 
+/** A copy as the library lists it. */
+export interface CopyListItem extends CopySummary {
+  lent: boolean
+  collections: CollectionRef[]
+}
+
 export interface CopyPage {
-  items: CopySummary[]
+  items: CopyListItem[]
   page: number
   size: number
   totalElements: number
@@ -44,9 +57,11 @@ export interface CopyRequest {
   volume: number | null
   acquiredOn: string | null
   notes: string | null
+  /** Left out, the collections of the copy stay as they are */
+  collectionIds?: number[]
 }
 
-export interface Copy extends CopyRequest {
+export interface Copy extends Omit<CopyRequest, 'collectionIds'> {
   id: number
   fallbackCoverColor: string
   createdAt: string
@@ -54,4 +69,5 @@ export interface Copy extends CopyRequest {
   removal: Removal | null
   /** The open loan, null while the copy is not lent */
   loan: Loan | null
+  collections: CollectionRef[]
 }

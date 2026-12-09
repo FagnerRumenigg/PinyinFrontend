@@ -22,6 +22,7 @@ const COPY: Copy = {
   createdAt: '2026-11-21T10:00:00Z',
   removal: null,
   loan: null,
+  collections: [],
 }
 
 /** The suggestions of the fields are answered apart, so that they do not count as calls. */
