@@ -63,6 +63,7 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       listLoans: async (search) => (await connect()).listLoans(search),
       listLoanHistory: async (search) => (await connect()).listLoanHistory(search),
       suggestRecipients: async (query) => (await connect()).suggestRecipients(query),
+      suggestValues: async (field, query) => (await connect()).suggestValues(field, query),
       checkService: async () => (await connect()).checkService(),
     },
     async stop() {

@@ -9,6 +9,7 @@ import type {
 } from '@/types/loan'
 import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
+import type { SuggestionField } from '@/types/suggestion'
 
 /** What the screens need from the local service, however it is reached. */
 export interface Backend {
@@ -25,6 +26,7 @@ export interface Backend {
   listLoans(search: OpenLoanSearch): Promise<LoanedCopyPage>
   listLoanHistory(search: LoanHistorySearch): Promise<LoanedCopyPage>
   suggestRecipients(query: string): Promise<string[]>
+  suggestValues(field: SuggestionField, query: string): Promise<string[]>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }

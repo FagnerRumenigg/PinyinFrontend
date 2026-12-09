@@ -34,6 +34,7 @@ function fakeBackend() {
     listLoans: vi.fn<Backend['listLoans']>(),
     listLoanHistory: vi.fn<Backend['listLoanHistory']>(),
     suggestRecipients: vi.fn<Backend['suggestRecipients']>(),
+    suggestValues: vi.fn<Backend['suggestValues']>(),
     checkService: vi.fn<Backend['checkService']>(),
     listRemovals: vi.fn<Backend['listRemovals']>(),
     removeCopy: vi.fn<Backend['removeCopy']>(),
@@ -125,5 +126,15 @@ describe('desktop handlers', () => {
     expect(backend.lendCopy).toHaveBeenCalledWith(7, loan)
     expect(refused).toMatchObject({ ok: false })
     expect(backend.listLoans).not.toHaveBeenCalled()
+  })
+
+  it('only suggests values of the known fields', async () => {
+    const backend = fakeBackend()
+
+    await createHandlers(backend).suggestValues('PUBLISHER', 'pan')
+    const refused = await createHandlers(backend).suggestValues('ISBN', '')
+
+    expect(backend.suggestValues).toHaveBeenCalledExactlyOnceWith('PUBLISHER', 'pan')
+    expect(refused).toMatchObject({ ok: false })
   })
 })

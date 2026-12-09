@@ -9,6 +9,7 @@ import type {
   ReturnRequest,
 } from '@/types/loan'
 import type { RemovalReason, RemovalRequest, RemovalSearch, RemovalSort } from '@/types/removal'
+import { SUGGESTION_FIELDS, type SuggestionField } from '@/types/suggestion'
 
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
@@ -38,6 +39,10 @@ export function listing(value: unknown): Listing | undefined {
 
 export function text(value: unknown): string {
   return typeof value === 'string' && value.length <= MAXIMUM_QUERY_LENGTH ? value : reject()
+}
+
+export function suggestionField(value: unknown): SuggestionField {
+  return SUGGESTION_FIELDS.find((field) => field === value) ?? reject()
 }
 
 /** Copies only the known fields, so that nothing else reaches the back-end. */

@@ -37,6 +37,7 @@ const bridge: DesktopBridge = {
   listLoans: invoke('listLoans'),
   listLoanHistory: invoke('listLoanHistory'),
   suggestRecipients: invoke('suggestRecipients'),
+  suggestValues: invoke('suggestValues'),
   checkService: invoke('checkService'),
   close: () => ipcRenderer.send(CLOSE_CHANNEL),
   updates,

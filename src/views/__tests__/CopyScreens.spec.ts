@@ -24,9 +24,16 @@ const COPY: Copy = {
   loan: null,
 }
 
+/** The suggestions of the fields are answered apart, so that they do not count as calls. */
+function stubFetch(fetchMock: typeof fetch) {
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+    path.startsWith('/api/suggestions') ? new Response('[]') : fetchMock(path, init),
+  )
+}
+
 function respondWith(body: object, status = 200) {
   const fetchMock = vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }))
-  vi.stubGlobal('fetch', fetchMock)
+  stubFetch(fetchMock)
   return fetchMock
 }
 
