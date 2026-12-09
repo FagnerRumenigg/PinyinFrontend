@@ -25,6 +25,11 @@ export function volumeLabel(volume: number | null): string {
   return volume === 0 ? 'Volume único' : `Volume ${volume}`
 }
 
+/** The date of the computer, in the format of the date fields: "2026-11-17". */
+export function today(): string {
+  return new Date().toLocaleDateString('sv')
+}
+
 /** Turns "2026-11-20" into "20/11/2026" without going through time zones. */
 export function formatDate(isoDate: string): string {
   return isoDate.split('-').reverse().join('/')

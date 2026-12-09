@@ -1,23 +1,31 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, reactive, useTemplateRef } from 'vue'
+import { reactive } from 'vue'
 
 import { removeCopy } from '@/api/removalsApi'
+import { today } from '@/composables/copyDetails'
+import { OUTCOME_LABELS, OUTCOMES } from '@/composables/loanLabels'
 import { REASON_LABELS, REASONS } from '@/composables/removalLabels'
 import { useSubmission } from '@/composables/useSubmission'
 import type { Copy } from '@/types/copy'
-import type { Removal, RemovalReason } from '@/types/removal'
+import type { LoanOutcome } from '@/types/loan'
+import type { RemovalReason, RemovalRequest } from '@/types/removal'
 
-import BookCover from './BookCover.vue'
+import DialogWork from './DialogWork.vue'
 import FormStatus from './FormStatus.vue'
+import ModalDialog from './ModalDialog.vue'
 
 const props = defineProps<{ copy: Copy }>()
 const emit = defineEmits<{ close: []; removed: [] }>()
 
-/** Local date in the format of the field, "2026-11-17" */
-const today = new Date().toLocaleDateString('sv')
-const form = reactive({ reason: '' as RemovalReason | '', removedOn: today, note: '' })
+const maximumDate = today()
+const form = reactive({
+  reason: '' as RemovalReason | '',
+  removedOn: maximumDate,
+  note: '',
+  loanOutcome: null as LoanOutcome | null,
+})
 
-const { isSaving, errorMessage, fieldErrors, submit } = useSubmission((removal: Removal) =>
+const { isSaving, errorMessage, fieldErrors, submit } = useSubmission((removal: RemovalRequest) =>
   removeCopy(props.copy.id, removal),
 )
 
@@ -26,54 +34,33 @@ async function confirm() {
     removedOn: form.removedOn,
     reason: form.reason || null,
     note: form.note.trim() || null,
+    loanOutcome: form.loanOutcome,
   })
   if (removal) {
     emit('removed')
   }
 }
-
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
-let opener: HTMLElement | null = null
-
-onMounted(() => {
-  opener = document.activeElement as HTMLElement | null
-  // The test environment has no modal dialogs
-  if (dialog.value?.showModal) {
-    dialog.value.showModal()
-  } else {
-    dialog.value?.setAttribute('open', '')
-  }
-})
-// Closing gives the focus back to where it was
-onBeforeUnmount(() => opener?.focus())
 </script>
 
 <template>
-  <!-- Escape closes only the dialog, not the screen behind it -->
-  <dialog
-    ref="dialog"
-    aria-labelledby="remove-title"
-    @keydown.esc.prevent.stop="emit('close')"
-    @cancel.prevent="emit('close')"
+  <ModalDialog
+    title="Remover do acervo"
+    subtitle="Registre a saída deste exemplar da sua biblioteca."
+    @close="emit('close')"
   >
-    <header>
-      <div>
-        <h2 id="remove-title">Remover do acervo</h2>
-        <p class="subtitle">Registre a saída deste exemplar da sua biblioteca.</p>
-      </div>
-      <button type="button" class="close" aria-label="Fechar" @click="emit('close')">×</button>
-    </header>
+    <DialogWork :copy="copy" />
 
-    <div class="work">
-      <BookCover :title="copy.title" :color="copy.fallbackCoverColor" />
-      <div>
-        <p class="title">{{ copy.title }}</p>
-        <p v-if="copy.authors.length">{{ copy.authors.join(' · ') }}</p>
-      </div>
-    </div>
-
-    <form novalidate @submit.prevent="confirm">
+    <form class="dialog-form" novalidate @submit.prevent="confirm">
       <FormStatus :message="errorMessage" />
+
+      <fieldset v-if="copy.loan" class="plain outcome">
+        <legend>Está emprestado para {{ copy.loan.recipient }}. O que aconteceu?</legend>
+        <label v-for="outcome in OUTCOMES" :key="outcome">
+          <input v-model="form.loanOutcome" type="radio" name="loanOutcome" :value="outcome" />
+          {{ OUTCOME_LABELS[outcome] }}
+        </label>
+        <p v-if="fieldErrors.loanOutcome" class="error">{{ fieldErrors.loanOutcome }}</p>
+      </fieldset>
 
       <div class="field">
         <label for="reason">O que aconteceu com este exemplar? (opcional)</label>
@@ -91,7 +78,7 @@ onBeforeUnmount(() => opener?.focus())
           id="removed-on"
           v-model="form.removedOn"
           type="date"
-          :max="today"
+          :max="maximumDate"
           :aria-invalid="!!fieldErrors.removedOn"
           aria-describedby="removed-on-error"
         />
@@ -109,72 +96,30 @@ onBeforeUnmount(() => opener?.focus())
         O histórico é preservado. Você pode restaurar este exemplar pelo Histórico do acervo.
       </p>
 
-      <div class="actions">
+      <div class="dialog-actions">
         <button type="button" class="button" @click="emit('close')">Cancelar</button>
         <button type="submit" class="button danger" :disabled="isSaving">Remover do acervo</button>
       </div>
     </form>
-  </dialog>
+  </ModalDialog>
 </template>
 
 <style scoped>
-dialog {
-  width: min(640px, 92vw);
-  max-height: 92vh;
-  margin: auto;
-  padding: 28px;
-  border: 1px solid var(--color-accent);
-  border-radius: 14px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
-
-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
-}
-
-header,
-.work,
-.actions {
+.outcome {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px 22px;
 }
 
-header {
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.close {
-  border: 0;
-  background: transparent;
-  font-size: 2rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.work {
-  --cover-width: 90px;
-
-  align-items: center;
-  margin: 18px 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.title {
-  font-size: 1.4rem;
+.outcome legend {
+  margin-bottom: 6px;
   font-weight: 700;
 }
 
-form {
-  display: grid;
-  gap: 16px;
-}
-
-.actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
+.outcome label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
 }
 </style>

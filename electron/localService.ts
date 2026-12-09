@@ -58,6 +58,11 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       listRemovals: async (search) => (await connect()).listRemovals(search),
       removeCopy: async (id, removal) => (await connect()).removeCopy(id, removal),
       restoreCopy: async (id) => (await connect()).restoreCopy(id),
+      lendCopy: async (id, loan) => (await connect()).lendCopy(id, loan),
+      returnCopy: async (id, request) => (await connect()).returnCopy(id, request),
+      listLoans: async (search) => (await connect()).listLoans(search),
+      listLoanHistory: async (search) => (await connect()).listLoanHistory(search),
+      suggestRecipients: async (query) => (await connect()).suggestRecipients(query),
       checkService: async () => (await connect()).checkService(),
     },
     async stop() {

@@ -1,6 +1,14 @@
 import { ApiError } from '@/api/ApiError'
 import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
-import type { Removal, RemovalReason, RemovalSearch, RemovalSort } from '@/types/removal'
+import type {
+  LoanHistorySearch,
+  LoanOutcome,
+  LoanRequest,
+  LoanStatus,
+  OpenLoanSearch,
+  ReturnRequest,
+} from '@/types/loan'
+import type { RemovalReason, RemovalRequest, RemovalSearch, RemovalSort } from '@/types/removal'
 
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
@@ -9,6 +17,8 @@ const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
 const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
 const REMOVAL_REASONS: readonly unknown[] = ['DONATED', 'SOLD', 'LOST']
 const REMOVAL_SORTS: readonly unknown[] = ['RECENT', 'OLDEST', 'TITLE']
+const LOAN_STATUSES: readonly unknown[] = ['ON_TIME', 'OVERDUE', 'NO_DUE_DATE']
+const LOAN_OUTCOMES: readonly unknown[] = ['RETURNED', 'NOT_RETURNED']
 
 export function id(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : reject()
@@ -58,12 +68,13 @@ export function copyRequest(value: unknown): CopyRequest {
   }
 }
 
-export function removalRequest(value: unknown): Removal {
+export function removalRequest(value: unknown): RemovalRequest {
   const request = record(value)
   return {
     removedOn: text(request.removedOn),
-    reason: optionalReason(request.reason),
+    reason: optionalOneOf<RemovalReason>(REMOVAL_REASONS, request.reason),
     note: optionalText(request.note),
+    loanOutcome: optionalOneOf<LoanOutcome>(LOAN_OUTCOMES, request.loanOutcome),
   }
 }
 
@@ -72,8 +83,43 @@ export function removalSearch(value: unknown): RemovalSearch {
   return {
     page: pageNumber(search.page),
     query: text(search.query),
-    reason: optionalReason(search.reason),
+    reason: optionalOneOf<RemovalReason>(REMOVAL_REASONS, search.reason),
     sort: REMOVAL_SORTS.includes(search.sort) ? (search.sort as RemovalSort) : reject(),
+    size: id(search.size),
+  }
+}
+
+export function loanRequest(value: unknown): LoanRequest {
+  const request = record(value)
+  return {
+    recipient: text(request.recipient),
+    lentOn: text(request.lentOn),
+    dueOn: optionalText(request.dueOn),
+    note: optionalText(request.note),
+  }
+}
+
+export function returnRequest(value: unknown): ReturnRequest {
+  const request = record(value)
+  return { returnedOn: text(request.returnedOn), note: optionalText(request.note) }
+}
+
+export function openLoanSearch(value: unknown): OpenLoanSearch {
+  const search = record(value)
+  return {
+    page: pageNumber(search.page),
+    query: text(search.query),
+    status: optionalOneOf<LoanStatus>(LOAN_STATUSES, search.status),
+    size: id(search.size),
+  }
+}
+
+export function loanHistorySearch(value: unknown): LoanHistorySearch {
+  const search = record(value)
+  return {
+    page: pageNumber(search.page),
+    query: text(search.query),
+    outcome: optionalOneOf<LoanOutcome>(LOAN_OUTCOMES, search.outcome),
     size: id(search.size),
   }
 }
@@ -82,10 +128,8 @@ function record(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : reject()
 }
 
-function optionalReason(value: unknown): RemovalReason | null {
-  return value === null || REMOVAL_REASONS.includes(value)
-    ? (value as RemovalReason | null)
-    : reject()
+function optionalOneOf<T>(allowed: readonly unknown[], value: unknown): T | null {
+  return value === null || allowed.includes(value) ? (value as T | null) : reject()
 }
 
 function optionalText(value: unknown): string | null {

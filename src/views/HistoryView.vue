@@ -1,22 +1,30 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import { listRemovals } from '@/api/removalsApi'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import RemovedCopyList from '@/components/RemovedCopyList.vue'
 import { REASON_LABELS, REASONS, REMOVAL_SORT_OPTIONS } from '@/composables/removalLabels'
-import { useRemovals } from '@/composables/useRemovals'
+import { usePagedList } from '@/composables/usePagedList'
 import { useRestore } from '@/composables/useRestore'
+import { useTypedTerm } from '@/composables/useTypedTerm'
 import { historyFilters, historyLocation, type HistoryFilters } from '@/router/history'
 import type { RemovedCopy } from '@/types/removal'
 
 const PAGE_SIZE = 10
-const TYPING_PAUSE_MS = 300
 
 const route = useRoute()
 const router = useRouter()
-const { removals, total, totalPages, isLoading, errorMessage, load } = useRemovals()
+const {
+  items: removals,
+  total,
+  totalPages,
+  isLoading,
+  errorMessage,
+  load,
+} = usePagedList(listRemovals)
 const { isRestoring, restoreError, restore } = useRestore()
 
 const filters = computed(() => historyFilters(route.query))
@@ -36,14 +44,7 @@ function change(changes: Partial<HistoryFilters>) {
   return router.replace(historyLocation({ ...filters.value, page: 1, ...changes }))
 }
 
-const term = ref('')
-let timer: ReturnType<typeof setTimeout> | undefined
-
-function searchAfterPause() {
-  clearTimeout(timer)
-  timer = setTimeout(() => change({ term: term.value }), TYPING_PAUSE_MS)
-}
-onBeforeUnmount(() => clearTimeout(timer))
+const { term, searchAfterPause, follow } = useTypedTerm((typed) => change({ term: typed }))
 
 async function reload() {
   const { term: query, reason, sort, page } = filters.value
@@ -65,9 +66,7 @@ watch(
   () => {
     // The route may already be another screen while this one is still mounted
     if (route.name !== 'history') return
-    if (term.value.trim() !== filters.value.term.trim()) {
-      term.value = filters.value.term
-    }
+    follow(filters.value.term)
     reload()
   },
   { immediate: true },

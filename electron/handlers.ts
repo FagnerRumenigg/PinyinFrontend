@@ -6,9 +6,13 @@ import {
   copyRequest,
   id,
   listing,
+  loanHistorySearch,
+  loanRequest,
+  openLoanSearch,
   pageNumber,
   removalRequest,
   removalSearch,
+  returnRequest,
   text,
 } from './validation'
 
@@ -33,6 +37,13 @@ export function createHandlers(backend: Backend): Handlers {
       backend.removeCopy(id(copyId), removalRequest(removal)),
     ),
     restoreCopy: replying(([copyId]) => backend.restoreCopy(id(copyId))),
+    lendCopy: replying(([copyId, loan]) => backend.lendCopy(id(copyId), loanRequest(loan))),
+    returnCopy: replying(([copyId, request]) =>
+      backend.returnCopy(id(copyId), returnRequest(request)),
+    ),
+    listLoans: replying(([search]) => backend.listLoans(openLoanSearch(search))),
+    listLoanHistory: replying(([search]) => backend.listLoanHistory(loanHistorySearch(search))),
+    suggestRecipients: replying(([query]) => backend.suggestRecipients(text(query))),
     checkService: replying(() => backend.checkService()),
   }
 }

@@ -1,5 +1,13 @@
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
-import type { Removal, RemovalSearch, RemovedCopyPage } from '@/types/removal'
+import type {
+  Loan,
+  LoanedCopyPage,
+  LoanHistorySearch,
+  LoanRequest,
+  OpenLoanSearch,
+  ReturnRequest,
+} from '@/types/loan'
+import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
 
 /** What the screens need from the local service, however it is reached. */
@@ -10,8 +18,13 @@ export interface Backend {
   updateCopy(id: number, request: CopyRequest): Promise<Copy>
   searchSeries(query: string): Promise<Series[]>
   listRemovals(search: RemovalSearch): Promise<RemovedCopyPage>
-  removeCopy(id: number, removal: Removal): Promise<Removal>
+  removeCopy(id: number, removal: RemovalRequest): Promise<Removal>
   restoreCopy(id: number): Promise<void>
+  lendCopy(id: number, loan: LoanRequest): Promise<Loan>
+  returnCopy(id: number, request: ReturnRequest): Promise<Loan>
+  listLoans(search: OpenLoanSearch): Promise<LoanedCopyPage>
+  listLoanHistory(search: LoanHistorySearch): Promise<LoanedCopyPage>
+  suggestRecipients(query: string): Promise<string[]>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }

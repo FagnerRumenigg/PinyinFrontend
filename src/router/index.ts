@@ -6,13 +6,16 @@ import ComingSoonView from '@/views/ComingSoonView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
 import HistoryView from '@/views/HistoryView.vue'
+import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
+import LoansView from '@/views/LoansView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
 import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
+  loans: LoansView,
   history: HistoryView,
   settings: SettingsView,
 }
@@ -33,6 +36,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'edit-copy',
     path: '/exemplar/:id/editar',
     component: EditCopyView,
+    meta: { menu: 'library' },
+  },
+  {
+    name: 'lend-copy',
+    path: '/exemplar/:id/emprestar',
+    component: LendCopyView,
     meta: { menu: 'library' },
   },
 ]

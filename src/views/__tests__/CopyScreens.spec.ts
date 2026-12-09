@@ -21,6 +21,7 @@ const COPY: Copy = {
   fallbackCoverColor: '#333333',
   createdAt: '2026-11-21T10:00:00Z',
   removal: null,
+  loan: null,
 }
 
 function respondWith(body: object, status = 200) {
@@ -115,6 +116,7 @@ describe('Remover do acervo', () => {
       removedOn: '2026-11-30',
       reason: 'SOLD',
       note: null,
+      loanOutcome: null,
     })
     expect(currentPath()).toBe('/')
   })

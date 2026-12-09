@@ -7,7 +7,9 @@ import BookCover from '@/components/BookCover.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
+import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
+import { STATUS_LABELS } from '@/composables/loanLabels'
 import { REASON_LABELS } from '@/composables/removalLabels'
 import { useCopy } from '@/composables/useCopy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
@@ -23,7 +25,9 @@ const { copy, errorMessage, load } = useCopy(id)
 
 // Going back keeps the search or the filters that were open
 const history = previousAddress(router, 'history')
-const origin = history ?? previousAddress(router, 'library') ?? libraryLocation()
+const loans = previousAddress(router, 'loans')
+const origin = history ?? loans ?? previousAddress(router, 'library') ?? libraryLocation()
+const originName = history ? 'ao histórico' : loans ? 'aos emprestados' : 'à biblioteca'
 
 const { notify } = useNotice()
 const { isRestoring, restoreError, restore } = useRestore()
@@ -42,6 +46,20 @@ async function bringBack() {
   }
 }
 
+const isReturning = ref(false)
+
+async function finishReturn() {
+  isReturning.value = false
+  notify(`Devolução de “${copy.value?.title}” registrada.`)
+  await load()
+}
+
+const situation = computed(() => {
+  if (copy.value?.removal) return { icon: 'history', label: 'Fora do acervo' } as const
+  if (copy.value?.loan) return { icon: 'people', label: 'Emprestado' } as const
+  return { icon: 'book', label: 'No acervo' } as const
+})
+
 const edition = computed(() => (copy.value ? editionDetails(copy.value) : []))
 const series = computed(() =>
   [copy.value?.series, volumeLabel(copy.value?.volume ?? null)].filter(Boolean).join(' · '),
@@ -52,9 +70,7 @@ load()
 </script>
 
 <template>
-  <RouterLink :to="origin" class="back">
-    ← Voltar {{ history ? 'ao histórico' : 'à biblioteca' }}
-  </RouterLink>
+  <RouterLink :to="origin" class="back"> ← Voltar {{ originName }} </RouterLink>
   <h1>Detalhes do exemplar</h1>
 
   <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
@@ -71,8 +87,8 @@ load()
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
       <p class="badge">
-        <AppIcon :name="copy.removal ? 'history' : 'book'" />
-        {{ copy.removal ? 'Fora do acervo' : 'No acervo' }}
+        <AppIcon :name="situation.icon" />
+        {{ situation.label }}
       </p>
       <p v-if="copy.acquiredOn" class="hint">Adquirido em {{ formatDate(copy.acquiredOn) }}</p>
     </div>
@@ -96,16 +112,37 @@ load()
         </dl>
       </section>
 
+      <section v-if="copy.loan">
+        <h3>Empréstimo</h3>
+        <dl>
+          <dt>Para quem</dt>
+          <dd>{{ copy.loan.recipient }}</dd>
+          <dt>Emprestado em</dt>
+          <dd>{{ formatDate(copy.loan.lentOn) }}</dd>
+          <dt>Devolução prevista</dt>
+          <dd>{{ copy.loan.dueOn ? formatDate(copy.loan.dueOn) : 'Sem prazo definido' }}</dd>
+          <dt>Situação</dt>
+          <dd>{{ copy.loan.status && STATUS_LABELS[copy.loan.status] }}</dd>
+          <template v-if="copy.loan.note">
+            <dt>Observação</dt>
+            <dd>{{ copy.loan.note }}</dd>
+          </template>
+        </dl>
+      </section>
+
       <div v-if="copy.removal" class="actions">
         <button type="button" class="button primary" :disabled="isRestoring" @click="bringBack">
           Restaurar exemplar
         </button>
       </div>
       <div v-else class="actions">
-        <button type="button" class="button primary" title="Em breve" disabled>
+        <button v-if="copy.loan" type="button" class="button primary" @click="isReturning = true">
+          Registrar devolução
+        </button>
+        <RouterLink v-else :to="{ name: 'lend-copy', params: { id } }" class="button primary">
           <AppIcon name="people" />
           Emprestar
-        </button>
+        </RouterLink>
         <RouterLink :to="{ name: 'edit-copy', params: { id } }" class="button">Editar</RouterLink>
       </div>
 
@@ -139,6 +176,13 @@ load()
       :copy="copy"
       @close="isRemoving = false"
       @removed="leaveAfterRemoval"
+    />
+    <ReturnCopyDialog
+      v-if="isReturning && copy.loan"
+      :copy="{ ...copy, id }"
+      :loan="copy.loan"
+      @close="isReturning = false"
+      @returned="finishReturn"
     />
   </div>
 </template>
