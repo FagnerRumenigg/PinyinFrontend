@@ -34,10 +34,10 @@ describe('AppSidebar', () => {
   it('opens a coming soon page for the screens that do not exist yet', async () => {
     const wrapper = await openApp()
 
-    await wrapper.get('a[href="/colecoes"]').trigger('click')
+    await wrapper.get('a[href="/quero-comprar"]').trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('h1').text()).toBe('Coleções')
+    expect(wrapper.get('h1').text()).toBe('Quero comprar')
     expect(wrapper.text()).toContain('Em breve.')
   })
 })

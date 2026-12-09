@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 import AddCopyView from '@/views/AddCopyView.vue'
+import CollectionsView from '@/views/CollectionsView.vue'
 import ComingSoonView from '@/views/ComingSoonView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
@@ -15,6 +16,7 @@ import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
+  collections: CollectionsView,
   loans: LoansView,
   history: HistoryView,
   settings: SettingsView,
@@ -30,6 +32,12 @@ const menuRoutes: RouteRecordRaw[] = MENU_ITEMS.map(({ name, path, label }) => (
 export const routes: RouteRecordRaw[] = [
   ...menuRoutes,
   // Screens outside the menu keep highlighted the item they belong to
+  {
+    name: 'collection',
+    path: '/colecoes/:id',
+    component: ComingSoonView,
+    meta: { title: 'Coleção', menu: 'collections' },
+  },
   { name: 'add-copy', path: '/adicionar', component: AddCopyView, meta: { menu: 'library' } },
   { name: 'copy', path: '/exemplar/:id', component: CopyDetailsView, meta: { menu: 'library' } },
   {

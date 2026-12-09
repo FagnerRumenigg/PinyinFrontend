@@ -198,3 +198,24 @@ fieldset.plain {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Title with the emblem of its section */
+.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.with-icon svg {
+  width: 40px;
+  height: 40px;
+  color: var(--color-accent);
+}
+
+/* A reminder at the end of a screen */
+.footnote {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-accent);
+  font-style: italic;
+}
