@@ -35,7 +35,7 @@ export function listing(value: unknown): Listing | undefined {
   if (value === undefined) {
     return undefined
   }
-  const { sort, size, collectionId, excludedCollectionId, searchAuthors } = record(value)
+  const { sort, size, collectionId, excludedCollectionId, searchAuthors, lent } = record(value)
   if (!SORTS.includes(sort)) {
     return reject()
   }
@@ -47,6 +47,7 @@ export function listing(value: unknown): Listing | undefined {
       excludedCollectionId: id(excludedCollectionId),
     }),
     ...(searchAuthors !== undefined && { searchAuthors: searchAuthors === true }),
+    ...(lent !== undefined && { lent: lent === true }),
   }
 }
 

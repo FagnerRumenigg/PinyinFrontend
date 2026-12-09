@@ -3,17 +3,26 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { routes } from '@/router'
-import type { CopySummary } from '@/types/copy'
+import type { CopyListItem } from '@/types/copy'
 
 import LibraryView from '../LibraryView.vue'
 
+/** The collections of the filter are answered apart, so that they do not count as calls. */
+function stubFetch(fetchMock: typeof fetch) {
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+    path.startsWith('/api/collections')
+      ? new Response(JSON.stringify([{ id: 3, name: 'Terror' }]))
+      : fetchMock(path, init),
+  )
+}
+
 function respondWith(body: string, status = 200) {
   const fetchMock = vi.fn<typeof fetch>(async () => new Response(body, { status }))
-  vi.stubGlobal('fetch', fetchMock)
+  stubFetch(fetchMock)
   return fetchMock
 }
 
-function copy(id: number, title: string, series: string | null = null): CopySummary {
+function copy(id: number, title: string, series: string | null = null): CopyListItem {
   return {
     id,
     title,
@@ -23,10 +32,12 @@ function copy(id: number, title: string, series: string | null = null): CopySumm
     volume: null,
     isbn: null,
     fallbackCoverColor: '#333333',
+    lent: false,
+    collections: [],
   }
 }
 
-function page(items: CopySummary[], totalElements = items.length, totalPages = 1) {
+function page(items: CopyListItem[], totalElements = items.length, totalPages = 1) {
   return JSON.stringify({ items, totalElements, totalPages })
 }
 
@@ -268,6 +279,69 @@ describe('LibraryView', () => {
       expect(rows[0]).toContain('Locke & Key')
       expect(rows[0]).toContain('Volume 2')
       expect(rows[1]).toContain('Único')
+    })
+
+    it('shows the collections and the situation of each copy', async () => {
+      localStorage.setItem('libraryView', 'list')
+      respondWith(
+        page([
+          { ...copy(1, 'Duna'), lent: true, collections: [{ id: 3, name: 'Terror' }] },
+          copy(2, 'Uzumaki'),
+        ]),
+      )
+
+      const wrapper = await openLibrary()
+
+      const rows = wrapper.findAll('tbody tr').map((row) => row.text())
+      expect(rows[0]).toContain('Terror')
+      expect(rows[0]).toContain('Emprestado')
+      expect(rows[1]).toContain('No acervo')
+    })
+
+    it('asks for the filters of the address and keeps them when changing page', async () => {
+      localStorage.setItem('libraryView', 'list')
+      const fetchMock = respondWith(page([copy(1, 'Duna')], 20, 2))
+
+      const wrapper = await openLibrary('/?colecao=3&situacao=no-acervo')
+
+      expect(fetchMock.mock.calls[0]![0]).toContain('collectionId=3')
+      expect(fetchMock.mock.calls[0]![0]).toContain('lent=false')
+      const next = wrapper
+        .findAllComponents(RouterLinkStub)
+        .find((link) => link.text() === 'Próxima')
+      expect(next!.props('to')).toMatchObject({
+        query: { pagina: '2', colecao: '3', situacao: 'no-acervo' },
+      })
+    })
+
+    it('puts a chosen situation in the address and starts again from the first page', async () => {
+      localStorage.setItem('libraryView', 'list')
+      const fetchMock = respondWith(page([copy(1, 'Duna')]))
+      const wrapper = await openLibrary('/?pagina=2')
+
+      await wrapper.get('#situation-filter').setValue('lent')
+      await flushPromises()
+
+      expect(wrapper.router.currentRoute.value.query).toEqual({ situacao: 'emprestado' })
+      expect(fetchMock.mock.lastCall![0]).toContain('lent=true')
+    })
+
+    it('offers to clear the filters when nothing matches them', async () => {
+      localStorage.setItem('libraryView', 'list')
+      respondWith(page([], 0, 0))
+
+      const wrapper = await openLibrary('/?situacao=emprestado')
+
+      expect(wrapper.text()).toContain('Nenhum exemplar com esses filtros.')
+      expect(wrapper.text()).toContain('Limpar filtros')
+    })
+
+    it('ignores the filters on the shelf', async () => {
+      const fetchMock = respondWith(page([copy(1, 'Duna')]))
+
+      await openLibrary('/?situacao=emprestado')
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0', { method: 'GET' })
     })
   })
 })
