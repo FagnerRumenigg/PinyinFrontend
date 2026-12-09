@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BookShelf from '@/components/BookShelf.vue'
 import CopyList from '@/components/CopyList.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
+import LibraryFilters from '@/components/LibraryFilters.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import NoResults from '@/components/NoResults.vue'
 import ViewToggle from '@/components/ViewToggle.vue'
 import { useCopies } from '@/composables/useCopies'
 import { SORT_OPTIONS, useLibraryView } from '@/composables/useLibraryView'
-import { libraryLocation, pageInAddress, searchTerm } from '@/router/search'
+import {
+  filtersInAddress,
+  libraryLocation,
+  pageInAddress,
+  searchTerm,
+  type LibraryFilters as Filters,
+} from '@/router/search'
+import type { Listing } from '@/types/copy'
 
 const LIST_PAGE_SIZE = 10
 
@@ -23,6 +31,9 @@ const router = useRouter()
 const term = computed(() => searchTerm(route.query).trim())
 const page = computed(() => pageInAddress(route.query))
 const isList = computed(() => mode.value === 'list')
+// The shelf shows everything; the filters narrow the list only
+const filters = computed(() => filtersInAddress(route.query))
+const hasFilters = computed(() => isList.value && Object.keys(filters.value).length > 0)
 
 const hasCopies = computed(() => copies.value.length > 0)
 // A page without copies is not an empty library: the total tells them apart
@@ -49,11 +60,17 @@ async function reload() {
   if (!isList.value) {
     return load(term.value)
   }
-  const listing = { sort: sort.value, size: LIST_PAGE_SIZE }
+  const { collectionId, situation } = filters.value
+  const listing: Listing = {
+    sort: sort.value,
+    size: LIST_PAGE_SIZE,
+    ...(collectionId && { collectionId }),
+    ...(situation && { lent: situation === 'lent' }),
+  }
   await load(term.value, { page: page.value - 1, listing })
   // An address beyond the last page goes back to the first one
   if (page.value > 1 && !hasCopies.value && !isLoading.value && !errorMessage.value) {
-    await router.replace(libraryLocation(term.value))
+    await router.replace(libraryLocation(term.value, 1, filters.value))
   }
 }
 
@@ -63,14 +80,18 @@ function retry() {
 }
 
 /** Another order starts again from the first page. */
+function changeFilters(chosen: Filters) {
+  router.replace(libraryLocation(term.value, 1, chosen))
+}
+
 function changeOrder() {
   if (page.value > 1) {
-    router.replace(libraryLocation(term.value))
+    router.replace(libraryLocation(term.value, 1, filters.value))
   }
 }
 
 // The route may already be another screen while this one is still mounted
-watch([term, page, mode, sort], () => route.name === 'library' && reload())
+watch([term, page, mode, sort, filters], () => route.name === 'library' && reload())
 reload()
 </script>
 
@@ -84,20 +105,23 @@ reload()
       <ViewToggle v-model="mode" />
     </div>
 
-    <div v-if="isList && hasCopies" class="field order">
-      <label for="order">Ordenar por</label>
-      <select id="order" v-model="sort" @change="changeOrder">
-        <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
-          {{ option.label }}
-        </option>
-      </select>
+    <div v-if="isList && (hasCopies || hasFilters)" class="filters">
+      <LibraryFilters :model-value="filters" @update:model-value="changeFilters" />
+      <div class="field">
+        <label for="order" class="visually-hidden">Ordenar por</label>
+        <select id="order" v-model="sort" @change="changeOrder">
+          <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </div>
     </div>
 
     <template v-if="hasCopies && isList">
       <div class="card list">
         <CopyList :copies="copies" />
         <ListPagination
-          :location-for="(number: number) => libraryLocation(term, number)"
+          :location-for="(number: number) => libraryLocation(term, number, filters)"
           :page="page"
           :total-pages="totalPages"
           :page-size="LIST_PAGE_SIZE"
@@ -106,6 +130,10 @@ reload()
       </div>
     </template>
     <BookShelf v-else-if="hasCopies" :copies="copies" />
+    <div v-else-if="isEmpty && hasFilters" class="card nothing" role="status">
+      <p>Nenhum exemplar com esses filtros.</p>
+      <RouterLink :to="libraryLocation(term)" class="button">Limpar filtros</RouterLink>
+    </div>
     <NoResults v-else-if="isEmpty && term" :term="term" />
     <EmptyLibrary v-else-if="isEmpty" />
 
@@ -133,9 +161,18 @@ reload()
   gap: 16px;
 }
 
-.order {
-  max-width: 320px;
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
   margin-top: 20px;
+}
+
+.nothing {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
 }
 
 .list {

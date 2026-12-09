@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-import type { CopySummary } from '@/types/copy'
+import type { CopyListItem } from '@/types/copy'
 
-defineProps<{ copies: CopySummary[] }>()
+defineProps<{ copies: CopyListItem[] }>()
+
+// What does not fit is counted
+const VISIBLE_COLLECTIONS = 2
 
 /** "Único" for a standalone work; nothing when the volume was not informed. */
-function volume(copy: CopySummary): string {
+function volume(copy: CopyListItem): string {
   if (copy.volume === null) {
     return ''
   }
@@ -20,6 +23,8 @@ function volume(copy: CopySummary): string {
       <tr>
         <th scope="col">Exemplar</th>
         <th scope="col">Série / volume</th>
+        <th scope="col">Coleções</th>
+        <th scope="col">Situação</th>
         <th scope="col"><span class="visually-hidden">Ações</span></th>
       </tr>
     </thead>
@@ -38,6 +43,25 @@ function volume(copy: CopySummary): string {
           <p v-if="copy.series">{{ copy.series }}</p>
           <p v-if="volume(copy)" class="volume">{{ volume(copy) }}</p>
           <p v-if="!copy.series && !volume(copy)" class="volume">—</p>
+        </td>
+        <td>
+          <ul class="tags">
+            <li
+              v-for="collection in copy.collections.slice(0, VISIBLE_COLLECTIONS)"
+              :key="collection.id"
+            >
+              {{ collection.name }}
+            </li>
+            <li v-if="copy.collections.length > VISIBLE_COLLECTIONS">
+              +{{ copy.collections.length - VISIBLE_COLLECTIONS }}
+            </li>
+          </ul>
+          <p v-if="!copy.collections.length" class="volume">—</p>
+        </td>
+        <td>
+          <span class="situation" :class="{ lent: copy.lent }">
+            {{ copy.lent ? 'Emprestado' : 'No acervo' }}
+          </span>
         </td>
         <td class="action">
           <RouterLink
@@ -90,6 +114,33 @@ td {
 .authors,
 .volume {
   color: var(--color-text-muted);
+}
+
+.tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  list-style: none;
+}
+
+.tags li,
+.situation {
+  padding: 2px 12px;
+  overflow-wrap: normal;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+}
+
+/* The lent ones stand out by the stronger border, not by a color alone */
+.situation {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.situation.lent {
+  border-color: var(--color-text);
+  font-weight: 700;
 }
 
 .action {
