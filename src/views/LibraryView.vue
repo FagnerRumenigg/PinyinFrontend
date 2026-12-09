@@ -2,13 +2,13 @@
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import AppIcon from '@/components/AppIcon.vue'
 import BookShelf from '@/components/BookShelf.vue'
 import CopyList from '@/components/CopyList.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import NoResults from '@/components/NoResults.vue'
+import ViewToggle from '@/components/ViewToggle.vue'
 import { useCopies } from '@/composables/useCopies'
 import { SORT_OPTIONS, useLibraryView } from '@/composables/useLibraryView'
 import { libraryLocation, pageInAddress, searchTerm } from '@/router/search'
@@ -81,28 +81,7 @@ reload()
         <h1>Minha biblioteca</h1>
         <p class="subtitle">{{ summary }}</p>
       </div>
-      <div class="views" role="group" aria-label="Modo de exibição">
-        <button
-          type="button"
-          class="button"
-          :class="{ primary: !isList }"
-          :aria-pressed="!isList"
-          @click="mode = 'shelf'"
-        >
-          <AppIcon name="shelf" />
-          Estante
-        </button>
-        <button
-          type="button"
-          class="button"
-          :class="{ primary: isList }"
-          :aria-pressed="isList"
-          @click="mode = 'list'"
-        >
-          <AppIcon name="list" />
-          Lista
-        </button>
-      </div>
+      <ViewToggle v-model="mode" />
     </div>
 
     <div v-if="isList && hasCopies" class="field order">
@@ -152,11 +131,6 @@ reload()
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-}
-
-.views {
-  display: flex;
-  gap: 8px;
 }
 
 .order {

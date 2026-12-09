@@ -17,6 +17,7 @@ export interface CopyDraft {
   volumeNumber: string
   acquiredOn: string
   notes: string
+  collectionIds: number[]
 }
 
 const AUTHOR_SEPARATOR = ';'
@@ -35,6 +36,7 @@ export function emptyDraft(): CopyDraft {
     volumeNumber: '',
     acquiredOn: '',
     notes: '',
+    collectionIds: [],
   }
 }
 
@@ -60,6 +62,7 @@ export function toDraft(copy: Copy): CopyDraft {
     volumeNumber: copy.volume ? String(copy.volume) : '',
     acquiredOn: copy.acquiredOn ?? '',
     notes: copy.notes ?? '',
+    collectionIds: copy.collections.map(({ id }) => id).sort((first, second) => first - second),
   }
 }
 
@@ -138,6 +141,7 @@ export function toRequest(draft: CopyDraft): CopyRequest {
     volume: volumes[draft.volumeKind],
     acquiredOn: optional(draft.acquiredOn),
     notes: optional(draft.notes),
+    collectionIds: draft.collectionIds,
   }
 }
 

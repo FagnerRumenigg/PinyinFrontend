@@ -1,3 +1,4 @@
+import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
 import type {
   Loan,
@@ -27,6 +28,14 @@ export interface Backend {
   listLoanHistory(search: LoanHistorySearch): Promise<LoanedCopyPage>
   suggestRecipients(query: string): Promise<string[]>
   suggestValues(field: SuggestionField, query: string): Promise<string[]>
+  listCollections(query: string, sort: CollectionSort): Promise<Collection[]>
+  getCollection(id: number): Promise<Collection>
+  createCollection(request: CollectionRequest): Promise<Collection>
+  updateCollection(id: number, request: CollectionRequest): Promise<Collection>
+  /** Only the collection goes away, never its copies. */
+  deleteCollection(id: number): Promise<void>
+  addToCollection(id: number, copyIds: number[]): Promise<Collection>
+  removeFromCollection(id: number, copyIds: number[]): Promise<Collection>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }

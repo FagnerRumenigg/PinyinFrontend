@@ -22,12 +22,13 @@ const COPY: Copy = {
   createdAt: '2026-11-21T10:00:00Z',
   removal: null,
   loan: null,
+  collections: [],
 }
 
-/** The suggestions of the fields are answered apart, so that they do not count as calls. */
+/** Suggestions and collections of the fields are answered apart, so that they do not count as calls. */
 function stubFetch(fetchMock: typeof fetch) {
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
-    path.startsWith('/api/suggestions') ? new Response('[]') : fetchMock(path, init),
+    /^\/api\/(suggestions|collections)/.test(path) ? new Response('[]') : fetchMock(path, init),
   )
 }
 

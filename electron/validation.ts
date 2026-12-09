@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/ApiError'
+import type { CollectionRequest, CollectionSort } from '@/types/collection'
 import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
 import type {
   LoanHistorySearch,
@@ -16,6 +17,7 @@ import { SUGGESTION_FIELDS, type SuggestionField } from '@/types/suggestion'
 const MAXIMUM_QUERY_LENGTH = 500
 const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
 const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
+const COLLECTION_SORTS: readonly unknown[] = ['NAME', 'NAME_DESC', 'NEWEST']
 const REMOVAL_REASONS: readonly unknown[] = ['DONATED', 'SOLD', 'LOST']
 const REMOVAL_SORTS: readonly unknown[] = ['RECENT', 'OLDEST', 'TITLE']
 const LOAN_STATUSES: readonly unknown[] = ['ON_TIME', 'OVERDUE', 'NO_DUE_DATE']
@@ -33,8 +35,32 @@ export function listing(value: unknown): Listing | undefined {
   if (value === undefined) {
     return undefined
   }
-  const { sort, size } = (value ?? {}) as Record<string, unknown>
-  return SORTS.includes(sort) ? { sort: sort as CopySort, size: id(size) } : reject()
+  const { sort, size, collectionId, excludedCollectionId, searchAuthors } = record(value)
+  if (!SORTS.includes(sort)) {
+    return reject()
+  }
+  return {
+    sort: sort as CopySort,
+    size: id(size),
+    ...(collectionId !== undefined && { collectionId: id(collectionId) }),
+    ...(excludedCollectionId !== undefined && {
+      excludedCollectionId: id(excludedCollectionId),
+    }),
+    ...(searchAuthors !== undefined && { searchAuthors: searchAuthors === true }),
+  }
+}
+
+export function ids(value: unknown): number[] {
+  return Array.isArray(value) ? value.map(id) : reject()
+}
+
+export function collectionSort(value: unknown): CollectionSort {
+  return COLLECTION_SORTS.includes(value) ? (value as CollectionSort) : reject()
+}
+
+export function collectionRequest(value: unknown): CollectionRequest {
+  const request = record(value)
+  return { name: text(request.name), description: optionalText(request.description) }
 }
 
 export function text(value: unknown): string {
@@ -70,6 +96,7 @@ export function copyRequest(value: unknown): CopyRequest {
     volume: request.volume === null ? null : pageNumber(request.volume),
     acquiredOn: optionalText(request.acquiredOn),
     notes: optionalText(request.notes),
+    ...(request.collectionIds !== undefined && { collectionIds: ids(request.collectionIds) }),
   }
 }
 

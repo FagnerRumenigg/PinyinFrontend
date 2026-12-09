@@ -26,8 +26,16 @@ const { copy, errorMessage, load } = useCopy(id)
 // Going back keeps the search or the filters that were open
 const history = previousAddress(router, 'history')
 const loans = previousAddress(router, 'loans')
-const origin = history ?? loans ?? previousAddress(router, 'library') ?? libraryLocation()
-const originName = history ? 'ao histórico' : loans ? 'aos emprestados' : 'à biblioteca'
+const collection = previousAddress(router, 'collection')
+const origin =
+  history ?? loans ?? collection ?? previousAddress(router, 'library') ?? libraryLocation()
+const originName = history
+  ? 'ao histórico'
+  : loans
+    ? 'aos emprestados'
+    : collection
+      ? 'à coleção'
+      : 'à biblioteca'
 
 const { notify } = useNotice()
 const { isRestoring, restoreError, restore } = useRestore()
@@ -161,6 +169,17 @@ load()
         <p>{{ series }}</p>
       </section>
 
+      <section v-if="copy.collections.length">
+        <h3>Minhas coleções</h3>
+        <ul class="collections">
+          <li v-for="collection in copy.collections" :key="collection.id">
+            <RouterLink :to="{ name: 'collection', params: { id: collection.id } }" class="button">
+              {{ collection.name }}
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+
       <section v-if="copy.notes">
         <h3>Minhas observações</h3>
         <p class="notes">{{ copy.notes }}</p>
@@ -246,6 +265,17 @@ dl {
 
 dt {
   color: var(--color-text-muted);
+}
+
+.collections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+}
+
+.collections .button {
+  padding: 6px 16px;
 }
 
 .notes {

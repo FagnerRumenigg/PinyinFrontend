@@ -35,6 +35,13 @@ function fakeBackend() {
     listLoanHistory: vi.fn<Backend['listLoanHistory']>(),
     suggestRecipients: vi.fn<Backend['suggestRecipients']>(),
     suggestValues: vi.fn<Backend['suggestValues']>(),
+    listCollections: vi.fn<Backend['listCollections']>(),
+    getCollection: vi.fn<Backend['getCollection']>(),
+    createCollection: vi.fn<Backend['createCollection']>(),
+    updateCollection: vi.fn<Backend['updateCollection']>(),
+    deleteCollection: vi.fn<Backend['deleteCollection']>(),
+    addToCollection: vi.fn<Backend['addToCollection']>(),
+    removeFromCollection: vi.fn<Backend['removeFromCollection']>(),
     checkService: vi.fn<Backend['checkService']>(),
     listRemovals: vi.fn<Backend['listRemovals']>(),
     removeCopy: vi.fn<Backend['removeCopy']>(),
@@ -126,6 +133,24 @@ describe('desktop handlers', () => {
     expect(backend.lendCopy).toHaveBeenCalledWith(7, loan)
     expect(refused).toMatchObject({ ok: false })
     expect(backend.listLoans).not.toHaveBeenCalled()
+  })
+
+  it('only changes collections with valid values', async () => {
+    const backend = fakeBackend()
+    const handlers = createHandlers(backend)
+
+    await handlers.createCollection({ name: 'Terror', description: null, extra: 'x' })
+    await handlers.listCopies(0, '', { sort: 'SHELF', size: 24, collectionId: 3, extra: 'x' })
+    const refused = await handlers.addToCollection(3, [1, '2'])
+
+    expect(backend.createCollection).toHaveBeenCalledWith({ name: 'Terror', description: null })
+    expect(backend.listCopies).toHaveBeenCalledWith(0, '', {
+      sort: 'SHELF',
+      size: 24,
+      collectionId: 3,
+    })
+    expect(refused).toMatchObject({ ok: false })
+    expect(backend.addToCollection).not.toHaveBeenCalled()
   })
 
   it('only suggests values of the known fields', async () => {

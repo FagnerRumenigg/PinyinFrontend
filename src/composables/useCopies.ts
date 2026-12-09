@@ -2,11 +2,11 @@ import { computed, ref, shallowRef } from 'vue'
 
 import { ApiError } from '@/api/ApiError'
 import { listCopies } from '@/api/copiesApi'
-import type { CopySummary, Listing } from '@/types/copy'
+import type { CopyListItem, Listing } from '@/types/copy'
 
 /** The collection, or a search in it, loaded one page at a time. */
 export function useCopies() {
-  const copies = shallowRef<CopySummary[]>([])
+  const copies = shallowRef<CopyListItem[]>([])
   const total = ref(0)
   const loadedPages = ref(0)
   const totalPages = ref(0)

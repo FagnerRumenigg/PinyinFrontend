@@ -3,8 +3,11 @@ import type { Backend } from '@/api/Backend'
 import type { Reply } from '@/types/desktop'
 
 import {
+  collectionRequest,
+  collectionSort,
   copyRequest,
   id,
+  ids,
   listing,
   loanHistorySearch,
   loanRequest,
@@ -47,6 +50,21 @@ export function createHandlers(backend: Backend): Handlers {
     suggestRecipients: replying(([query]) => backend.suggestRecipients(text(query))),
     suggestValues: replying(([field, query]) =>
       backend.suggestValues(suggestionField(field), text(query)),
+    ),
+    listCollections: replying(([query, sort]) =>
+      backend.listCollections(text(query), collectionSort(sort)),
+    ),
+    getCollection: replying(([collectionId]) => backend.getCollection(id(collectionId))),
+    createCollection: replying(([request]) => backend.createCollection(collectionRequest(request))),
+    updateCollection: replying(([collectionId, request]) =>
+      backend.updateCollection(id(collectionId), collectionRequest(request)),
+    ),
+    deleteCollection: replying(([collectionId]) => backend.deleteCollection(id(collectionId))),
+    addToCollection: replying(([collectionId, copyIds]) =>
+      backend.addToCollection(id(collectionId), ids(copyIds)),
+    ),
+    removeFromCollection: replying(([collectionId, copyIds]) =>
+      backend.removeFromCollection(id(collectionId), ids(copyIds)),
     ),
     checkService: replying(() => backend.checkService()),
   }

@@ -1,3 +1,4 @@
+import type { Collection } from '@/types/collection'
 import type { Copy, CopyPage } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
@@ -19,6 +20,16 @@ export function createHttpBackend(http: HttpClient): Backend {
       if (listing) {
         params.set('sort', listing.sort)
         params.set('size', String(listing.size))
+        const { collectionId, excludedCollectionId, searchAuthors } = listing
+        for (const [name, value] of Object.entries({
+          collectionId,
+          excludedCollectionId,
+          searchAuthors,
+        })) {
+          if (value) {
+            params.set(name, String(value))
+          }
+        }
       }
       return http.getJson<CopyPage>(`/copies?${params}`)
     },
@@ -49,6 +60,21 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.getJson<string[]>(`/loans/recipients?${new URLSearchParams({ query: query.trim() })}`),
     suggestValues: (field, query) =>
       http.getJson<string[]>(`/suggestions?${new URLSearchParams({ field, query: query.trim() })}`),
+    listCollections: (query, sort) => {
+      const params = new URLSearchParams({ sort })
+      if (query.trim()) {
+        params.set('query', query.trim())
+      }
+      return http.getJson<Collection[]>(`/collections?${params}`)
+    },
+    getCollection: (id) => http.getJson<Collection>(`/collections/${id}`),
+    createCollection: (request) => http.postJson<Collection>('/collections', request),
+    updateCollection: (id, request) => http.putJson<Collection>(`/collections/${id}`, request),
+    deleteCollection: (id) => http.delete(`/collections/${id}`),
+    addToCollection: (id, copyIds) =>
+      http.postJson<Collection>(`/collections/${id}/copies`, { copyIds }),
+    removeFromCollection: (id, copyIds) =>
+      http.postJson<Collection>(`/collections/${id}/copies/removal`, { copyIds }),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
