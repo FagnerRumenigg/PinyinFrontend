@@ -12,7 +12,7 @@ defineProps<{ copy: CopySummary }>()
   <li class="book" :title="copy.title">
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
-      :aria-label="`Ver detalhes de ${copy.title}`"
+      :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
     >
       <BookCover
         :title="copy.title"
@@ -20,6 +20,7 @@ defineProps<{ copy: CopySummary }>()
         :volume="copy.volume"
         :color="copy.fallbackCoverColor"
       />
+      <span v-if="copy.lent" class="lent">Emprestado</span>
     </RouterLink>
   </li>
 </template>
@@ -32,6 +33,7 @@ defineProps<{ copy: CopySummary }>()
 }
 
 a {
+  position: relative;
   display: block;
   border-radius: 6px;
   text-decoration: none;
@@ -41,5 +43,16 @@ a {
 a:hover,
 a:focus-visible {
   transform: translateY(-6px);
+}
+.lent {
+  position: absolute;
+  right: 6px;
+  bottom: 10px;
+  padding: 1px 10px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
 }
 </style>

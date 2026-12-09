@@ -26,8 +26,16 @@ const { copy, errorMessage, load } = useCopy(id)
 // Going back keeps the search or the filters that were open
 const history = previousAddress(router, 'history')
 const loans = previousAddress(router, 'loans')
-const origin = history ?? loans ?? previousAddress(router, 'library') ?? libraryLocation()
-const originName = history ? 'ao histórico' : loans ? 'aos emprestados' : 'à biblioteca'
+const collection = previousAddress(router, 'collection')
+const origin =
+  history ?? loans ?? collection ?? previousAddress(router, 'library') ?? libraryLocation()
+const originName = history
+  ? 'ao histórico'
+  : loans
+    ? 'aos emprestados'
+    : collection
+      ? 'à coleção'
+      : 'à biblioteca'
 
 const { notify } = useNotice()
 const { isRestoring, restoreError, restore } = useRestore()

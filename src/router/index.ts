@@ -2,6 +2,8 @@ import type { Component } from 'vue'
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
 import AddCopyView from '@/views/AddCopyView.vue'
+import AddToCollectionView from '@/views/AddToCollectionView.vue'
+import CollectionView from '@/views/CollectionView.vue'
 import CollectionsView from '@/views/CollectionsView.vue'
 import ComingSoonView from '@/views/ComingSoonView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
@@ -10,6 +12,7 @@ import HistoryView from '@/views/HistoryView.vue'
 import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
+import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 
 import { MENU_ITEMS } from './menu'
@@ -35,8 +38,20 @@ export const routes: RouteRecordRaw[] = [
   {
     name: 'collection',
     path: '/colecoes/:id',
-    component: ComingSoonView,
-    meta: { title: 'Coleção', menu: 'collections' },
+    component: CollectionView,
+    meta: { menu: 'collections' },
+  },
+  {
+    name: 'collection-add',
+    path: '/colecoes/:id/adicionar',
+    component: AddToCollectionView,
+    meta: { menu: 'collections' },
+  },
+  {
+    name: 'collection-organize',
+    path: '/colecoes/:id/organizar',
+    component: OrganizeCollectionView,
+    meta: { menu: 'collections' },
   },
   { name: 'add-copy', path: '/adicionar', component: AddCopyView, meta: { menu: 'library' } },
   { name: 'copy', path: '/exemplar/:id', component: CopyDetailsView, meta: { menu: 'library' } },

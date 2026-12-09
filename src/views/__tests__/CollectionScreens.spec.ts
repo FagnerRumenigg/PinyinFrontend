@@ -1,0 +1,170 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+
+import { routes } from '@/router'
+import type { Collection } from '@/types/collection'
+import type { CopyListItem } from '@/types/copy'
+
+function copy(id: number, title: string, collections: number[] = [], lent = false): CopyListItem {
+  return {
+    id,
+    title,
+    type: null,
+    authors: ['Ram V'],
+    series: null,
+    volume: null,
+    isbn: null,
+    fallbackCoverColor: '#333333',
+    lent,
+    collections: collections.map((collection) => ({ id: collection, name: 'Terror' })),
+  }
+}
+
+const TERROR: Collection = {
+  id: 3,
+  name: 'Terror',
+  description: 'Para perder o sono.',
+  copyCount: 1,
+  preview: [copy(1, 'Uzumaki')],
+}
+
+function page(items: CopyListItem[]) {
+  return { items, page: 0, size: 24, totalElements: items.length, totalPages: 1 }
+}
+
+type Answer = (path: string, method: string) => object | null
+
+/** Each request is answered according to its address; null means "no content". */
+function stubBackend(answer: Answer) {
+  const fetchMock = vi.fn<typeof fetch>(async (path, init) => {
+    const body = answer(String(path), init?.method ?? 'GET')
+    return body === null ? new Response(null, { status: 204 }) : new Response(JSON.stringify(body))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+let unmount = () => {}
+
+async function open(address: string) {
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.push(address)
+  await router.isReady()
+  const wrapper = mount(RouterView, { global: { plugins: [router] } })
+  unmount = () => wrapper.unmount()
+  await flushPromises()
+
+  const click = async (label: string) => {
+    const button = wrapper.findAll('button').find((candidate) => candidate.text() === label)
+    await button!.trigger('click')
+    await flushPromises()
+  }
+  const submit = async () => {
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+  }
+  const currentPath = () => router.currentRoute.value.path
+  return { wrapper, click, submit, currentPath }
+}
+
+afterEach(() => {
+  unmount()
+  vi.unstubAllGlobals()
+})
+
+describe('Coleções', () => {
+  it('shows each collection with its count and an empty one as such', async () => {
+    const empty = { ...TERROR, id: 4, name: 'Próximas', copyCount: 0, preview: [] }
+    stubBackend(() => [TERROR, empty])
+
+    const { wrapper } = await open('/colecoes')
+
+    expect(wrapper.text()).toContain('1 exemplar')
+    expect(wrapper.text()).toContain('0 exemplares')
+    expect(wrapper.text()).toContain('Ainda sem exemplares')
+  })
+
+  it('creates a collection and opens it', async () => {
+    const fetchMock = stubBackend((path, method) => {
+      if (method === 'POST') return TERROR
+      if (path.startsWith('/api/copies')) return page([])
+      return path.startsWith('/api/collections?') ? [] : TERROR
+    })
+    const { wrapper, click, submit, currentPath } = await open('/colecoes')
+
+    await click('Criar coleção')
+    await wrapper.get('#collection-name').setValue('  Terror ')
+    await submit()
+
+    const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(String(posted[1]?.body))).toEqual({ name: 'Terror', description: null })
+    expect(currentPath()).toBe('/colecoes/3')
+  })
+
+  it('deletes a collection only after the confirmation', async () => {
+    const fetchMock = stubBackend((_path, method) => (method === 'DELETE' ? null : [TERROR]))
+    const { click, submit } = await open('/colecoes')
+
+    await click('…')
+    await click('Excluir coleção')
+    // Only the list was asked for so far
+    expect(fetchMock.mock.calls).toHaveLength(1)
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/collections/3', { method: 'DELETE' })
+  })
+})
+
+describe('Coleção', () => {
+  it('lists only its copies and marks the lent ones', async () => {
+    const fetchMock = stubBackend((path) =>
+      path.startsWith('/api/copies') ? page([copy(1, 'Uzumaki', [3], true)]) : TERROR,
+    )
+
+    const { wrapper } = await open('/colecoes/3')
+
+    const listed = fetchMock.mock.calls.map(([path]) => String(path))
+    expect(listed).toContain(
+      '/api/copies?page=0&sort=SHELF&size=24&collectionId=3&searchAuthors=true',
+    )
+    expect(wrapper.text()).toContain('Emprestado')
+  })
+
+  it('adds the marked copies, never the ones already there', async () => {
+    const fetchMock = stubBackend((path) =>
+      path.startsWith('/api/copies')
+        ? page([copy(1, 'Uzumaki', [3]), copy(2, 'Gideon Falls')])
+        : TERROR,
+    )
+    const { wrapper, submit, currentPath } = await open('/colecoes/3/adicionar')
+
+    const boxes = wrapper.findAll('input[type="checkbox"]')
+    expect(boxes[0]!.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('Já está na coleção')
+    await boxes[1]!.setValue(true)
+    expect(wrapper.text()).toContain('Adicionar 1 exemplar')
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/collections/3/copies',
+      expect.objectContaining({ method: 'POST', body: '{"copyIds":[2]}' }),
+    )
+    expect(currentPath()).toBe('/colecoes/3')
+  })
+
+  it('takes the marked copies out of the collection', async () => {
+    const fetchMock = stubBackend((path) =>
+      path.startsWith('/api/copies') ? page([copy(1, 'Uzumaki', [3])]) : TERROR,
+    )
+    const { wrapper, submit } = await open('/colecoes/3/organizar')
+
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/collections/3/copies/removal',
+      expect.objectContaining({ method: 'POST', body: '{"copyIds":[1]}' }),
+    )
+  })
+})

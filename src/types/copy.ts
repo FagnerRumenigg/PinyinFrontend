@@ -27,6 +27,8 @@ export interface CopySummary {
   volume: number | null
   isbn: string | null
   fallbackCoverColor: string
+  /** Informed only where copies are listed */
+  lent?: boolean
 }
 
 /** A copy as the library lists it. */
