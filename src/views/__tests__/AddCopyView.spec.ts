@@ -6,10 +6,10 @@ import { routes } from '@/router'
 
 import AddCopyView from '../AddCopyView.vue'
 
-/** The suggestions of the fields are answered apart, so that they do not count as calls. */
+/** Suggestions and collections of the fields are answered apart, so that they do not count as calls. */
 function stubFetch(fetchMock: typeof fetch) {
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
-    path.startsWith('/api/suggestions') ? new Response('[]') : fetchMock(path, init),
+    /^\/api\/(suggestions|collections)/.test(path) ? new Response('[]') : fetchMock(path, init),
   )
 }
 
@@ -268,7 +268,7 @@ describe('AddCopyView', () => {
 
   it('does not register twice while saving', async () => {
     const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}))
-    vi.stubGlobal('fetch', fetchMock)
+    stubFetch(fetchMock)
     const { wrapper, fill, submit } = await openForm()
 
     await fill('title', 'Duna')

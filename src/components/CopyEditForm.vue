@@ -3,6 +3,7 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
+import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
 import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesFields from './fields/SeriesFields.vue'
@@ -30,6 +31,7 @@ defineProps<{ errors: FieldErrors }>()
     </section>
     <section>
       <h2>Meu exemplar</h2>
+      <CollectionSelector v-model="draft.collectionIds" :error="errors.collectionIds" />
       <OwnershipFields v-model="draft" :errors="errors" />
     </section>
   </div>

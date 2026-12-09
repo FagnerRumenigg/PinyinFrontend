@@ -168,3 +168,22 @@ describe('Coleção', () => {
     )
   })
 })
+
+describe('Coleções do exemplar', () => {
+  it('saves the marked collections together with the new copy', async () => {
+    const fetchMock = stubBackend((path, method) => {
+      if (method === 'POST') return { title: 'Duna' }
+      if (path.startsWith('/api/collections')) return [TERROR]
+      return page([])
+    })
+    const { wrapper, submit } = await open('/adicionar')
+
+    await wrapper.get('#title').setValue('Duna')
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    expect(wrapper.get('.tags').text()).toContain('Terror')
+    await submit()
+
+    const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(JSON.parse(String(posted[1]?.body))).toMatchObject({ collectionIds: [3] })
+  })
+})

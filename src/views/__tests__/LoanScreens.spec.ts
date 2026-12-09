@@ -22,7 +22,14 @@ const SUMMARY = {
   volume: null,
   fallbackCoverColor: '#333333',
 }
-const COPY = { ...SUMMARY, publisher: null, notes: null, removal: null, loan: null }
+const COPY = {
+  ...SUMMARY,
+  publisher: null,
+  notes: null,
+  removal: null,
+  loan: null,
+  collections: [],
+}
 
 function pageOf(items: object[]) {
   return { items, totalElements: items.length, totalPages: items.length ? 1 : 0 }

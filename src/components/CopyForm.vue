@@ -5,6 +5,7 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
+import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
 import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesFields from './fields/SeriesFields.vue'
@@ -19,7 +20,7 @@ const titleField = useTemplateRef('titleField')
 const isDetailsOpen = ref(draft.value.isbn !== '')
 
 // Shown outside the collapsed section
-const ALWAYS_VISIBLE = ['title', 'series', 'volume']
+const ALWAYS_VISIBLE = ['title', 'series', 'volume', 'collectionIds']
 
 // An error inside the collapsed section must be visible
 watch(
@@ -61,6 +62,8 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
         <OwnershipFields v-model="draft" :errors="errors" />
       </div>
     </details>
+
+    <CollectionSelector v-model="draft.collectionIds" :error="errors.collectionIds" />
   </div>
 </template>
 

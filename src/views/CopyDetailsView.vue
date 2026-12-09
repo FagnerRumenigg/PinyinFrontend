@@ -169,6 +169,17 @@ load()
         <p>{{ series }}</p>
       </section>
 
+      <section v-if="copy.collections.length">
+        <h3>Minhas coleções</h3>
+        <ul class="collections">
+          <li v-for="collection in copy.collections" :key="collection.id">
+            <RouterLink :to="{ name: 'collection', params: { id: collection.id } }" class="button">
+              {{ collection.name }}
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+
       <section v-if="copy.notes">
         <h3>Minhas observações</h3>
         <p class="notes">{{ copy.notes }}</p>
@@ -254,6 +265,17 @@ dl {
 
 dt {
   color: var(--color-text-muted);
+}
+
+.collections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+}
+
+.collections .button {
+  padding: 6px 16px;
 }
 
 .notes {
