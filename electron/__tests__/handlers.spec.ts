@@ -29,6 +29,11 @@ function fakeBackend() {
     createCopy: vi.fn<Backend['createCopy']>(),
     updateCopy: vi.fn<Backend['updateCopy']>(),
     searchSeries: vi.fn<Backend['searchSeries']>(),
+    lendCopy: vi.fn<Backend['lendCopy']>(),
+    returnCopy: vi.fn<Backend['returnCopy']>(),
+    listLoans: vi.fn<Backend['listLoans']>(),
+    listLoanHistory: vi.fn<Backend['listLoanHistory']>(),
+    suggestRecipients: vi.fn<Backend['suggestRecipients']>(),
     checkService: vi.fn<Backend['checkService']>(),
     listRemovals: vi.fn<Backend['listRemovals']>(),
     removeCopy: vi.fn<Backend['removeCopy']>(),
@@ -103,5 +108,22 @@ describe('desktop handlers', () => {
     expect(search.ok).toBe(false)
     expect(removeCopy).not.toHaveBeenCalled()
     expect(listRemovals).not.toHaveBeenCalled()
+  })
+
+  it('passes on a loan with only the known fields', async () => {
+    const backend = fakeBackend()
+    const loan = { recipient: 'Ana', lentOn: '2026-12-01', dueOn: null, note: null }
+
+    await createHandlers(backend).lendCopy(7, { ...loan, extra: 'x' })
+    const refused = await createHandlers(backend).listLoans({
+      page: 0,
+      query: '',
+      status: 'LATE',
+      size: 10,
+    })
+
+    expect(backend.lendCopy).toHaveBeenCalledWith(7, loan)
+    expect(refused).toMatchObject({ ok: false })
+    expect(backend.listLoans).not.toHaveBeenCalled()
   })
 })

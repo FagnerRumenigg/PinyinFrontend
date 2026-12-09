@@ -15,6 +15,11 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     listRemovals: async (search) => unwrap(await bridge.listRemovals(search)),
     removeCopy: async (id, removal) => unwrap(await bridge.removeCopy(id, removal)),
     restoreCopy: async (id) => unwrap(await bridge.restoreCopy(id)),
+    lendCopy: async (id, loan) => unwrap(await bridge.lendCopy(id, loan)),
+    returnCopy: async (id, request) => unwrap(await bridge.returnCopy(id, request)),
+    listLoans: async (search) => unwrap(await bridge.listLoans(search)),
+    listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(search)),
+    suggestRecipients: async (query) => unwrap(await bridge.suggestRecipients(query)),
     checkService: async () => unwrap(await bridge.checkService()),
   }
 }

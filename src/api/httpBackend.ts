@@ -1,4 +1,5 @@
 import type { Copy, CopyPage } from '@/types/copy'
+import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
 
@@ -38,9 +39,33 @@ export function createHttpBackend(http: HttpClient): Backend {
     },
     removeCopy: (id, removal) => http.postJson<Removal>(`/copies/${id}/removal`, removal),
     restoreCopy: (id) => http.delete(`/copies/${id}/removal`),
+    lendCopy: (id, loan) => http.postJson<Loan>(`/copies/${id}/loan`, loan),
+    returnCopy: (id, request) => http.postJson<Loan>(`/copies/${id}/loan/return`, request),
+    listLoans: ({ page, query, status, size }) =>
+      http.getJson<LoanedCopyPage>(`/loans?${loanParams(page, query, size, { status })}`),
+    listLoanHistory: ({ page, query, outcome, size }) =>
+      http.getJson<LoanedCopyPage>(`/loans/history?${loanParams(page, query, size, { outcome })}`),
+    suggestRecipients: (query) =>
+      http.getJson<string[]>(`/loans/recipients?${new URLSearchParams({ query: query.trim() })}`),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
     },
   }
+}
+
+/** Leaves out what is not being filtered. */
+function loanParams(
+  page: number,
+  query: string,
+  size: number,
+  filter: Record<string, string | null>,
+): URLSearchParams {
+  const params = new URLSearchParams({ page: String(page), size: String(size) })
+  for (const [name, value] of Object.entries({ query: query.trim(), ...filter })) {
+    if (value) {
+      params.set(name, value)
+    }
+  }
+  return params
 }

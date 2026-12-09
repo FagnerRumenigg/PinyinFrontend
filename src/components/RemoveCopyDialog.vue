@@ -5,7 +5,7 @@ import { removeCopy } from '@/api/removalsApi'
 import { REASON_LABELS, REASONS } from '@/composables/removalLabels'
 import { useSubmission } from '@/composables/useSubmission'
 import type { Copy } from '@/types/copy'
-import type { Removal, RemovalReason } from '@/types/removal'
+import type { RemovalReason, RemovalRequest } from '@/types/removal'
 
 import BookCover from './BookCover.vue'
 import FormStatus from './FormStatus.vue'
@@ -17,7 +17,7 @@ const emit = defineEmits<{ close: []; removed: [] }>()
 const today = new Date().toLocaleDateString('sv')
 const form = reactive({ reason: '' as RemovalReason | '', removedOn: today, note: '' })
 
-const { isSaving, errorMessage, fieldErrors, submit } = useSubmission((removal: Removal) =>
+const { isSaving, errorMessage, fieldErrors, submit } = useSubmission((removal: RemovalRequest) =>
   removeCopy(props.copy.id, removal),
 )
 
@@ -26,6 +26,7 @@ async function confirm() {
     removedOn: form.removedOn,
     reason: form.reason || null,
     note: form.note.trim() || null,
+    loanOutcome: null,
   })
   if (removal) {
     emit('removed')

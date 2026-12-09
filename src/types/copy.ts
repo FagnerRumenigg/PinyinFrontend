@@ -1,3 +1,4 @@
+import type { Loan } from './loan'
 import type { Removal } from './removal'
 
 export type WorkType = 'BOOK' | 'COMIC' | 'MANGA'
@@ -51,4 +52,6 @@ export interface Copy extends CopyRequest {
   createdAt: string
   /** null while the copy is in the collection */
   removal: Removal | null
+  /** The open loan, null while the copy is not lent */
+  loan: Loan | null
 }
