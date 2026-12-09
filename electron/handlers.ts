@@ -11,6 +11,7 @@ import {
   openLoanSearch,
   pageNumber,
   removalRequest,
+  suggestionField,
   removalSearch,
   returnRequest,
   text,
@@ -44,6 +45,9 @@ export function createHandlers(backend: Backend): Handlers {
     listLoans: replying(([search]) => backend.listLoans(openLoanSearch(search))),
     listLoanHistory: replying(([search]) => backend.listLoanHistory(loanHistorySearch(search))),
     suggestRecipients: replying(([query]) => backend.suggestRecipients(text(query))),
+    suggestValues: replying(([field, query]) =>
+      backend.suggestValues(suggestionField(field), text(query)),
+    ),
     checkService: replying(() => backend.checkService()),
   }
 }

@@ -20,6 +20,7 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     listLoans: async (search) => unwrap(await bridge.listLoans(search)),
     listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(search)),
     suggestRecipients: async (query) => unwrap(await bridge.suggestRecipients(query)),
+    suggestValues: async (field, query) => unwrap(await bridge.suggestValues(field, query)),
     checkService: async () => unwrap(await bridge.checkService()),
   }
 }

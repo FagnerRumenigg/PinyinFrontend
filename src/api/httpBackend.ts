@@ -47,6 +47,8 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.getJson<LoanedCopyPage>(`/loans/history?${loanParams(page, query, size, { outcome })}`),
     suggestRecipients: (query) =>
       http.getJson<string[]>(`/loans/recipients?${new URLSearchParams({ query: query.trim() })}`),
+    suggestValues: (field, query) =>
+      http.getJson<string[]>(`/suggestions?${new URLSearchParams({ field, query: query.trim() })}`),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
