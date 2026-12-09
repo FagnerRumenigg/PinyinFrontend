@@ -20,13 +20,15 @@ export function createHttpBackend(http: HttpClient): Backend {
       if (listing) {
         params.set('sort', listing.sort)
         params.set('size', String(listing.size))
-        const { collectionId, excludedCollectionId, searchAuthors } = listing
+        const { collectionId, excludedCollectionId, searchAuthors, lent } = listing
         for (const [name, value] of Object.entries({
           collectionId,
           excludedCollectionId,
           searchAuthors,
+          lent,
         })) {
-          if (value) {
+          // "false" is a filter too
+          if (value !== undefined) {
             params.set(name, String(value))
           }
         }

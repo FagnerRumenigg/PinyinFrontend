@@ -14,6 +14,8 @@ export interface Listing {
   collectionId?: number
   /** Only the copies outside this collection */
   excludedCollectionId?: number
+  /** true for the lent copies only, false for the ones on the shelf only */
+  lent?: boolean
   /** The query also matches the names of the authors */
   searchAuthors?: boolean
 }
