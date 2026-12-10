@@ -4,7 +4,7 @@ import type { Backend } from '@/api/Backend'
 import type { DesktopBridge } from '@/types/desktop'
 import type { UpdatesBridge, UpdateState } from '@/types/updates'
 
-import { backendChannel, CLOSE_CHANNEL, UPDATE_CHANNELS } from './channels'
+import { backendChannel, CLOSE_CHANNEL, OPEN_LINK_CHANNEL, UPDATE_CHANNELS } from './channels'
 
 function invoke(operation: keyof Backend) {
   return (...args: unknown[]) => ipcRenderer.invoke(backendChannel(operation), ...args)
@@ -47,6 +47,7 @@ const bridge: DesktopBridge = {
   removeFromCollection: invoke('removeFromCollection'),
   checkService: invoke('checkService'),
   close: () => ipcRenderer.send(CLOSE_CHANNEL),
+  openLink: (url) => ipcRenderer.send(OPEN_LINK_CHANNEL, url),
   updates,
 }
 
