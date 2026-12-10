@@ -7,39 +7,49 @@ import type { Backend } from './Backend'
 export function createDesktopBackend(bridge: DesktopBridge): Backend {
   return {
     listCopies: async (page, query, listing) =>
-      unwrap(await bridge.listCopies(page, query, listing)),
+      unwrap(await bridge.listCopies(page, query, plain(listing))),
     getCopy: async (id) => unwrap(await bridge.getCopy(id)),
-    createCopy: async (request) => unwrap(await bridge.createCopy(request)),
-    updateCopy: async (id, request) => unwrap(await bridge.updateCopy(id, request)),
+    createCopy: async (request) => unwrap(await bridge.createCopy(plain(request))),
+    updateCopy: async (id, request) => unwrap(await bridge.updateCopy(id, plain(request))),
     searchSeries: async (query) => unwrap(await bridge.searchSeries(query)),
-    listRemovals: async (search) => unwrap(await bridge.listRemovals(search)),
-    removeCopy: async (id, removal) => unwrap(await bridge.removeCopy(id, removal)),
+    listRemovals: async (search) => unwrap(await bridge.listRemovals(plain(search))),
+    removeCopy: async (id, removal) => unwrap(await bridge.removeCopy(id, plain(removal))),
     restoreCopy: async (id) => unwrap(await bridge.restoreCopy(id)),
-    lendCopy: async (id, loan) => unwrap(await bridge.lendCopy(id, loan)),
-    returnCopy: async (id, request) => unwrap(await bridge.returnCopy(id, request)),
-    listLoans: async (search) => unwrap(await bridge.listLoans(search)),
-    listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(search)),
+    lendCopy: async (id, loan) => unwrap(await bridge.lendCopy(id, plain(loan))),
+    returnCopy: async (id, request) => unwrap(await bridge.returnCopy(id, plain(request))),
+    listLoans: async (search) => unwrap(await bridge.listLoans(plain(search))),
+    listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(plain(search))),
     suggestRecipients: async (query) => unwrap(await bridge.suggestRecipients(query)),
     suggestValues: async (field, query) => unwrap(await bridge.suggestValues(field, query)),
     listCollections: async (query, sort) => unwrap(await bridge.listCollections(query, sort)),
     getCollection: async (id) => unwrap(await bridge.getCollection(id)),
-    createCollection: async (request) => unwrap(await bridge.createCollection(request)),
-    updateCollection: async (id, request) => unwrap(await bridge.updateCollection(id, request)),
+    createCollection: async (request) => unwrap(await bridge.createCollection(plain(request))),
+    updateCollection: async (id, request) =>
+      unwrap(await bridge.updateCollection(id, plain(request))),
     deleteCollection: async (id) => unwrap(await bridge.deleteCollection(id)),
-    addToCollection: async (id, copyIds) => unwrap(await bridge.addToCollection(id, copyIds)),
+    addToCollection: async (id, copyIds) =>
+      unwrap(await bridge.addToCollection(id, plain(copyIds))),
     removeFromCollection: async (id, copyIds) =>
-      unwrap(await bridge.removeFromCollection(id, copyIds)),
-    listWishes: async (search) => unwrap(await bridge.listWishes(search)),
+      unwrap(await bridge.removeFromCollection(id, plain(copyIds))),
+    listWishes: async (search) => unwrap(await bridge.listWishes(plain(search))),
     countWishes: async () => unwrap(await bridge.countWishes()),
     getWish: async (id) => unwrap(await bridge.getWish(id)),
-    createWish: async (request) => unwrap(await bridge.createWish(request)),
-    updateWish: async (id, request) => unwrap(await bridge.updateWish(id, request)),
+    createWish: async (request) => unwrap(await bridge.createWish(plain(request))),
+    updateWish: async (id, request) => unwrap(await bridge.updateWish(id, plain(request))),
     deleteWish: async (id) => unwrap(await bridge.deleteWish(id)),
     abandonWish: async (id) => unwrap(await bridge.abandonWish(id)),
     resumeWish: async (id) => unwrap(await bridge.resumeWish(id)),
-    acquireWish: async (id, copy) => unwrap(await bridge.acquireWish(id, copy)),
+    acquireWish: async (id, copy) => unwrap(await bridge.acquireWish(id, plain(copy))),
     checkService: async () => unwrap(await bridge.checkService()),
   }
+}
+
+/**
+ * What comes from the screens may be reactive, and Electron cannot copy a reactive object to the
+ * other process: it is turned into plain data first.
+ */
+function plain<T>(value: T): T {
+  return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T)
 }
 
 function unwrap<T>(reply: Reply<T>): T {
