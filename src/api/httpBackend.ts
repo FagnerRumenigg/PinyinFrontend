@@ -1,3 +1,4 @@
+import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection } from '@/types/collection'
 import type { Copy, CopyPage } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
@@ -5,6 +6,7 @@ import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
 import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
+import { ApiError } from './ApiError'
 import type { Backend } from './Backend'
 import type { HttpClient } from './httpClient'
 
@@ -37,6 +39,21 @@ export function createHttpBackend(http: HttpClient): Backend {
       return http.getJson<CopyPage>(`/copies?${params}`)
     },
     getCopy: (id) => http.getJson<Copy>(`/copies/${id}`),
+    searchCatalog: (title) =>
+      http.getJson<CatalogEdition[]>(`/catalog/search?${new URLSearchParams({ title })}`),
+    async findInCatalog(isbn) {
+      try {
+        return await http.getJson<CatalogEdition>(`/catalog/isbn/${encodeURIComponent(isbn)}`)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+          return null
+        }
+        throw error
+      }
+    },
+    getCover: async (id) => (await http.getFile(`/copies/${id}/cover`)) as CoverImage,
+    saveCover: (id, image) => http.putFile(`/copies/${id}/cover`, image.contentType, image.data),
+    removeCover: (id) => http.delete(`/copies/${id}/cover`),
     createCopy: (request) => http.postJson<Copy>('/copies', request),
     updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
     searchSeries: (query) =>

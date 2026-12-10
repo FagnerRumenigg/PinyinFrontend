@@ -81,6 +81,11 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       abandonWish: async (id) => (await connect()).abandonWish(id),
       resumeWish: async (id) => (await connect()).resumeWish(id),
       acquireWish: async (id, copy) => (await connect()).acquireWish(id, copy),
+      searchCatalog: async (title) => (await connect()).searchCatalog(title),
+      findInCatalog: async (isbn) => (await connect()).findInCatalog(isbn),
+      getCover: async (id) => (await connect()).getCover(id),
+      saveCover: async (id, image) => (await connect()).saveCover(id, image),
+      removeCover: async (id) => (await connect()).removeCover(id),
       checkService: async () => (await connect()).checkService(),
     },
     async stop() {

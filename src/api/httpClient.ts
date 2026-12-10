@@ -8,6 +8,9 @@ export interface HttpClient {
   getJson<T>(path: string, options?: { timeoutMs?: number }): Promise<T>
   postJson<T>(path: string, body: unknown): Promise<T>
   putJson<T>(path: string, body: unknown): Promise<T>
+  /** For files, which cross in Base64. */
+  getFile(path: string): Promise<{ contentType: string; data: string }>
+  putFile(path: string, contentType: string, data: string): Promise<void>
   /** For what answers without a body. */
   delete(path: string): Promise<void>
 }
@@ -53,16 +56,44 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
     },
     postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
     putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
+    async getFile(path) {
+      const response = await request(path, { method: 'GET' })
+      return {
+        contentType: response.headers.get('Content-Type') ?? '',
+        data: toBase64(new Uint8Array(await response.arrayBuffer())),
+      }
+    },
+    async putFile(path, contentType, data) {
+      await request(path, {
+        method: 'PUT',
+        headers: { 'Content-Type': contentType },
+        body: fromBase64(data),
+      })
+    },
     async delete(path) {
       await request(path, { method: 'DELETE' })
     },
   }
 }
 
+function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
+function fromBase64(data: string): Uint8Array<ArrayBuffer> {
+  return Uint8Array.from(atob(data), (character) => character.charCodeAt(0))
+}
+
 async function toApiError(response: Response): Promise<ApiError> {
   try {
     const body = (await response.json()) as ErrorResponse
-    return body.message ? new ApiError(body.message, body.fields) : unavailable()
+    return body.message
+      ? new ApiError(body.message, body.fields, false, response.status)
+      : unavailable()
   } catch {
     // The body is not JSON when the back-end is down and the proxy answers instead
     return unavailable()

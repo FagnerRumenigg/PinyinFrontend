@@ -29,6 +29,8 @@ export interface CopySummary {
   volume: number | null
   isbn: string | null
   fallbackCoverColor: string
+  /** null without a picture; it changes whenever the picture changes */
+  coverId: string | null
   /** Informed only where copies are listed */
   lent?: boolean
 }
@@ -68,6 +70,7 @@ export interface CopyRequest {
 export interface Copy extends Omit<CopyRequest, 'collectionIds'> {
   id: number
   fallbackCoverColor: string
+  coverId: string | null
   createdAt: string
   /** null while the copy is in the collection */
   removal: Removal | null

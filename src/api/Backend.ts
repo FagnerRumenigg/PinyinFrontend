@@ -1,3 +1,4 @@
+import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
 import type {
@@ -48,6 +49,13 @@ export interface Backend {
   resumeWish(id: number): Promise<void>
   /** Registers the copy and marks the wish as fulfilled, both or neither. */
   acquireWish(id: number, copy: CopyRequest): Promise<Copy>
+  /** Brazilian editions with a title like this one; possibly none. */
+  searchCatalog(title: string): Promise<CatalogEdition[]>
+  /** null when the catalog does not know the ISBN. */
+  findInCatalog(isbn: string): Promise<CatalogEdition | null>
+  getCover(copyId: number): Promise<CoverImage>
+  saveCover(copyId: number, image: CoverImage): Promise<void>
+  removeCover(copyId: number): Promise<void>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }

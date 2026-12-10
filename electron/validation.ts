@@ -1,4 +1,5 @@
 import { ApiError } from '@/api/ApiError'
+import type { CoverImage, CoverType } from '@/types/catalog'
 import type { CollectionRequest, CollectionSort } from '@/types/collection'
 import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
 import type {
@@ -16,6 +17,10 @@ import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } fr
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
 const MAXIMUM_QUERY_LENGTH = 500
+const COVER_TYPES: readonly unknown[] = ['image/jpeg', 'image/png', 'image/webp']
+// 5 MB written in Base64
+const MAXIMUM_COVER_LENGTH = Math.ceil((5 * 1024 * 1024) / 3) * 4
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
 const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
 const COLLECTION_SORTS: readonly unknown[] = ['NAME', 'NAME_DESC', 'NEWEST']
@@ -26,6 +31,16 @@ const LOAN_OUTCOMES: readonly unknown[] = ['RETURNED', 'NOT_RETURNED']
 const WISH_STATUSES: readonly unknown[] = ['PENDING', 'FULFILLED', 'ABANDONED']
 const WISH_SORTS: readonly unknown[] = ['NEWEST', 'OLDEST', 'TITLE']
 const DESIRED_EDITIONS: readonly unknown[] = ['ANY', 'ILLUSTRATED']
+
+export function coverImage(value: unknown): CoverImage {
+  const { contentType, data } = record(value)
+  const isImage =
+    COVER_TYPES.includes(contentType) &&
+    typeof data === 'string' &&
+    data.length <= MAXIMUM_COVER_LENGTH &&
+    BASE64.test(data)
+  return isImage ? { contentType: contentType as CoverType, data: data as string } : reject()
+}
 
 export function id(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : reject()

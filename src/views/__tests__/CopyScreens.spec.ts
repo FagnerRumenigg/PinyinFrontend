@@ -19,6 +19,7 @@ const COPY: Copy = {
   acquiredOn: '2026-11-20',
   notes: 'Reler.',
   fallbackCoverColor: '#333333',
+  coverId: null,
   createdAt: '2026-11-21T10:00:00Z',
   removal: null,
   loan: null,
