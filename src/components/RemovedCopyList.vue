@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { formatDate } from '@/composables/copyDetails'
 import { REASON_LABELS } from '@/composables/removalLabels'
 import type { RemovedCopy } from '@/types/removal'
+import CopySpine from './CopySpine.vue'
 
 defineProps<{ removals: RemovedCopy[]; isRestoring: boolean }>()
 defineEmits<{ restore: [removed: RemovedCopy] }>()
@@ -23,7 +24,7 @@ defineEmits<{ restore: [removed: RemovedCopy] }>()
       <tr v-for="removed in removals" :key="removed.copy.id">
         <td>
           <div class="work">
-            <span class="spine" :style="{ backgroundColor: removed.copy.fallbackCoverColor }" />
+            <CopySpine class="spine" :copy="removed.copy" />
             <div>
               <p class="title">{{ removed.copy.title }}</p>
               <p class="muted">

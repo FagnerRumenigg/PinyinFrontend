@@ -12,7 +12,7 @@ import FormStatus from './FormStatus.vue'
 import ModalDialog from './ModalDialog.vue'
 
 const props = defineProps<{
-  copy: Pick<CopySummary, 'id' | 'title' | 'authors' | 'fallbackCoverColor'>
+  copy: Pick<CopySummary, 'id' | 'coverId' | 'title' | 'authors' | 'fallbackCoverColor'>
   loan: Loan
 }>()
 const emit = defineEmits<{ close: []; returned: [] }>()

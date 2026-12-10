@@ -5,6 +5,7 @@ import { formatDate, volumeLabel } from '@/composables/copyDetails'
 import { OUTCOME_LABELS, STATUS_LABELS } from '@/composables/loanLabels'
 import type { CopySummary } from '@/types/copy'
 import type { LoanedCopy } from '@/types/loan'
+import CopySpine from './CopySpine.vue'
 
 defineProps<{ loans: LoanedCopy[]; isHistory: boolean }>()
 defineEmits<{ giveBack: [loaned: LoanedCopy] }>()
@@ -33,7 +34,7 @@ function about(copy: CopySummary): string {
       <tr v-for="(loaned, index) in loans" :key="`${loaned.copy.id}-${index}`">
         <td>
           <div class="work">
-            <span class="spine" :style="{ backgroundColor: loaned.copy.fallbackCoverColor }" />
+            <CopySpine class="spine" :copy="loaned.copy" />
             <div>
               <p class="title">{{ loaned.copy.title }}</p>
               <p class="muted">{{ about(loaned.copy) }}</p>

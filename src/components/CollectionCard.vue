@@ -6,7 +6,7 @@ import type { Collection } from '@/types/collection'
 
 import ActionMenu from './ActionMenu.vue'
 import AppIcon from './AppIcon.vue'
-import BookCover from './BookCover.vue'
+import CopyCover from './CopyCover.vue'
 
 defineProps<{ collection: Collection }>()
 defineEmits<{ edit: []; delete: [] }>()
@@ -21,11 +21,10 @@ defineEmits<{ edit: []; delete: [] }>()
 
     <div class="preview">
       <template v-if="collection.preview.length">
-        <BookCover
+        <CopyCover
           v-for="copy in collection.preview"
           :key="copy.id"
-          :title="copy.title"
-          :color="copy.fallbackCoverColor"
+          :copy="copy"
           aria-hidden="true"
         />
       </template>

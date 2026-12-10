@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
-import BookCover from '@/components/BookCover.vue'
+import CopyCover from '@/components/CopyCover.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
@@ -85,12 +85,11 @@ load()
   <p v-else-if="!copy" role="status">Carregando…</p>
   <div v-else class="open-book">
     <div class="page cover-page">
-      <BookCover
-        :title="copy.title"
+      <CopyCover
+        :copy="copy"
         :author="copy.authors.join(', ')"
         :publisher="copy.publisher ?? undefined"
         :volume="copy.volume"
-        :color="copy.fallbackCoverColor"
       />
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>

@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router'
 
 import type { CopySummary } from '@/types/copy'
 
-import BookCover from './BookCover.vue'
+import CopyCover from './CopyCover.vue'
 
 defineProps<{ copy: CopySummary }>()
 </script>
@@ -14,12 +14,7 @@ defineProps<{ copy: CopySummary }>()
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
     >
-      <BookCover
-        :title="copy.title"
-        :author="copy.authors.join(', ')"
-        :volume="copy.volume"
-        :color="copy.fallbackCoverColor"
-      />
+      <CopyCover :copy="copy" :author="copy.authors.join(', ')" :volume="copy.volume" />
       <span v-if="copy.lent" class="lent">Emprestado</span>
     </RouterLink>
   </li>

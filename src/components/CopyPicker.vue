@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import type { CopyListItem } from '@/types/copy'
 
-import BookCover from './BookCover.vue'
+import CopyCover from './CopyCover.vue'
 
 /** Copies with checkboxes; the selection survives searches that hide what was marked. */
 const selected = defineModel<number[]>({ required: true })
@@ -36,7 +36,7 @@ const rows = computed(() =>
       <label :class="{ taken: isTaken, marked: selected.includes(copy.id) }">
         <input v-if="isTaken" type="checkbox" checked disabled />
         <input v-else v-model="selected" type="checkbox" :value="copy.id" />
-        <BookCover :title="copy.title" :color="copy.fallbackCoverColor" aria-hidden="true" />
+        <CopyCover :copy="copy" aria-hidden="true" />
         <span class="work">
           <span class="title">{{ copy.title }}</span>
           <span v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</span>

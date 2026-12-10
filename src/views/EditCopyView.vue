@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { updateCopy } from '@/api/copiesApi'
-import BookCover from '@/components/BookCover.vue'
 import CopyEditForm from '@/components/CopyEditForm.vue'
+import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import { splitAuthors, toDraft, type CopyDraft } from '@/composables/copyDraft'
+import { COVER_NOT_SAVED, dataUrl, withCover, type CoverChange } from '@/composables/coverImage'
 import { useCopy } from '@/composables/useCopy'
 import { useCopySubmission } from '@/composables/useCopySubmission'
+import { useCoverImage } from '@/composables/useCoverImage'
 import { useEscapeKey } from '@/composables/useEscapeKey'
+import { useNotice } from '@/composables/useNotice'
 import { previousAddress } from '@/router/previous'
 
 const route = useRoute()
@@ -19,14 +22,30 @@ const id = Number(route.params.id)
 const details = { name: 'copy', params: { id } }
 
 const { copy, errorMessage: loadError, load } = useCopy(id)
-const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission((request) =>
-  updateCopy(id, request),
+const { notify } = useNotice()
+const coverChange = shallowRef<CoverChange>(undefined)
+const savedImage = useCoverImage(() => copy.value)
+const image = computed(() => {
+  if (coverChange.value === undefined) {
+    return savedImage.value
+  }
+  return coverChange.value && dataUrl(coverChange.value)
+})
+const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission(
+  withCover(
+    (request) => updateCopy(id, request),
+    () => coverChange.value,
+    () => notify(COVER_NOT_SAVED),
+  ),
 )
 const draft = ref<CopyDraft | null>(null)
 let isSaved = false
 
 const hasChanges = computed(
-  () => !!copy.value && JSON.stringify(draft.value) !== JSON.stringify(toDraft(copy.value)),
+  () =>
+    !!copy.value &&
+    (coverChange.value !== undefined ||
+      JSON.stringify(draft.value) !== JSON.stringify(toDraft(copy.value))),
 )
 const previewVolume = computed(() =>
   draft.value?.volumeKind === 'numbered' ? Number(draft.value.volumeNumber) || null : null,
@@ -68,16 +87,16 @@ loadDraft()
 
     <fieldset class="plain" :disabled="isSaving">
       <div class="form-columns">
-        <div class="preview">
-          <BookCover
-            :title="draft.title || 'Título do livro'"
-            :author="splitAuthors(draft.authors).join(', ')"
-            :publisher="draft.publisher"
-            :volume="previewVolume"
-            :color="copy.fallbackCoverColor"
-          />
-          <p class="hint">A cor da capa padrão é sorteada uma vez e mantida.</p>
-        </div>
+        <CoverPicker
+          :image="image"
+          :title="draft.title || 'Título do livro'"
+          :author="splitAuthors(draft.authors).join(', ')"
+          :publisher="draft.publisher"
+          :volume="previewVolume"
+          :color="copy.fallbackCoverColor"
+          @pick="coverChange = $event"
+          @remove="coverChange = null"
+        />
         <CopyEditForm v-model="draft" :errors="fieldErrors" />
       </div>
 
@@ -90,12 +109,3 @@ loadDraft()
     </fieldset>
   </form>
 </template>
-
-<style scoped>
-.preview {
-  display: grid;
-  gap: 14px;
-  max-width: 200px;
-  text-align: center;
-}
-</style>
