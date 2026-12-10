@@ -11,6 +11,7 @@ import type {
 } from '@/types/loan'
 import type { RemovalReason, RemovalRequest, RemovalSearch, RemovalSort } from '@/types/removal'
 import { SUGGESTION_FIELDS, type SuggestionField } from '@/types/suggestion'
+import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } from '@/types/wish'
 
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
@@ -22,6 +23,9 @@ const REMOVAL_REASONS: readonly unknown[] = ['DONATED', 'SOLD', 'LOST']
 const REMOVAL_SORTS: readonly unknown[] = ['RECENT', 'OLDEST', 'TITLE']
 const LOAN_STATUSES: readonly unknown[] = ['ON_TIME', 'OVERDUE', 'NO_DUE_DATE']
 const LOAN_OUTCOMES: readonly unknown[] = ['RETURNED', 'NOT_RETURNED']
+const WISH_STATUSES: readonly unknown[] = ['PENDING', 'FULFILLED', 'ABANDONED']
+const WISH_SORTS: readonly unknown[] = ['NEWEST', 'OLDEST', 'TITLE']
+const DESIRED_EDITIONS: readonly unknown[] = ['ANY', 'ILLUSTRATED']
 
 export function id(value: unknown): number {
   return Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : reject()
@@ -153,6 +157,32 @@ export function loanHistorySearch(value: unknown): LoanHistorySearch {
     page: pageNumber(search.page),
     query: text(search.query),
     outcome: optionalOneOf<LoanOutcome>(LOAN_OUTCOMES, search.outcome),
+    size: id(search.size),
+  }
+}
+
+export function wishRequest(value: unknown): WishRequest {
+  const request = record(value)
+  const authors = request.authors
+  if (typeof request.title !== 'string' || !Array.isArray(authors)) {
+    return reject()
+  }
+  return {
+    title: request.title,
+    authors: authors.map((author) => (typeof author === 'string' ? author : reject())),
+    desiredEdition: optionalOneOf<DesiredEdition>(DESIRED_EDITIONS, request.desiredEdition),
+    link: optionalText(request.link),
+    note: optionalText(request.note),
+  }
+}
+
+export function wishSearch(value: unknown): WishSearch {
+  const search = record(value)
+  return {
+    page: pageNumber(search.page),
+    query: text(search.query),
+    status: WISH_STATUSES.includes(search.status) ? (search.status as WishStatus) : reject(),
+    sort: WISH_SORTS.includes(search.sort) ? (search.sort as WishSort) : reject(),
     size: id(search.size),
   }
 }

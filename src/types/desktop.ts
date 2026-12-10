@@ -13,4 +13,9 @@ export type DesktopBridge = {
   [Operation in keyof Backend]: (
     ...args: Parameters<Backend[Operation]>
   ) => Promise<Reply<Awaited<ReturnType<Backend[Operation]>>>>
-} & { close(): void; updates: UpdatesBridge }
+} & {
+  close(): void
+  /** Opens a web address in the browser of the person. */
+  openLink(url: string): void
+  updates: UpdatesBridge
+}

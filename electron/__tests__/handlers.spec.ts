@@ -46,6 +46,15 @@ function fakeBackend() {
     listRemovals: vi.fn<Backend['listRemovals']>(),
     removeCopy: vi.fn<Backend['removeCopy']>(),
     restoreCopy: vi.fn<Backend['restoreCopy']>(),
+    listWishes: vi.fn<Backend['listWishes']>(),
+    countWishes: vi.fn<Backend['countWishes']>(),
+    getWish: vi.fn<Backend['getWish']>(),
+    createWish: vi.fn<Backend['createWish']>(),
+    updateWish: vi.fn<Backend['updateWish']>(),
+    deleteWish: vi.fn<Backend['deleteWish']>(),
+    abandonWish: vi.fn<Backend['abandonWish']>(),
+    resumeWish: vi.fn<Backend['resumeWish']>(),
+    acquireWish: vi.fn<Backend['acquireWish']>(),
   }
 }
 
@@ -68,6 +77,9 @@ describe('desktop handlers', () => {
     ['createCopy', [{ ...REQUEST, authors: [1] }]],
     ['createCopy', [{ ...REQUEST, type: 'OTHER' }]],
     ['createCopy', [null]],
+    ['createWish', [{ title: 'Duna', authors: [], desiredEdition: 'SIGNED' }]],
+    ['listWishes', [{ page: 0, query: '', status: 'LOST', sort: 'NEWEST', size: 10 }]],
+    ['acquireWish', [1, null]],
   ] as const)('refuses an unexpected %s request', async (operation, args) => {
     const backend = fakeBackend()
 

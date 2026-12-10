@@ -15,6 +15,8 @@ import {
   pageNumber,
   removalRequest,
   suggestionField,
+  wishRequest,
+  wishSearch,
   removalSearch,
   returnRequest,
   text,
@@ -66,6 +68,17 @@ export function createHandlers(backend: Backend): Handlers {
     removeFromCollection: replying(([collectionId, copyIds]) =>
       backend.removeFromCollection(id(collectionId), ids(copyIds)),
     ),
+    listWishes: replying(([search]) => backend.listWishes(wishSearch(search))),
+    countWishes: replying(() => backend.countWishes()),
+    getWish: replying(([wishId]) => backend.getWish(id(wishId))),
+    createWish: replying(([request]) => backend.createWish(wishRequest(request))),
+    updateWish: replying(([wishId, request]) =>
+      backend.updateWish(id(wishId), wishRequest(request)),
+    ),
+    deleteWish: replying(([wishId]) => backend.deleteWish(id(wishId))),
+    abandonWish: replying(([wishId]) => backend.abandonWish(id(wishId))),
+    resumeWish: replying(([wishId]) => backend.resumeWish(id(wishId))),
+    acquireWish: replying(([wishId, copy]) => backend.acquireWish(id(wishId), copyRequest(copy))),
     checkService: replying(() => backend.checkService()),
   }
 }

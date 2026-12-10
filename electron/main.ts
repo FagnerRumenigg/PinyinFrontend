@@ -10,6 +10,7 @@ import {
   Menu,
   nativeTheme,
   session,
+  shell,
 } from 'electron'
 
 import type { Backend } from '@/api/Backend'
@@ -18,10 +19,11 @@ import { createHttpClient } from '@/api/httpClient'
 
 import { apiVariables } from '../config/apiVariables'
 
-import { backendChannel, CLOSE_CHANNEL, UPDATE_CHANNELS } from './channels'
+import { backendChannel, CLOSE_CHANNEL, OPEN_LINK_CHANNEL, UPDATE_CHANNELS } from './channels'
 import { createHandlers, type Handlers } from './handlers'
 import { rememberVersion } from './lastVersion'
 import { launchBackend } from './launchBackend'
+import { openWebLink } from './links'
 import { createLocalService, type LocalService } from './localService'
 import { createReleasesSource } from './releasesSource'
 import { createUpdates, type Updates } from './updates'
@@ -70,6 +72,11 @@ function registerHandlers(backend: Backend) {
     handleFromPage(backendChannel(operation), handlers[operation])
   }
   ipcMain.on(CLOSE_CHANNEL, () => window?.close())
+  ipcMain.on(OPEN_LINK_CHANNEL, (event, url: unknown) => {
+    if (event.senderFrame === window?.webContents.mainFrame) {
+      openWebLink(url, (address) => shell.openExternal(address))
+    }
+  })
 }
 
 /** In development there is nothing to update. */

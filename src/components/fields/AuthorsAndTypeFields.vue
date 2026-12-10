@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import { suggestValues } from '@/api/suggestionsApi'
-import { splitAuthors, typedAuthor, type CopyDraft } from '@/composables/copyDraft'
+import { typedAuthor, type CopyDraft } from '@/composables/copyDraft'
+import { findNewAuthors } from '@/composables/findNewAuthors'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import SuggestionInput from './SuggestionInput.vue'
 
 const draft = defineModel<CopyDraft>({ required: true })
 defineProps<{ errors: FieldErrors }>()
-
-// Someone already in the field is not suggested again
-async function findAuthors(query: string) {
-  const chosen = splitAuthors(typedAuthor(draft.value.authors).kept)
-  const found = await suggestValues('AUTHOR', query)
-  return found.filter((author) => !chosen.includes(author))
-}
 </script>
 
 <template>
@@ -23,7 +16,7 @@ async function findAuthors(query: string) {
       <SuggestionInput
         id="authors"
         v-model="draft.authors"
-        :find="findAuthors"
+        :find="(query: string) => findNewAuthors(draft.authors, query)"
         :split="typedAuthor"
         :aria-invalid="!!errors.authors"
       />
