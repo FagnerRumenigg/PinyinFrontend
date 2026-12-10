@@ -1,3 +1,4 @@
+import type { CatalogEdition } from '@/types/catalog'
 import type { Copy, CopyRequest, WorkType } from '@/types/copy'
 import type { Series } from '@/types/series'
 
@@ -147,4 +148,15 @@ export function toRequest(draft: CopyDraft): CopyRequest {
 
 function optional(value: string): string | null {
   return value.trim() || null
+}
+
+/** What the catalog knows, ready to be reviewed. */
+export function draftFromEdition(edition: CatalogEdition): CopyDraft {
+  return {
+    ...emptyDraft(),
+    title: edition.title,
+    authors: joinAuthors(edition.authors),
+    publisher: edition.publisher ?? '',
+    isbn: edition.isbn,
+  }
 }
