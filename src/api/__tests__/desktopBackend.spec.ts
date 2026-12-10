@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
 
+import type { Collection } from '@/types/collection'
 import type { DesktopBridge } from '@/types/desktop'
 
 import { ApiError } from '../ApiError'
@@ -26,5 +28,18 @@ describe('desktop backend', () => {
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ message: 'Há campos inválidos.', fields })
+  })
+
+  it('sends plain data, since a reactive object cannot cross to the other process', async () => {
+    // The real bridge copies its arguments the same way
+    const addToCollection = vi.fn<DesktopBridge['addToCollection']>(async (...args) => {
+      structuredClone(args)
+      return { ok: true, data: {} as Collection }
+    })
+    const backend = createDesktopBackend({ addToCollection } as unknown as DesktopBridge)
+
+    await backend.addToCollection(1, reactive([2, 3]))
+
+    expect(addToCollection).toHaveBeenCalledWith(1, [2, 3])
   })
 })
