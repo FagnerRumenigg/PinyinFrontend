@@ -4,13 +4,18 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 import { pageNumbers } from '@/composables/pageNumbers'
 
-const props = defineProps<{
-  locationFor: (page: number) => RouteLocationRaw
-  page: number
-  totalPages: number
-  pageSize: number
-  total: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    locationFor: (page: number) => RouteLocationRaw
+    page: number
+    totalPages: number
+    pageSize: number
+    total: number
+    /** What is being listed, in the plural */
+    noun?: string
+  }>(),
+  { noun: 'exemplares' },
+)
 
 const pages = computed(() => pageNumbers(props.page, props.totalPages))
 const first = computed(() => (props.page - 1) * props.pageSize + 1)
@@ -19,7 +24,7 @@ const last = computed(() => Math.min(props.page * props.pageSize, props.total))
 
 <template>
   <div class="pagination">
-    <p>Mostrando {{ first }}–{{ last }} de {{ total }} exemplares</p>
+    <p>Mostrando {{ first }}–{{ last }} de {{ total }} {{ noun }}</p>
     <nav v-if="totalPages > 1" aria-label="Páginas">
       <RouterLink v-if="page > 1" :to="locationFor(page - 1)" class="button"> Anterior </RouterLink>
       <button v-else type="button" class="button" disabled>Anterior</button>

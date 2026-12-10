@@ -101,7 +101,7 @@ export function nextDraft(saved: CopyDraft): CopyDraft {
   return next
 }
 
-function joinAuthors(authors: string[]): string {
+export function joinAuthors(authors: string[]): string {
   return authors.join(`${AUTHOR_SEPARATOR} `)
 }
 
