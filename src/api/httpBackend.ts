@@ -3,6 +3,7 @@ import type { Copy, CopyPage } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
+import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
 import type { Backend } from './Backend'
 import type { HttpClient } from './httpClient'
@@ -77,6 +78,21 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.postJson<Collection>(`/collections/${id}/copies`, { copyIds }),
     removeFromCollection: (id, copyIds) =>
       http.postJson<Collection>(`/collections/${id}/copies/removal`, { copyIds }),
+    listWishes({ page, query, status, sort, size }) {
+      const params = new URLSearchParams({ page: String(page), status, sort, size: String(size) })
+      if (query.trim()) {
+        params.set('query', query.trim())
+      }
+      return http.getJson<WishPage>(`/wishes?${params}`)
+    },
+    countWishes: () => http.getJson<WishCounts>('/wishes/counts'),
+    getWish: (id) => http.getJson<Wish>(`/wishes/${id}`),
+    createWish: (request) => http.postJson<Wish>('/wishes', request),
+    updateWish: (id, request) => http.putJson<Wish>(`/wishes/${id}`, request),
+    deleteWish: (id) => http.delete(`/wishes/${id}`),
+    abandonWish: (id) => http.postJson<Wish>(`/wishes/${id}/abandonment`, {}),
+    resumeWish: (id) => http.delete(`/wishes/${id}/abandonment`),
+    acquireWish: (id, copy) => http.postJson<Copy>(`/wishes/${id}/acquisition`, copy),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })

@@ -11,6 +11,7 @@ import type {
 import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
 import type { Series } from '@/types/series'
 import type { SuggestionField } from '@/types/suggestion'
+import type { Wish, WishCounts, WishPage, WishRequest, WishSearch } from '@/types/wish'
 
 /** What the screens need from the local service, however it is reached. */
 export interface Backend {
@@ -36,6 +37,17 @@ export interface Backend {
   deleteCollection(id: number): Promise<void>
   addToCollection(id: number, copyIds: number[]): Promise<Collection>
   removeFromCollection(id: number, copyIds: number[]): Promise<Collection>
+  listWishes(search: WishSearch): Promise<WishPage>
+  countWishes(): Promise<WishCounts>
+  getWish(id: number): Promise<Wish>
+  createWish(request: WishRequest): Promise<Wish>
+  updateWish(id: number, request: WishRequest): Promise<Wish>
+  deleteWish(id: number): Promise<void>
+  abandonWish(id: number): Promise<Wish>
+  /** Takes back a wish that was given up. */
+  resumeWish(id: number): Promise<void>
+  /** Registers the copy and marks the wish as fulfilled, both or neither. */
+  acquireWish(id: number, copy: CopyRequest): Promise<Copy>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }
