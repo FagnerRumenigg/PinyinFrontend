@@ -31,13 +31,12 @@ describe('AppSidebar', () => {
     expect(wrapper.get('[aria-current="page"]').text()).toBe('Configurações')
   })
 
-  it('opens a coming soon page for the screens that do not exist yet', async () => {
+  it('opens the screen of the chosen item', async () => {
     const wrapper = await openApp()
 
     await wrapper.get('a[href="/quero-comprar"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.get('h1').text()).toBe('Quero comprar')
-    expect(wrapper.text()).toContain('Em breve.')
   })
 })

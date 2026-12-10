@@ -1,25 +1,29 @@
 import type { Component } from 'vue'
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 
+import AcquireWishView from '@/views/AcquireWishView.vue'
 import AddCopyView from '@/views/AddCopyView.vue'
 import AddToCollectionView from '@/views/AddToCollectionView.vue'
+import AddWishView from '@/views/AddWishView.vue'
 import CollectionView from '@/views/CollectionView.vue'
 import CollectionsView from '@/views/CollectionsView.vue'
-import ComingSoonView from '@/views/ComingSoonView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
+import EditWishView from '@/views/EditWishView.vue'
 import HistoryView from '@/views/HistoryView.vue'
 import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
 import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import SettingsView from '@/views/SettingsView.vue'
+import WishesView from '@/views/WishesView.vue'
 
 import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
   collections: CollectionsView,
+  wishes: WishesView,
   loans: LoansView,
   history: HistoryView,
   settings: SettingsView,
@@ -28,7 +32,7 @@ const SCREENS: Record<string, Component> = {
 const menuRoutes: RouteRecordRaw[] = MENU_ITEMS.map(({ name, path, label }) => ({
   name,
   path,
-  component: SCREENS[name] ?? ComingSoonView,
+  component: SCREENS[name]!,
   meta: { title: label, menu: name },
 }))
 
@@ -52,6 +56,24 @@ export const routes: RouteRecordRaw[] = [
     path: '/colecoes/:id/organizar',
     component: OrganizeCollectionView,
     meta: { menu: 'collections' },
+  },
+  {
+    name: 'wish-add',
+    path: '/quero-comprar/adicionar',
+    component: AddWishView,
+    meta: { menu: 'wishes' },
+  },
+  {
+    name: 'wish-edit',
+    path: '/quero-comprar/:id/editar',
+    component: EditWishView,
+    meta: { menu: 'wishes' },
+  },
+  {
+    name: 'wish-acquire',
+    path: '/quero-comprar/:id/adquirir',
+    component: AcquireWishView,
+    meta: { menu: 'wishes' },
   },
   { name: 'add-copy', path: '/adicionar', component: AddCopyView, meta: { menu: 'library' } },
   { name: 'copy', path: '/exemplar/:id', component: CopyDetailsView, meta: { menu: 'library' } },
