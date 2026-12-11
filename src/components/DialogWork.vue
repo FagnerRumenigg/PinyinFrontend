@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import BookCover from './BookCover.vue'
+import CopyCover from './CopyCover.vue'
 
 /** The copy a dialog is about; what else to say about it goes in the slot. */
-defineProps<{ copy: { title: string; authors: string[]; fallbackCoverColor: string } }>()
+defineProps<{
+  copy: {
+    id: number
+    coverId?: string | null
+    title: string
+    authors: string[]
+    fallbackCoverColor: string
+  }
+}>()
 </script>
 
 <template>
   <div class="work">
-    <BookCover :title="copy.title" :color="copy.fallbackCoverColor" />
+    <CopyCover :copy="copy" />
     <div>
       <p class="title">{{ copy.title }}</p>
       <p v-if="copy.authors.length">{{ copy.authors.join(' · ') }}</p>

@@ -32,6 +32,7 @@ function copy(id: number, title: string, series: string | null = null): CopyList
     volume: null,
     isbn: null,
     fallbackCoverColor: '#333333',
+    coverId: null,
     lent: false,
     collections: [],
   }

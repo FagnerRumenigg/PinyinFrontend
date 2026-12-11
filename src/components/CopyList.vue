@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import type { CopyListItem } from '@/types/copy'
+import CopySpine from './CopySpine.vue'
 
 defineProps<{ copies: CopyListItem[] }>()
 
@@ -32,7 +33,7 @@ function volume(copy: CopyListItem): string {
       <tr v-for="copy in copies" :key="copy.id">
         <td>
           <div class="work">
-            <span class="spine" :style="{ backgroundColor: copy.fallbackCoverColor }" />
+            <CopySpine class="spine" :copy="copy" />
             <div>
               <p class="title">{{ copy.title }}</p>
               <p v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</p>

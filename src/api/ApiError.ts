@@ -7,8 +7,17 @@ export class ApiError extends Error {
   /** The local service did not answer at all, as opposed to answering with an error. */
   readonly isUnavailable: boolean
 
-  constructor(message: string, fields: InvalidField[] = [], isUnavailable = false) {
+  /** The HTTP status, when the answer came straight from the local service. */
+  readonly status?: number
+
+  constructor(
+    message: string,
+    fields: InvalidField[] = [],
+    isUnavailable = false,
+    status?: number,
+  ) {
     super(message)
+    this.status = status
     this.isUnavailable = isUnavailable
     this.name = 'ApiError'
     this.fields = fields

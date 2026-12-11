@@ -6,6 +6,7 @@ import {
   collectionRequest,
   collectionSort,
   copyRequest,
+  coverImage,
   id,
   ids,
   listing,
@@ -79,6 +80,11 @@ export function createHandlers(backend: Backend): Handlers {
     abandonWish: replying(([wishId]) => backend.abandonWish(id(wishId))),
     resumeWish: replying(([wishId]) => backend.resumeWish(id(wishId))),
     acquireWish: replying(([wishId, copy]) => backend.acquireWish(id(wishId), copyRequest(copy))),
+    searchCatalog: replying(([title]) => backend.searchCatalog(text(title))),
+    findInCatalog: replying(([isbn]) => backend.findInCatalog(text(isbn))),
+    getCover: replying(([copyId]) => backend.getCover(id(copyId))),
+    saveCover: replying(([copyId, image]) => backend.saveCover(id(copyId), coverImage(image))),
+    removeCover: replying(([copyId]) => backend.removeCover(id(copyId))),
     checkService: replying(() => backend.checkService()),
   }
 }

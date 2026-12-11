@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { acquireWish, getWish } from '@/api/wishesApi'
-import BookCover from '@/components/BookCover.vue'
 import CopyForm from '@/components/CopyForm.vue'
+import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import { emptyDraft, joinAuthors, splitAuthors, type CopyDraft } from '@/composables/copyDraft'
+import { COVER_NOT_SAVED, dataUrl, withCover } from '@/composables/coverImage'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
+import type { CoverImage } from '@/types/catalog'
 
 const id = Number(useRoute().params.id)
 const router = useRouter()
@@ -25,8 +27,14 @@ const {
   draft.value = { ...emptyDraft(), title: found.title, authors: joinAuthors(found.authors) }
   return found
 })
-const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission((request) =>
-  acquireWish(id, request),
+const cover = shallowRef<CoverImage | null>(null)
+let isCoverLost = false
+const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission(
+  withCover(
+    (request) => acquireWish(id, request),
+    () => cover.value ?? undefined,
+    () => (isCoverLost = true),
+  ),
 )
 
 const previewAuthor = computed(() => splitAuthors(draft.value?.authors ?? '').join(', '))
@@ -34,7 +42,11 @@ const previewAuthor = computed(() => splitAuthors(draft.value?.authors ?? '').jo
 async function save() {
   const copy = draft.value && (await submit(draft.value))
   if (copy) {
-    notify(`“${copy.title}” foi adicionado ao acervo e o desejo foi realizado.`)
+    notify(
+      isCoverLost
+        ? COVER_NOT_SAVED
+        : `“${copy.title}” foi adicionado ao acervo e o desejo foi realizado.`,
+    )
     await router.push({ name: 'wishes' })
   }
 }
@@ -54,11 +66,14 @@ load()
 
     <fieldset class="plain" :disabled="isSaving">
       <div class="form-columns">
-        <BookCover
+        <CoverPicker
+          :image="cover && dataUrl(cover)"
           :title="draft.title || 'Título do livro'"
           :author="previewAuthor"
           :publisher="draft.publisher"
           :color="wish.fallbackCoverColor"
+          @pick="cover = $event"
+          @remove="cover = null"
         />
         <CopyForm v-model="draft" :errors="fieldErrors" />
       </div>

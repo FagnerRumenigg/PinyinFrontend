@@ -40,6 +40,11 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     abandonWish: async (id) => unwrap(await bridge.abandonWish(id)),
     resumeWish: async (id) => unwrap(await bridge.resumeWish(id)),
     acquireWish: async (id, copy) => unwrap(await bridge.acquireWish(id, plain(copy))),
+    searchCatalog: async (title) => unwrap(await bridge.searchCatalog(title)),
+    findInCatalog: async (isbn) => unwrap(await bridge.findInCatalog(isbn)),
+    getCover: async (id) => unwrap(await bridge.getCover(id)),
+    saveCover: async (id, image) => unwrap(await bridge.saveCover(id, plain(image))),
+    removeCover: async (id) => unwrap(await bridge.removeCover(id)),
     checkService: async () => unwrap(await bridge.checkService()),
   }
 }

@@ -16,6 +16,7 @@ function copy(id: number, title: string, collections: number[] = [], lent = fals
     volume: null,
     isbn: null,
     fallbackCoverColor: '#333333',
+    coverId: null,
     lent,
     collections: collections.map((collection) => ({ id: collection, name: 'Terror' })),
   }

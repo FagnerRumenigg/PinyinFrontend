@@ -42,6 +42,11 @@ function fakeBackend() {
     deleteCollection: vi.fn<Backend['deleteCollection']>(),
     addToCollection: vi.fn<Backend['addToCollection']>(),
     removeFromCollection: vi.fn<Backend['removeFromCollection']>(),
+    searchCatalog: vi.fn<Backend['searchCatalog']>(),
+    findInCatalog: vi.fn<Backend['findInCatalog']>(),
+    getCover: vi.fn<Backend['getCover']>(),
+    saveCover: vi.fn<Backend['saveCover']>(),
+    removeCover: vi.fn<Backend['removeCover']>(),
     checkService: vi.fn<Backend['checkService']>(),
     listRemovals: vi.fn<Backend['listRemovals']>(),
     removeCopy: vi.fn<Backend['removeCopy']>(),
@@ -173,5 +178,32 @@ describe('desktop handlers', () => {
 
     expect(backend.suggestValues).toHaveBeenCalledExactlyOnceWith('PUBLISHER', 'pan')
     expect(refused).toMatchObject({ ok: false })
+  })
+})
+
+describe('covers sent by the window', () => {
+  it('passes on only the type and the content of an image', async () => {
+    const backend = fakeBackend()
+
+    await createHandlers(backend).saveCover(7, {
+      contentType: 'image/png',
+      data: 'YWJj',
+      source: 'x',
+    })
+
+    expect(backend.saveCover).toHaveBeenCalledWith(7, { contentType: 'image/png', data: 'YWJj' })
+  })
+
+  it.each([
+    { contentType: 'image/svg+xml', data: 'YWJj' },
+    { contentType: 'image/png', data: 'not base64!' },
+    { contentType: 'image/png', data: 'A'.repeat(7_000_004) },
+  ])('refuses what is not an accepted image', async (image) => {
+    const backend = fakeBackend()
+
+    const reply = await createHandlers(backend).saveCover(7, image)
+
+    expect(reply).toMatchObject({ ok: false, error: { message: 'Pedido inválido.' } })
+    expect(backend.saveCover).not.toHaveBeenCalled()
   })
 })

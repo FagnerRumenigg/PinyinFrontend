@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Default cover, used when the copy has no image
+// The picture of the cover or, without one, the default cover
 defineProps<{
+  image?: string | null
   title: string
   color: string
   author?: string
@@ -10,7 +11,8 @@ defineProps<{
 </script>
 
 <template>
-  <div class="cover" :style="{ backgroundColor: color }">
+  <img v-if="image" class="cover picture" :src="image" :alt="`Capa de ${title}`" />
+  <div v-else class="cover" :style="{ backgroundColor: color }">
     <div class="frame">
       <p class="title">{{ title }}</p>
       <p v-if="author" class="detail">{{ author }}</p>
@@ -31,6 +33,13 @@ defineProps<{
   box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
   color: #fdf6e3;
   text-align: center;
+}
+
+/* The colors of the picture stay as they are */
+.picture {
+  display: block;
+  padding: 0;
+  object-fit: cover;
 }
 
 .frame {

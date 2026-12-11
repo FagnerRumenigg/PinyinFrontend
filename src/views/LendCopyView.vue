@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { lendCopy, suggestRecipients } from '@/api/loansApi'
-import BookCover from '@/components/BookCover.vue'
+import CopyCover from '@/components/CopyCover.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import SuggestionInput from '@/components/fields/SuggestionInput.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
@@ -64,12 +64,11 @@ open()
   <p v-else-if="!copy" role="status">Carregando…</p>
   <div v-else class="card form-columns">
     <div class="chosen">
-      <BookCover
-        :title="copy.title"
+      <CopyCover
+        :copy="copy"
         :author="copy.authors.join(', ')"
         :publisher="copy.publisher ?? undefined"
         :volume="copy.volume"
-        :color="copy.fallbackCoverColor"
       />
       <h2>{{ copy.title }}</h2>
       <p v-if="copy.authors.length">{{ copy.authors.join(' · ') }}</p>
