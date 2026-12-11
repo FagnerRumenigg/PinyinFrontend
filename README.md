@@ -80,4 +80,4 @@ As fotos HEIC e HEIF são convertidas pelo [heic-to](https://github.com/hopperge
 
 Os códigos de barras são lidos pelo [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), que usa o [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).
 
-O texto das fotos é lido pelo [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), que usa o [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache-2.0). Os dados de idioma (português e inglês) são os do [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), também Apache-2.0, e ficam dentro do aplicativo: a leitura funciona sem internet.
+O texto das fotos é lido pelo [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) com os modelos de OCR do [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0), na versão convertida pelo [RapidOCR](https://github.com/RapidAI/RapidOCR) (Apache-2.0). Os modelos ficam dentro do aplicativo: a leitura funciona sem internet.
