@@ -1,0 +1,135 @@
+import { computed, shallowRef } from 'vue'
+
+import { ApiError } from '@/api/ApiError'
+import { findInCatalog, searchCatalog } from '@/api/catalogApi'
+import type { CatalogEdition } from '@/types/catalog'
+
+import { identifyBook, type Identification } from './identifyBook'
+
+/** One photo of a book, from its reading to the copy it became. */
+export interface PhotoReading {
+  key: number
+  fileName: string
+  status: 'reading' | 'found' | 'choosing' | 'missing' | 'unreadable' | 'unavailable' | 'added'
+  /** What in the photo led to the book */
+  by?: Identification['by']
+  isbn?: string
+  /** What the cover seems to be called, when there is no ISBN */
+  title?: string
+  edition?: CatalogEdition
+  /** The books a title may be, for the person to choose from */
+  candidates?: CatalogEdition[]
+  /** Why the file could not be read, when it is not about the book */
+  problem?: string
+}
+
+const WAITING: readonly PhotoReading['status'][] = [
+  'reading',
+  'found',
+  'choosing',
+  'missing',
+  'unavailable',
+]
+const MAXIMUM_CANDIDATES = 5
+
+/** The books being registered from photos of them, one review at a time. */
+export function usePhotoQueue() {
+  const readings = shallowRef<PhotoReading[]>([])
+  const hasPending = computed(() => readings.value.some(({ status }) => WAITING.includes(status)))
+  // The photo whose book is being registered now
+  let current: number | null = null
+  let lastKey = 0
+
+  function change(key: number, changes: Partial<PhotoReading>) {
+    readings.value = readings.value.map((reading) =>
+      reading.key === key ? { ...reading, ...changes } : reading,
+    )
+  }
+
+  async function ofCatalog(key: number, ask: () => Promise<void>) {
+    try {
+      await ask()
+    } catch (error) {
+      if (!(error instanceof ApiError)) {
+        throw error
+      }
+      change(key, { status: 'unavailable' })
+    }
+  }
+
+  function lookUp(key: number, isbn: string, by: PhotoReading['by']) {
+    change(key, { status: 'reading', isbn, by })
+    return ofCatalog(key, async () => {
+      const edition = await findInCatalog(isbn)
+      change(key, edition ? { status: 'found', edition } : { status: 'missing' })
+    })
+  }
+
+  function lookUpTitle(key: number, title: string) {
+    change(key, { status: 'reading', title, by: 'title' })
+    return ofCatalog(key, async () => {
+      const candidates = (await searchCatalog(title)).slice(0, MAXIMUM_CANDIDATES)
+      change(key, candidates.length ? { status: 'choosing', candidates } : { status: 'unreadable' })
+    })
+  }
+
+  async function readOne(key: number, file: File) {
+    let identification: Identification | null
+    try {
+      identification = await identifyBook(file)
+    } catch (error) {
+      return change(key, { status: 'unreadable', problem: (error as Error).message })
+    }
+    if (!identification) {
+      return change(key, { status: 'unreadable' })
+    }
+    return identification.by === 'title'
+      ? lookUpTitle(key, identification.title)
+      : lookUp(key, identification.isbn, identification.by)
+  }
+
+  /** One after the other, so that the catalogs are not asked for everything at once. */
+  async function read(files: File[]) {
+    const added = files.map((file) => ({ key: ++lastKey, file }))
+    readings.value = [
+      ...readings.value,
+      ...added.map(({ key, file }) => ({ key, fileName: file.name, status: 'reading' as const })),
+    ]
+    for (const { key, file } of added) {
+      await readOne(key, file)
+    }
+  }
+
+  /** Asks the catalog again, for what a photo had already told. */
+  function retry(key: number) {
+    const { isbn, title, by } = readings.value.find((reading) => reading.key === key)!
+    return isbn ? lookUp(key, isbn, by) : lookUpTitle(key, title!)
+  }
+
+  function choose(key: number) {
+    current = key
+  }
+
+  /** The person took one of the books a title may be. */
+  function pick(key: number, edition: CatalogEdition) {
+    change(key, { edition, isbn: edition.isbn })
+    current = key
+  }
+
+  /** The person went on to something else */
+  function forget() {
+    current = null
+  }
+
+  /** True when the saved copy was the one of a photo. */
+  function markAdded(): boolean {
+    if (current === null) {
+      return false
+    }
+    change(current, { status: 'added' })
+    current = null
+    return true
+  }
+
+  return { readings, hasPending, read, retry, choose, pick, forget, markAdded }
+}
