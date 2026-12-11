@@ -18,6 +18,7 @@ import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import WishesView from '@/views/WishesView.vue'
 
+import { animateNavigation } from './animation'
 import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
@@ -96,5 +97,7 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes,
 })
+
+animateNavigation(router)
 
 export default router

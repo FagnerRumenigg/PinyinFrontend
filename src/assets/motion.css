@@ -1,0 +1,9 @@
+/* Used by the transitions between screens, which only run when animations are allowed */
+::view-transition-group(*) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
