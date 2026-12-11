@@ -1,16 +1,27 @@
 <script setup lang="ts">
+import { onMounted, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { takeMoment } from '@/composables/copyMoments'
 import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopySummary } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
 
-defineProps<{ copy: CopySummary }>()
+const props = defineProps<{ copy: CopySummary }>()
+
+const isArriving = takeMoment(props.copy.id, 'arrived')
+const book = useTemplateRef('book')
+
+onMounted(() => {
+  if (isArriving) {
+    book.value?.scrollIntoView?.({ block: 'nearest' })
+  }
+})
 </script>
 
 <template>
-  <li class="book" :title="copy.title">
+  <li ref="book" class="book" :class="{ arriving: isArriving }" :title="copy.title">
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
@@ -52,6 +63,18 @@ a:focus-visible {
     transition:
       transform 0.18s ease-out,
       filter 0.18s ease-out;
+  }
+
+  /* A new book comes down and settles on its plank */
+  .arriving a {
+    animation: arrive 0.3s 0.2s ease-out backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-36px);
   }
 }
 .lent {
