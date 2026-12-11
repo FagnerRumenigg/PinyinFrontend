@@ -77,3 +77,5 @@ No Windows, rode os testes a partir de um caminho com a letra do disco em maiús
 ## Bibliotecas de terceiros
 
 As fotos HEIC e HEIF são convertidas pelo [heic-to](https://github.com/hoppergee/heic-to), que usa a libheif, sob a licença [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html).
+
+Os códigos de barras são lidos pelo [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), que usa o [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).

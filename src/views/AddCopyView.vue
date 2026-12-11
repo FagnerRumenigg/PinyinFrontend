@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { createCopy } from '@/api/copiesApi'
+import BarcodePhotos from '@/components/BarcodePhotos.vue'
 import CatalogSearch from '@/components/CatalogSearch.vue'
 import CopyForm from '@/components/CopyForm.vue'
 import CopyReviewForm from '@/components/CopyReviewForm.vue'
@@ -11,6 +12,7 @@ import FormStatus from '@/components/FormStatus.vue'
 import { draftFromEdition, initialDraft, nextDraft, splitAuthors } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, PREVIEW_COLOR, withCover } from '@/composables/coverImage'
 import { rememberMoment } from '@/composables/copyMoments'
+import { useBarcodeQueue, type PhotoReading } from '@/composables/useBarcodeQueue'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 import { useNotice } from '@/composables/useNotice'
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
@@ -31,6 +33,7 @@ const reviewCover = shallowRef<CoverImage | null>(null)
 // The search stays alive behind the review, to go back to its results
 const hasOpenedCatalog = ref(false)
 const searchNumber = ref(0)
+const photos = useBarcodeQueue()
 
 const draft = computed(() => (edition.value ? reviewDraft.value : manualDraft.value))
 const cover = computed(() => (edition.value ? reviewCover.value : manualCover.value))
@@ -45,6 +48,7 @@ const { isSaving, errorMessage, fieldErrors, submit, clear } = useCopySubmission
 )
 
 function openCatalog() {
+  photos.forget()
   clear()
   hasOpenedCatalog.value = true
   tab.value = 'catalog'
@@ -63,7 +67,40 @@ function review(selected: CatalogEdition) {
   edition.value = selected
 }
 
+function chooseManual() {
+  photos.forget()
+  openManual()
+}
+
+function reviewFromSearch(selected: CatalogEdition) {
+  photos.forget()
+  review(selected)
+}
+
+function reviewFromPhoto(reading: PhotoReading) {
+  photos.choose(reading.key)
+  review(reading.edition!)
+}
+
+function typeFromPhoto(reading: PhotoReading) {
+  photos.choose(reading.key)
+  savedTitle.value = null
+  typeInstead({ isbn: reading.isbn })
+}
+
+/** Back to the list of photos, for the next book of the pile. */
+function showPhotos(addedTitle: string) {
+  if (!edition.value) {
+    manualDraft.value = initialDraft({})
+    manualCover.value = null
+  }
+  openCatalog()
+  edition.value = null
+  savedTitle.value = addedTitle
+}
+
 function backToResults() {
+  photos.forget()
   clear()
   edition.value = null
 }
@@ -93,6 +130,10 @@ async function addAndLeave() {
   const saved = await submit(draft.value)
   if (saved) {
     rememberMoment(saved.id, 'arrived')
+    if (photos.markAdded() && photos.hasPending.value) {
+      showPhotos(saved.title)
+      return
+    }
     await router.push('/')
   }
 }
@@ -105,6 +146,10 @@ async function addAndStartAnother() {
     return
   }
   savedTitle.value = saved.title
+  if (photos.markAdded()) {
+    showPhotos(saved.title)
+    return
+  }
   if (edition.value) {
     // A new search, for the next book
     edition.value = null
@@ -140,7 +185,7 @@ async function addAndStartAnother() {
       class="button"
       :class="{ primary: tab === 'manual' }"
       :aria-pressed="tab === 'manual'"
-      @click="openManual"
+      @click="chooseManual"
     >
       Cadastro manual
     </button>
@@ -157,11 +202,21 @@ async function addAndStartAnother() {
 
   <p v-if="savedTitle" class="card saved" role="status">“{{ savedTitle }}” foi adicionado.</p>
 
+  <BarcodePhotos
+    v-if="hasOpenedCatalog"
+    v-show="tab === 'catalog' && !edition"
+    :readings="photos.readings.value"
+    @choose="photos.read"
+    @review="reviewFromPhoto"
+    @manual="typeFromPhoto"
+    @retry="(reading) => photos.retry(reading.key, reading.isbn!)"
+  />
+
   <CatalogSearch
     v-if="hasOpenedCatalog"
     v-show="tab === 'catalog' && !edition"
     :key="searchNumber"
-    @select="review"
+    @select="reviewFromSearch"
     @manual="typeInstead"
   />
 
