@@ -216,7 +216,7 @@ describe('catalog and covers', () => {
 
     await chooseFile(wrapper, new File(['abc'], 'capa.gif', { type: 'image/gif' }))
 
-    expect(wrapper.text()).toContain('Use uma foto JPG, PNG ou WebP.')
+    expect(wrapper.text()).toContain('Use uma foto JPG, PNG, WebP, HEIC ou HEIF.')
     expect(wrapper.find('img').exists()).toBe(false)
   })
 

@@ -4,10 +4,23 @@ import { stubCanvas } from '@/testing/canvas'
 
 import { openPhoto, toCoverImage } from '../photo'
 
+const { heicTo } = vi.hoisted(() => ({
+  heicTo: vi.fn<() => Promise<{ width: number; height: number; close: () => void }>>(),
+}))
+vi.mock('heic-to/csp', () => ({ heicTo }))
+
 describe('photo', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+  })
+
+  it('converts the HEIC of an iPhone, even without a type', async () => {
+    stubCanvas()
+    heicTo.mockResolvedValue({ width: 100, height: 100, close: () => {} })
+
+    await expect(openPhoto(new File(['abc'], 'IMG_1.HEIC'))).resolves.toContain('data:image/jpeg')
+    expect(heicTo).toHaveBeenCalled()
   })
 
   it('refuses what is not a photo or is too large', async () => {

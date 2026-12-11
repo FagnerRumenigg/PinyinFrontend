@@ -73,3 +73,7 @@ No Windows, rode os testes a partir de um caminho com a letra do disco em maiús
 - [Documento do front-end](docs/FRONTEND.md)
 - [Telas](docs/telas/)
 - [Back-end](https://github.com/FagnerRumenigg/PinyinBackend)
+
+## Bibliotecas de terceiros
+
+As fotos HEIC e HEIF são convertidas pelo [heic-to](https://github.com/hoppergee/heic-to), que usa a libheif, sob a licença [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html).

@@ -1,9 +1,12 @@
 import type { CoverImage } from '@/types/catalog'
 
-/** What phones and computers usually save. */
-export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp'
+/** What phones and computers usually save. iPhones use HEIC or HEIF. */
+export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif'
 
-const PHOTO_TYPE = /^image\/(jpeg|png|webp)$/
+const PHOTO_TYPE = /^image\/(jpeg|png|webp|heic|heif)$/
+// Some systems give no type to a HEIC file, only its name
+const PHOTO_NAME = /\.(jpe?g|png|webp|heic|heif)$/i
+const HEIC = /^image\/hei[cf]$|\.hei[cf]$/i
 const MAXIMUM_BYTES = 20 * 1024 * 1024
 
 // Enough to choose a framing without keeping a whole photo in memory
@@ -13,12 +16,21 @@ export const COVER_ASPECT = 2 / 3
 
 /** Rejects, with a message for the person, a file that cannot be used. */
 function check(file: File) {
-  if (!PHOTO_TYPE.test(file.type)) {
-    throw new Error('Use uma foto JPG, PNG ou WebP.')
+  if (!PHOTO_TYPE.test(file.type) && !PHOTO_NAME.test(file.name)) {
+    throw new Error('Use uma foto JPG, PNG, WebP, HEIC ou HEIF.')
   }
   if (file.size > MAXIMUM_BYTES) {
     throw new Error('A foto deve ter no máximo 20 MB.')
   }
+}
+
+async function decode(file: File): Promise<ImageBitmap> {
+  if (!HEIC.test(file.type) && !HEIC.test(file.name)) {
+    return createImageBitmap(file)
+  }
+  // The converter is big, so it is only loaded when a photo needs it
+  const { heicTo } = await import('heic-to/csp')
+  return heicTo({ blob: file, type: 'bitmap' })
 }
 
 function draw(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
@@ -38,7 +50,7 @@ export async function openPhoto(file: File): Promise<string> {
   check(file)
   let bitmap: ImageBitmap
   try {
-    bitmap = await createImageBitmap(file)
+    bitmap = await decode(file)
   } catch {
     throw new Error('Não foi possível abrir essa foto. Tente escolher outra.')
   }
