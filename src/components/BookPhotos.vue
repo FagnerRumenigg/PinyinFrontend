@@ -3,7 +3,8 @@ import { useTemplateRef } from 'vue'
 
 import { dataUrl, PREVIEW_COLOR } from '@/composables/coverImage'
 import { PHOTO_ACCEPT } from '@/composables/photo'
-import type { PhotoReading } from '@/composables/useBarcodeQueue'
+import type { PhotoReading } from '@/composables/usePhotoQueue'
+import type { CatalogEdition } from '@/types/catalog'
 
 import BookCover from './BookCover.vue'
 
@@ -11,12 +12,20 @@ defineProps<{ readings: PhotoReading[] }>()
 const emit = defineEmits<{
   choose: [files: File[]]
   review: [reading: PhotoReading]
+  /** One of the books a title may be */
+  pick: [reading: PhotoReading, edition: CatalogEdition]
   /** The edition is not in the catalog: the person fills it in */
   manual: [reading: PhotoReading]
   retry: [reading: PhotoReading]
 }>()
 
 const input = useTemplateRef('input')
+
+const FOUND_BY = {
+  barcode: 'Pelo código de barras',
+  text: 'Pelo ISBN escrito na foto',
+  title: 'Pelo título da capa',
+} as const
 
 function choose(event: Event) {
   const field = event.target as HTMLInputElement
@@ -42,13 +51,44 @@ function choose(event: Event) {
       @change="choose"
     />
     <button type="button" class="button" @click="input?.click()">
-      Ler código de barras de uma foto
+      Identificar livros por foto
     </button>
-    <p class="hint">Fotografe o código da contracapa. Dá para escolher várias fotos de uma vez.</p>
+    <p class="hint">
+      Fotografe a contracapa, com o código de barras ou o ISBN, ou a capa. Dá para escolher várias
+      fotos de uma vez.
+    </p>
 
     <ul v-if="readings.length" aria-label="Fotos lidas" aria-live="polite">
       <li v-for="reading in readings" :key="reading.key">
-        <template v-if="reading.edition">
+        <template v-if="reading.status === 'choosing'">
+          <div class="about">
+            <p>{{ reading.fileName }}: li o título «{{ reading.title }}». Qual destes é o livro?</p>
+            <ul class="candidates" :aria-label="`Livros possíveis para ${reading.fileName}`">
+              <li v-for="candidate in reading.candidates" :key="candidate.isbn">
+                <BookCover
+                  :image="candidate.cover && dataUrl(candidate.cover)"
+                  :title="candidate.title"
+                  :color="PREVIEW_COLOR"
+                  aria-hidden="true"
+                />
+                <div class="about">
+                  <p class="title">{{ candidate.title }}</p>
+                  <p class="hint">{{ candidate.authors.join(', ') }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="button"
+                  :aria-label="`Revisar ${candidate.title}`"
+                  @click="emit('pick', reading, candidate)"
+                >
+                  Revisar
+                </button>
+              </li>
+            </ul>
+          </div>
+        </template>
+
+        <template v-else-if="reading.edition">
           <BookCover
             :image="reading.edition.cover && dataUrl(reading.edition.cover)"
             :title="reading.edition.title"
@@ -57,7 +97,7 @@ function choose(event: Event) {
           />
           <div class="about">
             <p class="title">{{ reading.edition.title }}</p>
-            <p class="hint">ISBN {{ reading.isbn }}</p>
+            <p class="hint">ISBN {{ reading.edition.isbn }} · {{ FOUND_BY[reading.by!] }}</p>
           </div>
           <p v-if="reading.status === 'added'">Adicionado</p>
           <button
@@ -75,11 +115,18 @@ function choose(event: Event) {
 
         <p v-else-if="reading.status === 'unreadable'" class="about">
           {{ reading.fileName }}:
-          {{ reading.problem ?? 'não consegui ler o código. Digite o ISBN na busca abaixo.' }}
+          {{
+            reading.problem ??
+            (reading.title
+              ? `li o título «${reading.title}», mas não achei esse livro no catálogo.`
+              : 'não achei código de barras, ISBN nem título legível. Digite o ISBN na busca abaixo.')
+          }}
         </p>
 
         <template v-else-if="reading.status === 'unavailable'">
-          <p class="about">Não foi possível consultar o ISBN {{ reading.isbn }}.</p>
+          <p class="about">
+            Não foi possível consultar o catálogo para {{ reading.isbn ?? reading.title }}.
+          </p>
           <button type="button" class="button" @click="emit('retry', reading)">
             Tentar novamente
           </button>
@@ -128,5 +175,15 @@ li {
 .title {
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+.candidates {
+  margin-top: 8px;
+}
+
+.candidates li {
+  --cover-width: 44px;
+
+  padding: 8px 0;
 }
 </style>

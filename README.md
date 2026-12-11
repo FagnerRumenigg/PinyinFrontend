@@ -79,3 +79,5 @@ No Windows, rode os testes a partir de um caminho com a letra do disco em maiús
 As fotos HEIC e HEIF são convertidas pelo [heic-to](https://github.com/hoppergee/heic-to), que usa a libheif, sob a licença [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html).
 
 Os códigos de barras são lidos pelo [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), que usa o [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).
+
+O texto das fotos é lido pelo [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0), que usa o [Tesseract](https://github.com/tesseract-ocr/tesseract) (Apache-2.0). Os dados de idioma (português e inglês) são os do [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), também Apache-2.0, e ficam dentro do aplicativo: a leitura funciona sem internet.
