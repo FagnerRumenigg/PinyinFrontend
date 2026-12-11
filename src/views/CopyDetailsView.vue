@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
@@ -8,6 +8,7 @@ import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
 import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
+import { takeMoment } from '@/composables/copyMoments'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
 import { bookTransitionName } from '@/composables/featuredBook'
 import { STATUS_LABELS } from '@/composables/loanLabels'
@@ -41,10 +42,15 @@ const originName = history
 const { notify } = useNotice()
 const { isRestoring, restoreError, restore } = useRestore()
 const isRemoving = ref(false)
+// The removed book is taken away while the screen changes
+const isLeaving = ref(false)
+const isJustLent = takeMoment(id, 'lent')
 
 async function leaveAfterRemoval() {
   const title = copy.value?.title
   isRemoving.value = false
+  isLeaving.value = true
+  await nextTick()
   await router.push(libraryLocation())
   notify(`“${title}” foi removido do acervo.`)
 }
@@ -91,14 +97,18 @@ load()
         :author="copy.authors.join(', ')"
         :publisher="copy.publisher ?? undefined"
         :volume="copy.volume"
-        :style="{ viewTransitionName: bookTransitionName(id) }"
+        :style="{
+          viewTransitionName: isLeaving ? 'leaving-book' : bookTransitionName(id),
+        }"
       />
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
-      <p class="badge">
-        <AppIcon :name="situation.icon" />
-        {{ situation.label }}
-      </p>
+      <Transition name="stamp" mode="out-in" :appear="isJustLent">
+        <p :key="situation.label" class="badge">
+          <AppIcon :name="situation.icon" />
+          {{ situation.label }}
+        </p>
+      </Transition>
       <p v-if="copy.acquiredOn" class="hint">Adquirido em {{ formatDate(copy.acquiredOn) }}</p>
     </div>
 
@@ -208,6 +218,31 @@ load()
 </template>
 
 <style scoped>
+/* The mark of the situation is stamped on the book, and lifted from it */
+@media (prefers-reduced-motion: no-preference) {
+  .stamp-enter-active {
+    transition:
+      transform 0.25s ease-out,
+      opacity 0.25s;
+  }
+
+  .stamp-leave-active {
+    transition:
+      transform 0.18s ease-in,
+      opacity 0.18s;
+  }
+
+  .stamp-enter-from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+  }
+
+  .stamp-leave-to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
 .open-book {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));

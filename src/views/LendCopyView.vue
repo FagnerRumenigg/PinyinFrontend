@@ -7,6 +7,7 @@ import CopyCover from '@/components/CopyCover.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import SuggestionInput from '@/components/fields/SuggestionInput.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import { rememberMoment } from '@/composables/copyMoments'
 import { today } from '@/composables/copyDetails'
 import { useCopy } from '@/composables/useCopy'
 import { useEscapeKey } from '@/composables/useEscapeKey'
@@ -38,6 +39,7 @@ async function confirm() {
     note: form.note.trim() || null,
   })
   if (loan) {
+    rememberMoment(id, 'lent')
     await router.replace(details)
     notify(`“${copy.value?.title}” foi emprestado para ${loan.recipient}.`)
   }

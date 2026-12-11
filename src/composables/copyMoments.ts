@@ -1,4 +1,4 @@
-export type CopyMoment = 'arrived'
+export type CopyMoment = 'arrived' | 'lent'
 
 const pending = new Map<number, CopyMoment>()
 
