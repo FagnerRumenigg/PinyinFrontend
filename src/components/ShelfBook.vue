@@ -32,12 +32,21 @@ a {
   display: block;
   border-radius: 6px;
   text-decoration: none;
-  transition: transform 0.15s;
 }
 
+/* The book is pulled out a little from the shelf */
 a:hover,
 a:focus-visible {
-  transform: translateY(-6px);
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 30%));
+  transform: translateY(-10px) rotate(-1.5deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      transform 0.18s ease-out,
+      filter 0.18s ease-out;
+  }
 }
 .lent {
   position: absolute;
