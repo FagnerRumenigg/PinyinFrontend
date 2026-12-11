@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
+import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopyListItem } from '@/types/copy'
 import CopySpine from './CopySpine.vue'
 
@@ -33,7 +34,11 @@ function volume(copy: CopyListItem): string {
       <tr v-for="copy in copies" :key="copy.id">
         <td>
           <div class="work">
-            <CopySpine class="spine" :copy="copy" />
+            <CopySpine
+              class="spine"
+              :copy="copy"
+              :style="{ viewTransitionName: bookTransitionName(copy.id) }"
+            />
             <div>
               <p class="title">{{ copy.title }}</p>
               <p v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</p>

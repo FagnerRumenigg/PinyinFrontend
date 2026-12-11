@@ -1,0 +1,21 @@
+/* Used by the transitions between screens, which only run when animations are allowed */
+::view-transition-group(*) {
+  animation-duration: 250ms;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* A removed copy has no place on the next screen: it is taken away */
+::view-transition-old(leaving-book) {
+  animation: leave-shelf 300ms ease-in both;
+}
+
+@keyframes leave-shelf {
+  to {
+    opacity: 0;
+    transform: translateY(-90px) rotate(6deg);
+  }
+}

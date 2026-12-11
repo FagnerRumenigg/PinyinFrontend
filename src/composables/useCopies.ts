@@ -4,6 +4,8 @@ import { ApiError } from '@/api/ApiError'
 import { listCopies } from '@/api/copiesApi'
 import type { CopyListItem, Listing } from '@/types/copy'
 
+import { holdScreen } from './motion'
+
 /** The collection, or a search in it, loaded one page at a time. */
 export function useCopies() {
   const copies = shallowRef<CopyListItem[]>([])
@@ -30,7 +32,7 @@ export function useCopies() {
     totalPages.value = 0
     copies.value = []
     isLoading.value = false
-    return fetchNextPage()
+    return holdScreen(fetchNextPage())
   }
 
   async function fetchNextPage() {

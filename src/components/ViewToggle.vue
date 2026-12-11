@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { LibraryMode } from '@/composables/useLibraryView'
+import { withTransition } from '@/composables/motion'
 
 import AppIcon from './AppIcon.vue'
 
@@ -9,6 +10,12 @@ const OPTIONS = [
   { value: 'shelf', label: 'Estante', icon: 'shelf' },
   { value: 'list', label: 'Lista', icon: 'list' },
 ] as const
+
+function choose(chosen: LibraryMode) {
+  if (chosen !== mode.value) {
+    withTransition(() => (mode.value = chosen))
+  }
+}
 </script>
 
 <template>
@@ -20,7 +27,7 @@ const OPTIONS = [
       class="button"
       :class="{ primary: mode === option.value }"
       :aria-pressed="mode === option.value"
-      @click="mode = option.value"
+      @click="choose(option.value)"
     >
       <AppIcon :name="option.icon" />
       {{ option.label }}

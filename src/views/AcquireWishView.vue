@@ -7,6 +7,7 @@ import CopyForm from '@/components/CopyForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import { rememberMoment } from '@/composables/copyMoments'
 import { emptyDraft, joinAuthors, splitAuthors, type CopyDraft } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, withCover } from '@/composables/coverImage'
 import { useCopySubmission } from '@/composables/useCopySubmission'
@@ -42,6 +43,7 @@ const previewAuthor = computed(() => splitAuthors(draft.value?.authors ?? '').jo
 async function save() {
   const copy = draft.value && (await submit(draft.value))
   if (copy) {
+    rememberMoment(copy.id, 'arrived')
     notify(
       isCoverLost
         ? COVER_NOT_SAVED

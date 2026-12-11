@@ -3,6 +3,7 @@ import { createApp } from 'vue'
 import '@fontsource-variable/source-serif-4'
 import './assets/theme.css'
 import './assets/base.css'
+import './assets/motion.css'
 
 import App from './App.vue'
 import { useTheme } from './composables/useTheme'

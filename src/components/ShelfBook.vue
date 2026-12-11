@@ -1,20 +1,37 @@
 <script setup lang="ts">
+import { onMounted, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { takeMoment } from '@/composables/copyMoments'
+import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopySummary } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
 
-defineProps<{ copy: CopySummary }>()
+const props = defineProps<{ copy: CopySummary }>()
+
+const isArriving = takeMoment(props.copy.id, 'arrived')
+const book = useTemplateRef('book')
+
+onMounted(() => {
+  if (isArriving) {
+    book.value?.scrollIntoView?.({ block: 'nearest' })
+  }
+})
 </script>
 
 <template>
-  <li class="book" :title="copy.title">
+  <li ref="book" class="book" :class="{ arriving: isArriving }" :title="copy.title">
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
     >
-      <CopyCover :copy="copy" :author="copy.authors.join(', ')" :volume="copy.volume" />
+      <CopyCover
+        :copy="copy"
+        :author="copy.authors.join(', ')"
+        :volume="copy.volume"
+        :style="{ viewTransitionName: bookTransitionName(copy.id) }"
+      />
       <span v-if="copy.lent" class="lent">Emprestado</span>
     </RouterLink>
   </li>
@@ -32,12 +49,33 @@ a {
   display: block;
   border-radius: 6px;
   text-decoration: none;
-  transition: transform 0.15s;
 }
 
+/* The book is pulled out a little from the shelf */
 a:hover,
 a:focus-visible {
-  transform: translateY(-6px);
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 30%));
+  transform: translateY(-10px) rotate(-1.5deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition:
+      transform 0.18s ease-out,
+      filter 0.18s ease-out;
+  }
+
+  /* A new book comes down and settles on its plank */
+  .arriving a {
+    animation: arrive 0.3s 0.2s ease-out backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
 }
 .lent {
   position: absolute;

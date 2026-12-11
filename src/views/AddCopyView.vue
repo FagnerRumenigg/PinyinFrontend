@@ -10,6 +10,7 @@ import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import { draftFromEdition, initialDraft, nextDraft, splitAuthors } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, PREVIEW_COLOR, withCover } from '@/composables/coverImage'
+import { rememberMoment } from '@/composables/copyMoments'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 import { useNotice } from '@/composables/useNotice'
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
@@ -89,7 +90,9 @@ function submitForm() {
 
 async function addAndLeave() {
   isRegisteringAnother = false
-  if (await submit(draft.value)) {
+  const saved = await submit(draft.value)
+  if (saved) {
+    rememberMoment(saved.id, 'arrived')
     await router.push('/')
   }
 }
