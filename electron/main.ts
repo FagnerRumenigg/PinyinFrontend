@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { Worker } from 'node:worker_threads'
 
 import {
   app,
@@ -19,11 +20,19 @@ import { createHttpClient } from '@/api/httpClient'
 
 import { apiVariables } from '../config/apiVariables'
 
-import { backendChannel, CLOSE_CHANNEL, OPEN_LINK_CHANNEL, UPDATE_CHANNELS } from './channels'
+import {
+  backendChannel,
+  CLOSE_CHANNEL,
+  OPEN_LINK_CHANNEL,
+  READ_PHOTO_TEXT_CHANNEL,
+  UPDATE_CHANNELS,
+} from './channels'
 import { createHandlers, type Handlers } from './handlers'
 import { rememberVersion } from './lastVersion'
 import { launchBackend } from './launchBackend'
 import { openWebLink } from './links'
+import { createPhotoTextHandler } from './photoTextHandler'
+import { PhotoTextReader } from './photoText/reader'
 import { createLocalService, type LocalService } from './localService'
 import { createReleasesSource } from './releasesSource'
 import { createUpdates, type Updates } from './updates'
@@ -31,8 +40,22 @@ import { createUpdates, type Updates } from './updates'
 const ENV_FILE = join(__dirname, '../.env')
 const PAGE = join(__dirname, '../dist/index.html')
 const PRELOAD = join(__dirname, 'preload.cjs')
+const PHOTO_WORKER = join(__dirname, 'photoWorker.cjs')
 
 let window: BrowserWindow | null = null
+
+/** The models and the runtime that read text: beside the program when installed, built apart in development. */
+function ocrDirectory(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'ocr') : join(__dirname, '../build/ocr')
+}
+
+function registerPhotoText() {
+  const reader = new PhotoTextReader(
+    () => new Worker(PHOTO_WORKER, { workerData: { ocrDirectory: ocrDirectory() } }),
+  )
+  handleFromPage(READ_PHOTO_TEXT_CHANNEL, createPhotoTextHandler(reader))
+  app.on('will-quit', () => void reader.stop())
+}
 
 /** Installed, the application runs its own back-end. */
 function ownBackend(): LocalService {
@@ -140,6 +163,7 @@ async function start() {
   try {
     const service = app.isPackaged ? ownBackend() : externalBackend()
     registerHandlers(service.backend)
+    registerPhotoText()
     app.on('will-quit', () => service.stop())
     updates = ownUpdates(service)
     registerUpdateHandlers(updates)
