@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 
-import { COVER_TYPES, readCoverFile } from '@/composables/coverImage'
+import { openPhoto, PHOTO_ACCEPT } from '@/composables/photo'
 import type { CoverImage } from '@/types/catalog'
 
 import BookCover from './BookCover.vue'
+import CoverFramingDialog from './CoverFramingDialog.vue'
 
 // The preview of the cover, with what is needed to choose or remove its picture
 defineProps<{
@@ -21,6 +22,9 @@ const emit = defineEmits<{ pick: [image: CoverImage]; remove: [] }>()
 
 const input = useTemplateRef('input')
 const errorMessage = ref<string | null>(null)
+// The photo being framed, before it becomes the cover
+const photo = ref<string | null>(null)
+const isOpening = ref(false)
 
 async function choose(event: Event) {
   const field = event.target as HTMLInputElement
@@ -31,11 +35,19 @@ async function choose(event: Event) {
     return
   }
   errorMessage.value = null
+  isOpening.value = true
   try {
-    emit('pick', await readCoverFile(file))
+    photo.value = await openPhoto(file)
   } catch (error) {
     errorMessage.value = (error as Error).message
+  } finally {
+    isOpening.value = false
   }
+}
+
+function use(image: CoverImage) {
+  photo.value = null
+  emit('pick', image)
 }
 
 function remove() {
@@ -58,18 +70,20 @@ function remove() {
       ref="input"
       class="visually-hidden"
       type="file"
-      :accept="COVER_TYPES.join(',')"
+      :accept="PHOTO_ACCEPT"
       tabindex="-1"
       aria-hidden="true"
       @change="choose"
     />
-    <button type="button" class="button" @click="input?.click()">
+    <button type="button" class="button" :disabled="isOpening" @click="input?.click()">
       {{ image ? 'Trocar capa' : 'Adicionar capa' }}
     </button>
     <button v-if="image" type="button" class="button" @click="remove">Remover imagem</button>
+    <p v-if="isOpening" role="status">Abrindo a foto…</p>
     <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
     <p v-if="image && source" class="hint">Capa: {{ source }}</p>
     <p v-else-if="!image" class="hint">Opcional. Sem imagem, usamos uma capa de cor fixa.</p>
+    <CoverFramingDialog v-if="photo" :photo="photo" @confirm="use" @close="photo = null" />
   </div>
 </template>
 
