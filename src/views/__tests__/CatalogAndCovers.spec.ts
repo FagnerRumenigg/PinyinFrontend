@@ -13,7 +13,7 @@ import EditCopyView from '../EditCopyView.vue'
 
 // The reading itself is tested on its own
 const { identifyBook } = vi.hoisted(() => ({
-  identifyBook: vi.fn<(file: File) => Promise<Identification | null>>(),
+  identifyBook: vi.fn<(file: File) => Promise<Identification[]>>(),
 }))
 vi.mock('@/composables/identifyBook', () => ({ identifyBook }))
 
@@ -110,8 +110,8 @@ async function chooseFile(wrapper: VueWrapper, file: File) {
 const SEARCH = 'GET /catalog/search?title=iluminado'
 
 /** Opens the catalog and hands it photos, one for each thing that will be read from them. */
-async function readPhotos(wrapper: VueWrapper, ...identifications: (Identification | null)[]) {
-  identifyBook.mockImplementation(async (file) => identifications[Number(file.name)] ?? null)
+async function readPhotos(wrapper: VueWrapper, ...identifications: Identification[][]) {
+  identifyBook.mockImplementation(async (file) => identifications[Number(file.name)] ?? [])
   await press(wrapper, 'Buscar no catálogo')
   const input = wrapper.get<HTMLInputElement>('input[type="file"]')
   const files = identifications.map(
@@ -272,9 +272,9 @@ describe('catalog and covers', () => {
 
     await readPhotos(
       wrapper,
-      { by: 'barcode', isbn: EDITION.isbn },
-      { by: 'text', isbn: second.isbn },
-      null,
+      [{ by: 'barcode', isbn: EDITION.isbn }],
+      [{ by: 'text', isbn: second.isbn }],
+      [],
     )
     expect(wrapper.text()).toContain('não achei código de barras, ISBN nem título legível')
     expect(wrapper.text()).toContain('Pelo ISBN escrito na foto')
@@ -297,7 +297,7 @@ describe('catalog and covers', () => {
     })
     const { wrapper } = await open(AddCopyView, '/adicionar')
 
-    await readPhotos(wrapper, { by: 'barcode', isbn: EDITION.isbn })
+    await readPhotos(wrapper, [{ by: 'barcode', isbn: EDITION.isbn }])
     expect(wrapper.text()).toContain('não está no catálogo')
     await press(wrapper, 'Preencher à mão')
 
@@ -313,8 +313,8 @@ describe('catalog and covers', () => {
     })
     const { wrapper, router } = await open(AddCopyView, '/adicionar')
 
-    await readPhotos(wrapper, { by: 'title', title: 'O iluminado' })
-    expect(wrapper.text()).toContain('li o título «O iluminado»')
+    await readPhotos(wrapper, [{ by: 'title', title: 'O iluminado', volume: null, spines: 1 }])
+    expect(wrapper.text()).toContain('li «O iluminado»')
 
     await press(wrapper, 'Revisar')
     await wrapper.get('form.card').trigger('submit')
@@ -326,8 +326,8 @@ describe('catalog and covers', () => {
     stubService({ 'GET /catalog/search?title=Livro+sumido': json([]) })
     const { wrapper } = await open(AddCopyView, '/adicionar')
 
-    await readPhotos(wrapper, { by: 'title', title: 'Livro sumido' })
+    await readPhotos(wrapper, [{ by: 'title', title: 'Livro sumido', volume: 2, spines: 3 }])
 
-    expect(wrapper.text()).toContain('li o título «Livro sumido», mas não achei esse livro')
+    expect(wrapper.text()).toContain('li «Livro sumido» (volume 2, 3 lombadas), mas não achei')
   })
 })

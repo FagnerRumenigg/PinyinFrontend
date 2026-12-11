@@ -90,7 +90,7 @@ function pickFromPhoto(reading: PhotoReading, selected: CatalogEdition) {
 function typeFromPhoto(reading: PhotoReading) {
   photos.choose(reading.key)
   savedTitle.value = null
-  typeInstead({ isbn: reading.isbn })
+  typeInstead({ isbn: reading.isbn, title: reading.title })
 }
 
 /** Back to the list of photos, for the next book of the pile. */

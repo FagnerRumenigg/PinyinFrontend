@@ -21,6 +21,17 @@ const emit = defineEmits<{
 
 const input = useTemplateRef('input')
 
+/** What was read as the title, with the volume and how many spines said it. */
+function readTitle({ title, volume, spines }: PhotoReading): string {
+  const details = [
+    volume ? `volume ${volume}` : null,
+    spines && spines > 1 ? `${spines} lombadas` : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
+  return details ? `«${title}» (${details})` : `«${title}»`
+}
+
 const FOUND_BY = {
   barcode: 'Pelo código de barras',
   text: 'Pelo ISBN escrito na foto',
@@ -62,7 +73,7 @@ function choose(event: Event) {
       <li v-for="reading in readings" :key="reading.key">
         <template v-if="reading.status === 'choosing'">
           <div class="about">
-            <p>{{ reading.fileName }}: li o título «{{ reading.title }}». Qual destes é o livro?</p>
+            <p>{{ reading.fileName }}: li {{ readTitle(reading) }}. Qual destes é o livro?</p>
             <ul class="candidates" :aria-label="`Livros possíveis para ${reading.fileName}`">
               <li v-for="candidate in reading.candidates" :key="candidate.isbn">
                 <BookCover
@@ -117,15 +128,14 @@ function choose(event: Event) {
           {{ reading.fileName }}:
           {{
             reading.problem ??
-            (reading.title
-              ? `li o título «${reading.title}», mas não achei esse livro no catálogo.`
-              : 'não achei código de barras, ISBN nem título legível. Digite o ISBN na busca abaixo.')
+            'não achei código de barras, ISBN nem título legível. Digite o ISBN na busca abaixo.'
           }}
         </p>
 
         <template v-else-if="reading.status === 'unavailable'">
           <p class="about">
-            Não foi possível consultar o catálogo para {{ reading.isbn ?? reading.title }}.
+            Não foi possível consultar o catálogo para
+            {{ reading.isbn ?? readTitle(reading) }}.
           </p>
           <button type="button" class="button" @click="emit('retry', reading)">
             Tentar novamente
@@ -135,9 +145,11 @@ function choose(event: Event) {
         <template v-else>
           <p class="about">
             {{
-              reading.status === 'added'
-                ? `ISBN ${reading.isbn}`
-                : `O ISBN ${reading.isbn} não está no catálogo.`
+              reading.isbn
+                ? reading.status === 'added'
+                  ? `ISBN ${reading.isbn}`
+                  : `O ISBN ${reading.isbn} não está no catálogo.`
+                : `${reading.fileName}: li ${readTitle(reading)}, mas não achei no catálogo.`
             }}
           </p>
           <p v-if="reading.status === 'added'">Adicionado</p>

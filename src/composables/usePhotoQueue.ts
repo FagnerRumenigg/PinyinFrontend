@@ -14,8 +14,12 @@ export interface PhotoReading {
   /** What in the photo led to the book */
   by?: Identification['by']
   isbn?: string
-  /** What the cover seems to be called, when there is no ISBN */
+  /** What the cover or spine seems to say, when there is no ISBN */
   title?: string
+  /** The volume, when it was written beside the title */
+  volume?: number | null
+  /** How many spines had this title: more than one is a series */
+  spines?: number
   edition?: CatalogEdition
   /** The books a title may be, for the person to choose from */
   candidates?: CatalogEdition[]
@@ -65,27 +69,52 @@ export function usePhotoQueue() {
     })
   }
 
-  function lookUpTitle(key: number, title: string) {
-    change(key, { status: 'reading', title, by: 'title' })
+  function lookUpTitle(key: number, title: string, volume: number | null, spines: number) {
+    change(key, { status: 'reading', title, volume, spines, by: 'title' })
     return ofCatalog(key, async () => {
       const candidates = (await searchCatalog(title)).slice(0, MAXIMUM_CANDIDATES)
-      change(key, candidates.length ? { status: 'choosing', candidates } : { status: 'unreadable' })
+      change(key, candidates.length ? { status: 'choosing', candidates } : { status: 'missing' })
     })
   }
 
+  function lookFor(key: number, found: Identification) {
+    return found.by === 'title'
+      ? lookUpTitle(key, found.title, found.volume, found.spines)
+      : lookUp(key, found.isbn, found.by)
+  }
+
+  /** A photo may show many books: the first takes the place of the photo, the others come after. */
+  function showBooks(key: number, count: number): number[] {
+    const keys = [key, ...Array.from({ length: count - 1 }, () => ++lastKey)]
+    readings.value = readings.value.flatMap((reading) =>
+      reading.key === key
+        ? [
+            reading,
+            ...keys.slice(1).map((extra) => ({
+              key: extra,
+              fileName: reading.fileName,
+              status: 'reading' as const,
+            })),
+          ]
+        : [reading],
+    )
+    return keys
+  }
+
   async function readOne(key: number, file: File) {
-    let identification: Identification | null
+    let found: Identification[]
     try {
-      identification = await identifyBook(file)
+      found = await identifyBook(file)
     } catch (error) {
       return change(key, { status: 'unreadable', problem: (error as Error).message })
     }
-    if (!identification) {
+    if (!found.length) {
       return change(key, { status: 'unreadable' })
     }
-    return identification.by === 'title'
-      ? lookUpTitle(key, identification.title)
-      : lookUp(key, identification.isbn, identification.by)
+    const keys = showBooks(key, found.length)
+    for (const [index, identification] of found.entries()) {
+      await lookFor(keys[index]!, identification)
+    }
   }
 
   /** One after the other, so that the catalogs are not asked for everything at once. */
@@ -102,8 +131,10 @@ export function usePhotoQueue() {
 
   /** Asks the catalog again, for what a photo had already told. */
   function retry(key: number) {
-    const { isbn, title, by } = readings.value.find((reading) => reading.key === key)!
-    return isbn ? lookUp(key, isbn, by) : lookUpTitle(key, title!)
+    const { isbn, title, volume, spines, by } = readings.value.find(
+      (reading) => reading.key === key,
+    )!
+    return isbn ? lookUp(key, isbn, by) : lookUpTitle(key, title!, volume ?? null, spines ?? 1)
   }
 
   function choose(key: number) {
