@@ -9,6 +9,7 @@ import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
 import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
+import { bookTransitionName } from '@/composables/featuredBook'
 import { STATUS_LABELS } from '@/composables/loanLabels'
 import { REASON_LABELS } from '@/composables/removalLabels'
 import { useCopy } from '@/composables/useCopy'
@@ -90,6 +91,7 @@ load()
         :author="copy.authors.join(', ')"
         :publisher="copy.publisher ?? undefined"
         :volume="copy.volume"
+        :style="{ viewTransitionName: bookTransitionName(id) }"
       />
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>

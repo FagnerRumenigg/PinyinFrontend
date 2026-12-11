@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
+import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopySummary } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
@@ -14,7 +15,12 @@ defineProps<{ copy: CopySummary }>()
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
     >
-      <CopyCover :copy="copy" :author="copy.authors.join(', ')" :volume="copy.volume" />
+      <CopyCover
+        :copy="copy"
+        :author="copy.authors.join(', ')"
+        :volume="copy.volume"
+        :style="{ viewTransitionName: bookTransitionName(copy.id) }"
+      />
       <span v-if="copy.lent" class="lent">Emprestado</span>
     </RouterLink>
   </li>
