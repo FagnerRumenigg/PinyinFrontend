@@ -15,9 +15,10 @@ const contentSecurityPolicy: Plugin = {
       tag: 'meta',
       attrs: {
         'http-equiv': 'Content-Security-Policy',
-        // The HEIC converter runs in a worker it creates from its own code
+        // The HEIC converter runs in a worker it creates from its own code, and the barcode reader
+        // is WebAssembly
         content:
-          "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:",
+          "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:",
       },
       injectTo: 'head-prepend',
     },
