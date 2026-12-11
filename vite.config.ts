@@ -15,7 +15,9 @@ const contentSecurityPolicy: Plugin = {
       tag: 'meta',
       attrs: {
         'http-equiv': 'Content-Security-Policy',
-        content: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
+        // The HEIC converter runs in a worker it creates from its own code
+        content:
+          "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:",
       },
       injectTo: 'head-prepend',
     },

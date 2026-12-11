@@ -5,9 +5,18 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useNotice } from '@/composables/useNotice'
 import { routes } from '@/router'
+import { stubCanvas } from '@/testing/canvas'
 
 import AddCopyView from '../AddCopyView.vue'
 import EditCopyView from '../EditCopyView.vue'
+
+// The framing tool draws on a real canvas
+vi.mock('vue-advanced-cropper', () => ({
+  Cropper: {
+    methods: { getResult: () => ({ canvas: document.createElement('canvas') }) },
+    render: () => null,
+  },
+}))
 
 const EDITION = {
   isbn: '9788581050485',
@@ -82,6 +91,7 @@ async function searchFor(wrapper: VueWrapper, term: string) {
 }
 
 async function chooseFile(wrapper: VueWrapper, file: File) {
+  stubCanvas()
   const input = wrapper.get<HTMLInputElement>('input[type="file"]')
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
   await input.trigger('change')
@@ -95,6 +105,7 @@ const SEARCH = 'GET /catalog/search?title=iluminado'
 describe('catalog and covers', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     useNotice().dismiss()
     document.body.innerHTML = ''
   })
@@ -191,7 +202,8 @@ describe('catalog and covers', () => {
     const { wrapper } = await open(EditCopyView, '/exemplar/7/editar')
 
     await chooseFile(wrapper, new File(['abc'], 'capa.png', { type: 'image/png' }))
-    expect(wrapper.get('img').attributes('src')).toBe('data:image/png;base64,YWJj')
+    await press(wrapper, 'Usar')
+    expect(wrapper.get('img').attributes('src')).toBe('data:image/jpeg;base64,YWJj')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -204,7 +216,7 @@ describe('catalog and covers', () => {
 
     await chooseFile(wrapper, new File(['abc'], 'capa.gif', { type: 'image/gif' }))
 
-    expect(wrapper.text()).toContain('Use uma imagem JPG, PNG ou WebP.')
+    expect(wrapper.text()).toContain('Use uma foto JPG, PNG, WebP, HEIC ou HEIF.')
     expect(wrapper.find('img').exists()).toBe(false)
   })
 
