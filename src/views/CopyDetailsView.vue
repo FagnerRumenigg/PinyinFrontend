@@ -96,15 +96,26 @@ load()
   <p v-else-if="!copy" role="status">Carregando…</p>
   <div v-else class="open-book" :data-leaving="isLeaving || undefined">
     <div class="page cover-page">
-      <CopyCover
-        :copy="copy"
-        :author="copy.authors.join(', ')"
-        :publisher="copy.publisher ?? undefined"
-        :volume="copy.volume"
+      <div
+        class="cover-frame"
+        :class="{ struck: isJustLent }"
         :style="{
           viewTransitionName: isLeaving ? 'leaving-book' : bookTransitionName(id),
         }"
-      />
+      >
+        <CopyCover
+          :copy="copy"
+          :author="copy.authors.join(', ')"
+          :publisher="copy.publisher ?? undefined"
+          :volume="copy.volume"
+        />
+        <!-- Seen by the eyes only: the situation below says the same -->
+        <Transition name="rubber" :appear="isJustLent" :css="animatesLending">
+          <p v-if="copy.loan && !copy.removal" class="rubber-stamp" aria-hidden="true">
+            Emprestado
+          </p>
+        </Transition>
+      </div>
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
       <Transition name="stamp" mode="out-in" :appear="isJustLent" :css="animatesLending">
@@ -222,6 +233,73 @@ load()
 </template>
 
 <style scoped>
+/* The stamp of a lent book, across its cover */
+.cover-frame {
+  position: relative;
+}
+
+.rubber-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  rotate: -16deg;
+  padding: 4px 14px;
+  border: 5px double #fdf6e3;
+  border-radius: 10px;
+  background: rgb(150 24 24 / 88%);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
+  color: #fdf6e3;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It comes from far and hits the cover, after the screen has changed */
+  .rubber-enter-active {
+    transition:
+      transform 0.25s 0.6s cubic-bezier(0.6, 0, 0.9, 0.4),
+      opacity 0.2s 0.6s;
+  }
+
+  .rubber-leave-active {
+    transition:
+      transform 0.4s ease-in,
+      opacity 0.4s;
+  }
+
+  .rubber-enter-from {
+    opacity: 0;
+    transform: scale(3.5);
+  }
+
+  .rubber-leave-to {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.4);
+  }
+
+  .struck {
+    animation: struck 0.3s 0.85s;
+  }
+}
+
+@keyframes struck {
+  25% {
+    transform: translate(-5px, 3px) rotate(-1.5deg);
+  }
+
+  55% {
+    transform: translate(4px, -2px) rotate(1deg);
+  }
+
+  80% {
+    transform: translate(-2px, 1px);
+  }
+}
+
 /* The mark of the situation is stamped on the book, and lifted from it */
 @media (prefers-reduced-motion: no-preference) {
   .stamp-enter-active {
