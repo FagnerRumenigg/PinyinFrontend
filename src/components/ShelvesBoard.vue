@@ -5,15 +5,17 @@ import { RouterLink } from 'vue-router'
 import { getShelf, listShelves } from '@/api/shelvesApi'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import { focusedShelfId } from '@/composables/shelvesFocus'
+import { useBookFace, type BookFace } from '@/composables/useBookFace'
 import { useCopies } from '@/composables/useCopies'
 import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
 import { useSlideDrag } from '@/composables/useSlideDrag'
 import type { ShelfDetail } from '@/types/shelf'
 
-import AppIcon from './AppIcon.vue'
+import AppIcon, { type IconName } from './AppIcon.vue'
 import BookShelf from './BookShelf.vue'
 import LoadFailure from './LoadFailure.vue'
+import OptionToggle from './OptionToggle.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfFurniture from './ShelfFurniture.vue'
 
@@ -25,6 +27,11 @@ const {
   load,
 } = useLoaded(async () => Promise.all((await listShelves()).map(({ id }) => getShelf(id))))
 const loose = useCopies()
+const face = useBookFace()
+const FACES = [
+  { value: 'cover', label: 'De frente', icon: 'book' },
+  { value: 'spine', label: 'Lombada', icon: 'shelf' },
+] satisfies { value: BookFace; label: string; icon: IconName }[]
 
 const track = useTemplateRef('track')
 const current = ref(0)
@@ -117,6 +124,7 @@ onMounted(async () => {
             @click="goTo(shelves.length)"
           />
         </nav>
+        <OptionToggle v-model="face" label="Como os livros ficam" :options="FACES" class="faces" />
         <button type="button" class="button" @click="isCreating = true">
           <AppIcon name="plus" />
           Nova estante
@@ -136,6 +144,7 @@ onMounted(async () => {
         <div v-for="shelf in shelves" :key="shelf.id" class="slide">
           <ShelfFurniture
             :shelf="shelf"
+            :face="face"
             @changed="replace"
             @reload="reloadAll"
             @deleted="deleted"
@@ -182,6 +191,10 @@ onMounted(async () => {
   align-items: center;
   gap: 12px;
   margin-top: 16px;
+}
+
+.faces {
+  margin-left: auto;
 }
 
 .dots {

@@ -1,0 +1,80 @@
+<script setup lang="ts">
+import type { CopySummary } from '@/types/copy'
+
+/** A book standing, drawn with its color and title; its height tells the kind of work. */
+defineProps<{ copy: CopySummary }>()
+</script>
+
+<template>
+  <span
+    class="spine"
+    :class="`kind-${(copy.type ?? 'BOOK').toLowerCase()}`"
+    :style="{ backgroundColor: copy.fallbackCoverColor }"
+  >
+    <span v-if="copy.lent" class="ribbon" />
+    <span class="title">{{ copy.title }}</span>
+    <span v-if="copy.volume" class="volume">{{ copy.volume }}</span>
+  </span>
+</template>
+
+<style scoped>
+.spine {
+  --height: calc(var(--cover-width) * 1.5);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 46px;
+  padding: 14px 4px 10px;
+  border-top: 3px solid #d9b45c;
+  border-bottom: 3px solid #d9b45c;
+  border-radius: 4px;
+  box-shadow:
+    inset 6px 0 10px rgb(255 255 255 / 8%),
+    inset -8px 0 12px rgb(0 0 0 / 35%);
+  color: #fdf6e3;
+  overflow: hidden;
+}
+
+.kind-comic {
+  height: var(--height);
+}
+
+.kind-book {
+  height: calc(var(--height) * 0.9);
+}
+
+.kind-manga {
+  height: calc(var(--height) * 0.8);
+}
+
+.title {
+  min-height: 0;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+}
+
+.volume {
+  flex: none;
+  margin-top: auto;
+  font-weight: 700;
+}
+
+/* A bookmark hanging from the top marks a lent book */
+.ribbon {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  width: 9px;
+  height: 26px;
+  background: var(--color-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+</style>

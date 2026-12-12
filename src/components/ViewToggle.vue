@@ -1,43 +1,17 @@
 <script setup lang="ts">
 import type { LibraryMode } from '@/composables/useLibraryView'
-import { withTransition } from '@/composables/motion'
 
-import AppIcon from './AppIcon.vue'
+import type { IconName } from './AppIcon.vue'
+import OptionToggle from './OptionToggle.vue'
 
 const mode = defineModel<LibraryMode>({ required: true })
 
 const OPTIONS = [
   { value: 'shelf', label: 'Estante', icon: 'shelf' },
   { value: 'list', label: 'Lista', icon: 'list' },
-] as const
-
-function choose(chosen: LibraryMode) {
-  if (chosen !== mode.value) {
-    withTransition(() => (mode.value = chosen))
-  }
-}
+] satisfies { value: LibraryMode; label: string; icon: IconName }[]
 </script>
 
 <template>
-  <div class="views" role="group" aria-label="Modo de exibição">
-    <button
-      v-for="option in OPTIONS"
-      :key="option.value"
-      type="button"
-      class="button"
-      :class="{ primary: mode === option.value }"
-      :aria-pressed="mode === option.value"
-      @click="choose(option.value)"
-    >
-      <AppIcon :name="option.icon" />
-      {{ option.label }}
-    </button>
-  </div>
+  <OptionToggle v-model="mode" label="Modo de exibição" :options="OPTIONS" />
 </template>
-
-<style scoped>
-.views {
-  display: flex;
-  gap: 8px;
-}
-</style>

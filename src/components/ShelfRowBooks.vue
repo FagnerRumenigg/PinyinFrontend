@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+import type { BookFace } from '@/composables/useBookFace'
 import type { CopySummary } from '@/types/copy'
 
 import ShelfBook from './ShelfBook.vue'
@@ -13,6 +14,7 @@ const SCROLL_STEP = 16
 const props = defineProps<{
   copies: CopySummary[]
   label: string
+  face: BookFace
   /** The book being dragged, from this level or from another of the same shelf */
   draggedId: number | null
 }>()
@@ -104,7 +106,7 @@ function marker(copy: CopySummary) {
 <template>
   <div
     class="tray"
-    :class="{ target: dropIndex !== null }"
+    :class="{ target: dropIndex !== null, spines: face === 'spine' }"
     data-no-drag
     role="region"
     :aria-label="label"
@@ -118,6 +120,7 @@ function marker(copy: CopySummary) {
         v-for="copy in copies"
         :key="copy.id"
         :copy="copy"
+        :face="face"
         removable
         draggable="true"
         :data-copy-id="copy.id"
@@ -196,6 +199,20 @@ function marker(copy: CopySummary) {
 
 .row :deep(> li.drop-after::after) {
   right: 3px;
+}
+
+.spines .row :deep(> li.drop-before::before) {
+  left: -2px;
+}
+
+.spines .row :deep(> li.drop-after::after) {
+  right: -2px;
+}
+
+/* The first and last books keep some distance from the sides of the furniture */
+.spines .row {
+  box-sizing: border-box;
+  padding: 0 10px;
 }
 
 .empty {

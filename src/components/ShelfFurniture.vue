@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
 import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
+import type { BookFace } from '@/composables/useBookFace'
 import { useNotice } from '@/composables/useNotice'
 import { useShelfArrangement } from '@/composables/useShelfArrangement'
 import { useSubmission } from '@/composables/useSubmission'
@@ -20,7 +21,7 @@ import ShelfDialog from './ShelfDialog.vue'
 import ShelfRowBooks from './ShelfRowBooks.vue'
 
 /** A piece of furniture: every level on view at once, one above the other. */
-const props = defineProps<{ shelf: ShelfDetail }>()
+const props = defineProps<{ shelf: ShelfDetail; face: BookFace }>()
 const emit = defineEmits<{ changed: [shelf: ShelfDetail]; reload: []; deleted: [name: string] }>()
 
 const router = useRouter()
@@ -121,6 +122,7 @@ function finishDelete() {
         </ActionMenu>
         <ShelfRowBooks
           :copies="row.copies"
+          :face="face"
           :label="`Livros da ${rowLabel(row.position).toLowerCase()}`"
           :dragged-id="draggedId"
           @drag-start="draggedId = $event.id"

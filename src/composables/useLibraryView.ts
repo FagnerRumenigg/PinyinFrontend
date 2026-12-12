@@ -1,6 +1,6 @@
-import { ref, watch } from 'vue'
-
 import type { CopySort } from '@/types/copy'
+
+import { remembered } from './remembered'
 
 export type LibraryMode = 'shelf' | 'list'
 
@@ -21,12 +21,4 @@ export function useLibraryView() {
     SORT_OPTIONS.map((option) => option.value),
   )
   return { mode, sort }
-}
-
-/** The first of the allowed values is used while nothing valid was saved. */
-function remembered<Value extends string>(key: string, allowed: Value[]) {
-  const saved = localStorage.getItem(key) as Value
-  const value = ref(allowed.includes(saved) ? saved : allowed[0]!)
-  watch(value, (chosen) => localStorage.setItem(key, chosen as string))
-  return value
 }
