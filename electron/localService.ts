@@ -72,6 +72,16 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       addToCollection: async (id, copyIds) => (await connect()).addToCollection(id, copyIds),
       removeFromCollection: async (id, copyIds) =>
         (await connect()).removeFromCollection(id, copyIds),
+      listShelves: async () => (await connect()).listShelves(),
+      getShelf: async (id) => (await connect()).getShelf(id),
+      createShelf: async (request) => (await connect()).createShelf(request),
+      updateShelf: async (id, request) => (await connect()).updateShelf(id, request),
+      deleteShelf: async (id) => (await connect()).deleteShelf(id),
+      addShelfRow: async (id) => (await connect()).addShelfRow(id),
+      removeShelfRow: async (id, rowId) => (await connect()).removeShelfRow(id, rowId),
+      placeInShelf: async (id, rowId, copyIds) =>
+        (await connect()).placeInShelf(id, rowId, copyIds),
+      takeOutOfShelf: async (id, copyIds) => (await connect()).takeOutOfShelf(id, copyIds),
       listWishes: async (search) => (await connect()).listWishes(search),
       countWishes: async () => (await connect()).countWishes(),
       getWish: async (id) => (await connect()).getWish(id),

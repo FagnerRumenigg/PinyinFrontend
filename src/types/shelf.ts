@@ -1,0 +1,28 @@
+import type { CopySummary } from './copy'
+
+/** A shelf as the list of shelves shows it. */
+export interface Shelf {
+  id: number
+  name: string
+  /** How many levels it has */
+  rowCount: number
+  /** Only the copies that are in the library */
+  copyCount: number
+}
+
+/** One level of a shelf, numbered from 1, with the copies in the order they are on it. */
+export interface ShelfRow {
+  id: number
+  position: number
+  copies: CopySummary[]
+}
+
+export interface ShelfDetail {
+  id: number
+  name: string
+  rows: ShelfRow[]
+}
+
+export interface ShelfRequest {
+  name: string
+}

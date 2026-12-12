@@ -1,5 +1,6 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection } from '@/types/collection'
+import type { Shelf, ShelfDetail } from '@/types/shelf'
 import type { Copy, CopyPage } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
@@ -23,12 +24,13 @@ export function createHttpBackend(http: HttpClient): Backend {
       if (listing) {
         params.set('sort', listing.sort)
         params.set('size', String(listing.size))
-        const { collectionId, excludedCollectionId, searchAuthors, lent } = listing
+        const { collectionId, excludedCollectionId, searchAuthors, lent, unplaced } = listing
         for (const [name, value] of Object.entries({
           collectionId,
           excludedCollectionId,
           searchAuthors,
           lent,
+          unplaced,
         })) {
           // "false" is a filter too
           if (value !== undefined) {
@@ -95,6 +97,17 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.postJson<Collection>(`/collections/${id}/copies`, { copyIds }),
     removeFromCollection: (id, copyIds) =>
       http.postJson<Collection>(`/collections/${id}/copies/removal`, { copyIds }),
+    listShelves: () => http.getJson<Shelf[]>('/shelves'),
+    getShelf: (id) => http.getJson<ShelfDetail>(`/shelves/${id}`),
+    createShelf: (request) => http.postJson<ShelfDetail>('/shelves', request),
+    updateShelf: (id, request) => http.putJson<ShelfDetail>(`/shelves/${id}`, request),
+    deleteShelf: (id) => http.delete(`/shelves/${id}`),
+    addShelfRow: (id) => http.postJson<ShelfDetail>(`/shelves/${id}/rows`, {}),
+    removeShelfRow: (id, rowId) => http.delete(`/shelves/${id}/rows/${rowId}`),
+    placeInShelf: (id, rowId, copyIds) =>
+      http.postJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}/copies`, { copyIds }),
+    takeOutOfShelf: (id, copyIds) =>
+      http.postJson<ShelfDetail>(`/shelves/${id}/copies/removal`, { copyIds }),
     listWishes({ page, query, status, sort, size }) {
       const params = new URLSearchParams({ page: String(page), status, sort, size: String(size) })
       if (query.trim()) {

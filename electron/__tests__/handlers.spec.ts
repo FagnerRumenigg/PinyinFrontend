@@ -42,6 +42,15 @@ function fakeBackend() {
     deleteCollection: vi.fn<Backend['deleteCollection']>(),
     addToCollection: vi.fn<Backend['addToCollection']>(),
     removeFromCollection: vi.fn<Backend['removeFromCollection']>(),
+    listShelves: vi.fn<Backend['listShelves']>(),
+    getShelf: vi.fn<Backend['getShelf']>(),
+    createShelf: vi.fn<Backend['createShelf']>(),
+    updateShelf: vi.fn<Backend['updateShelf']>(),
+    deleteShelf: vi.fn<Backend['deleteShelf']>(),
+    addShelfRow: vi.fn<Backend['addShelfRow']>(),
+    removeShelfRow: vi.fn<Backend['removeShelfRow']>(),
+    placeInShelf: vi.fn<Backend['placeInShelf']>(),
+    takeOutOfShelf: vi.fn<Backend['takeOutOfShelf']>(),
     searchCatalog: vi.fn<Backend['searchCatalog']>(),
     findInCatalog: vi.fn<Backend['findInCatalog']>(),
     getCover: vi.fn<Backend['getCover']>(),
@@ -168,6 +177,29 @@ describe('desktop handlers', () => {
     })
     expect(refused).toMatchObject({ ok: false })
     expect(backend.addToCollection).not.toHaveBeenCalled()
+  })
+
+  it('only changes shelves with valid values', async () => {
+    const backend = fakeBackend()
+    const handlers = createHandlers(backend)
+
+    await handlers.createShelf({ name: 'Sala', extra: 'x' })
+    await handlers.listCopies(0, '', { sort: 'SHELF', size: 24, unplaced: true })
+    await handlers.placeInShelf(2, 5, [7, 8])
+    const refused = await handlers.placeInShelf(2, 5, [7, '8'])
+    const noName = await handlers.updateShelf(2, { name: 3 })
+
+    expect(backend.createShelf).toHaveBeenCalledWith({ name: 'Sala' })
+    expect(backend.listCopies).toHaveBeenCalledWith(0, '', {
+      sort: 'SHELF',
+      size: 24,
+      unplaced: true,
+    })
+    expect(backend.placeInShelf).toHaveBeenCalledTimes(1)
+    expect(backend.placeInShelf).toHaveBeenCalledWith(2, 5, [7, 8])
+    expect(refused).toMatchObject({ ok: false })
+    expect(noName).toMatchObject({ ok: false })
+    expect(backend.updateShelf).not.toHaveBeenCalled()
   })
 
   it('only suggests values of the known fields', async () => {
