@@ -244,6 +244,17 @@ describe('Estante da biblioteca', () => {
     expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/organization')
   })
 
+  it('stands the books showing their spines, and remembers the choice', async () => {
+    stubLibrary([LIVING_ROOM])
+    const { wrapper, click } = await open('/')
+
+    await click('Lombada')
+
+    expect(wrapper.findAll('[aria-label="Livros da prateleira 1"] .spine')).toHaveLength(2)
+    expect(wrapper.get('[aria-label="Tirar Uzumaki da estante"]').text()).toBe('×')
+    expect(localStorage.getItem('shelfBookFace')).toBe('spine')
+  })
+
   it('goes to the next shelf with the keyboard', async () => {
     stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
     const { wrapper } = await open('/')
