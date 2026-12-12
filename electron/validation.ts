@@ -11,7 +11,7 @@ import type {
   ReturnRequest,
 } from '@/types/loan'
 import type { RemovalReason, RemovalRequest, RemovalSearch, RemovalSort } from '@/types/removal'
-import type { ShelfRequest } from '@/types/shelf'
+import type { ShelfLayout, ShelfRequest } from '@/types/shelf'
 import { SUGGESTION_FIELDS, type SuggestionField } from '@/types/suggestion'
 import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } from '@/types/wish'
 
@@ -88,6 +88,19 @@ export function collectionRequest(value: unknown): CollectionRequest {
 
 export function shelfRequest(value: unknown): ShelfRequest {
   return { name: text(record(value).name) }
+}
+
+export function shelfLayout(value: unknown): ShelfLayout {
+  const { rows } = record(value)
+  if (!Array.isArray(rows)) {
+    reject()
+  }
+  return {
+    rows: rows.map((row) => {
+      const { rowId, copyIds } = record(row)
+      return { rowId: id(rowId), copyIds: ids(copyIds) }
+    }),
+  }
 }
 
 export function text(value: unknown): string {

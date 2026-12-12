@@ -1,6 +1,6 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
-import type { Shelf, ShelfDetail, ShelfRequest } from '@/types/shelf'
+import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
 import type {
   Loan,
@@ -51,6 +51,8 @@ export interface Backend {
   /** The copies go to the end of the level, wherever they were. */
   placeInShelf(id: number, rowId: number, copyIds: number[]): Promise<ShelfDetail>
   takeOutOfShelf(id: number, copyIds: number[]): Promise<ShelfDetail>
+  arrangeShelf(id: number, layout: ShelfLayout): Promise<ShelfDetail>
+  organizeShelf(id: number): Promise<ShelfDetail>
   listWishes(search: WishSearch): Promise<WishPage>
   countWishes(): Promise<WishCounts>
   getWish(id: number): Promise<Wish>

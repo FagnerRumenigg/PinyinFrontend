@@ -51,6 +51,8 @@ function fakeBackend() {
     removeShelfRow: vi.fn<Backend['removeShelfRow']>(),
     placeInShelf: vi.fn<Backend['placeInShelf']>(),
     takeOutOfShelf: vi.fn<Backend['takeOutOfShelf']>(),
+    arrangeShelf: vi.fn<Backend['arrangeShelf']>(),
+    organizeShelf: vi.fn<Backend['organizeShelf']>(),
     searchCatalog: vi.fn<Backend['searchCatalog']>(),
     findInCatalog: vi.fn<Backend['findInCatalog']>(),
     getCover: vi.fn<Backend['getCover']>(),
@@ -200,6 +202,21 @@ describe('desktop handlers', () => {
     expect(refused).toMatchObject({ ok: false })
     expect(noName).toMatchObject({ ok: false })
     expect(backend.updateShelf).not.toHaveBeenCalled()
+  })
+
+  it('only arranges a shelf with a well formed layout', async () => {
+    const backend = fakeBackend()
+    const handlers = createHandlers(backend)
+
+    await handlers.arrangeShelf(2, { rows: [{ rowId: 5, copyIds: [7], extra: 'x' }] })
+    const refused = await handlers.arrangeShelf(2, { rows: [{ rowId: 5, copyIds: ['7'] }] })
+    const noRows = await handlers.arrangeShelf(2, {})
+
+    expect(backend.arrangeShelf).toHaveBeenCalledExactlyOnceWith(2, {
+      rows: [{ rowId: 5, copyIds: [7] }],
+    })
+    expect(refused).toMatchObject({ ok: false })
+    expect(noRows).toMatchObject({ ok: false })
   })
 
   it('only suggests values of the known fields', async () => {

@@ -108,6 +108,8 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.postJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}/copies`, { copyIds }),
     takeOutOfShelf: (id, copyIds) =>
       http.postJson<ShelfDetail>(`/shelves/${id}/copies/removal`, { copyIds }),
+    arrangeShelf: (id, layout) => http.putJson<ShelfDetail>(`/shelves/${id}/layout`, layout),
+    organizeShelf: (id) => http.postJson<ShelfDetail>(`/shelves/${id}/organization`, {}),
     listWishes({ page, query, status, sort, size }) {
       const params = new URLSearchParams({ page: String(page), status, sort, size: String(size) })
       if (query.trim()) {

@@ -1,4 +1,4 @@
-import type { Shelf, ShelfDetail, ShelfRequest } from '@/types/shelf'
+import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
 
 import { backend } from './activeBackend'
 
@@ -36,4 +36,12 @@ export function placeInShelf(id: number, rowId: number, copyIds: number[]): Prom
 
 export function takeOutOfShelf(id: number, copyIds: number[]): Promise<ShelfDetail> {
   return backend.takeOutOfShelf(id, copyIds)
+}
+
+export function arrangeShelf(id: number, layout: ShelfLayout): Promise<ShelfDetail> {
+  return backend.arrangeShelf(id, layout)
+}
+
+export function organizeShelf(id: number): Promise<ShelfDetail> {
+  return backend.organizeShelf(id)
 }
