@@ -1,7 +1,12 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { CoverTones } from '@/types/coverTones'
-import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
-import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
+import type {
+  Collection,
+  CollectionRequest,
+  CollectionPage,
+  CollectionSearch,
+} from '@/types/collection'
+import type { ShelfDetail, ShelfLayout, ShelfRequest, ShelfPage } from '@/types/shelf'
 import type {
   ChosenGroup,
   Copy,
@@ -48,7 +53,7 @@ export interface Backend {
   listLoanHistory(search: LoanHistorySearch): Promise<LoanedCopyPage>
   suggestRecipients(query: string): Promise<string[]>
   suggestValues(field: SuggestionField, query: string): Promise<string[]>
-  listCollections(query: string, sort: CollectionSort): Promise<Collection[]>
+  listCollections(search: CollectionSearch): Promise<CollectionPage>
   getCollection(id: number): Promise<Collection>
   createCollection(request: CollectionRequest): Promise<Collection>
   updateCollection(id: number, request: CollectionRequest): Promise<Collection>
@@ -56,7 +61,7 @@ export interface Backend {
   deleteCollection(id: number): Promise<void>
   addToCollection(id: number, copyIds: number[]): Promise<Collection>
   removeFromCollection(id: number, copyIds: number[]): Promise<Collection>
-  listShelves(): Promise<Shelf[]>
+  listShelves(page: number, size: number): Promise<ShelfPage>
   getShelf(id: number): Promise<ShelfDetail>
   createShelf(request: ShelfRequest): Promise<ShelfDetail>
   updateShelf(id: number, request: ShelfRequest): Promise<ShelfDetail>

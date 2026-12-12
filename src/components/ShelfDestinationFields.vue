@@ -1,20 +1,29 @@
 <script setup lang="ts">
 import { rowLabel } from '@/composables/shelfLabels'
-import type { Shelf, ShelfRow } from '@/types/shelf'
+import type { Named } from '@/composables/useGrowingOptions'
+import type { ShelfRow } from '@/types/shelf'
+
+import GrowingSelect from './GrowingSelect.vue'
 
 /** The two selects that say on which level of which shelf the books go. */
 const shelfId = defineModel<number | null>('shelfId', { required: true })
 const rowId = defineModel<number | null>('rowId', { required: true })
-defineProps<{ shelves: Shelf[]; rows: ShelfRow[] }>()
+defineProps<{ shelves: Named[]; hasMoreShelves: boolean; rows: ShelfRow[] }>()
+const emit = defineEmits<{ moreShelves: [] }>()
 </script>
 
 <template>
   <div class="destination">
     <div class="field">
       <label for="place-shelf">Estante</label>
-      <select id="place-shelf" v-model="shelfId">
-        <option v-for="shelf in shelves" :key="shelf.id" :value="shelf.id">{{ shelf.name }}</option>
-      </select>
+      <GrowingSelect
+        id="place-shelf"
+        v-model="shelfId"
+        :options="shelves"
+        :has-more="hasMoreShelves"
+        more-label="Mais estantes…"
+        @more="emit('moreShelves')"
+      />
     </div>
     <div class="field">
       <label for="place-row">Prateleira</label>

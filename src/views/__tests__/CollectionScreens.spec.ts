@@ -46,6 +46,12 @@ function stubBackend(answer: Answer) {
   return fetchMock
 }
 
+const collectionPage = (...items: object[]) => ({
+  items,
+  totalElements: items.length,
+  totalPages: items.length ? 1 : 0,
+})
+
 let unmount = () => {}
 
 async function open(address: string) {
@@ -77,7 +83,7 @@ afterEach(() => {
 describe('Coleções', () => {
   it('shows each collection with its count and an empty one as such', async () => {
     const empty = { ...TERROR, id: 4, name: 'Próximas', copyCount: 0, preview: [] }
-    stubBackend(() => [TERROR, empty])
+    stubBackend(() => collectionPage(TERROR, empty))
 
     const { wrapper } = await open('/colecoes')
 
@@ -86,11 +92,28 @@ describe('Coleções', () => {
     expect(wrapper.text()).toContain('Ainda sem exemplares')
   })
 
+  it('shows the collections one page at a time', async () => {
+    const fetchMock = stubBackend((path) => ({
+      ...collectionPage(path.includes('page=1') ? { ...TERROR, id: 4, name: 'Zumbis' } : TERROR),
+      totalElements: 25,
+      totalPages: 2,
+    }))
+    const { wrapper, click } = await open('/colecoes')
+    expect(wrapper.text()).toContain('Mostrando 1–24 de 25 coleções')
+
+    await click('Próxima')
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/collections?sort=NAME&page=1&size=24', {
+      method: 'GET',
+    })
+    expect(wrapper.text()).toContain('Zumbis')
+  })
+
   it('creates a collection and opens it', async () => {
     const fetchMock = stubBackend((path, method) => {
       if (method === 'POST') return TERROR
       if (path.startsWith('/api/copies')) return page([])
-      return path.startsWith('/api/collections?') ? [] : TERROR
+      return path.startsWith('/api/collections?') ? collectionPage() : TERROR
     })
     const { wrapper, click, submit, currentPath } = await open('/colecoes')
 
@@ -104,7 +127,9 @@ describe('Coleções', () => {
   })
 
   it('deletes a collection only after the confirmation', async () => {
-    const fetchMock = stubBackend((_path, method) => (method === 'DELETE' ? null : [TERROR]))
+    const fetchMock = stubBackend((_path, method) =>
+      method === 'DELETE' ? null : collectionPage(TERROR),
+    )
     const { click, submit } = await open('/colecoes')
 
     await click('…')
@@ -191,7 +216,7 @@ describe('Coleções do exemplar', () => {
   it('saves the marked collections together with the new copy', async () => {
     const fetchMock = stubBackend((path, method) => {
       if (method === 'POST') return { title: 'Duna' }
-      if (path.startsWith('/api/collections')) return [TERROR]
+      if (path.startsWith('/api/collections')) return collectionPage(TERROR)
       return page([])
     })
     const { wrapper, submit } = await open('/adicionar')

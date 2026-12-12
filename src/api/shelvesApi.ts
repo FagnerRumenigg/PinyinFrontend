@@ -1,9 +1,11 @@
-import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
+import type { ShelfDetail, ShelfLayout, ShelfRequest, ShelfPage } from '@/types/shelf'
 
 import { backend } from './activeBackend'
 
-export function listShelves(): Promise<Shelf[]> {
-  return backend.listShelves()
+export const SHELF_PAGE_SIZE = 24
+
+export function listShelves(page = 0): Promise<ShelfPage> {
+  return backend.listShelves(page, SHELF_PAGE_SIZE)
 }
 
 export function getShelf(id: number): Promise<ShelfDetail> {

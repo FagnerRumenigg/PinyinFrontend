@@ -60,7 +60,11 @@ function stubService(answers: Record<string, Answer>) {
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     const request = `${init?.method ?? 'GET'} ${path.replace('/api', '')}`
     calls.push({ request, init })
-    return answers[request]?.() ?? new Response('[]')
+    // Lists that a test does not care about are empty, and collections come in pages
+    const empty = path.startsWith('/api/collections')
+      ? '{"items":[],"totalElements":0,"totalPages":0}'
+      : '[]'
+    return answers[request]?.() ?? new Response(empty)
   })
   return calls
 }

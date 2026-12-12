@@ -22,10 +22,8 @@ const route = useRoute()
 const router = useRouter()
 const { notify } = useNotice()
 
-const { shelves, shelf, shelfId, rowId, loadError, start } = useShelfDestination(
-  Number(route.query.estante) || null,
-  Number(route.query.prateleira) || null,
-)
+const { shelves, hasMoreShelves, moreShelves, shelf, shelfId, rowId, loadError, start } =
+  useShelfDestination(Number(route.query.estante) || null, Number(route.query.prateleira) || null)
 
 const onlyUnplaced = ref(true)
 const searched = ref('')
@@ -82,6 +80,8 @@ start()
     <ShelfDestinationFields
       v-model:shelf-id="shelfId"
       v-model:row-id="rowId"
+      :has-more-shelves="hasMoreShelves"
+      @more-shelves="moreShelves"
       :shelves="shelves"
       :rows="shelf?.rows ?? []"
     />

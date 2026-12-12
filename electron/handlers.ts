@@ -4,7 +4,7 @@ import type { Reply } from '@/types/desktop'
 
 import {
   collectionRequest,
-  collectionSort,
+  collectionSearch,
   colors,
   copyRequest,
   coverImage,
@@ -65,9 +65,7 @@ export function createHandlers(backend: Backend): Handlers {
     suggestValues: replying(([field, query]) =>
       backend.suggestValues(suggestionField(field), text(query)),
     ),
-    listCollections: replying(([query, sort]) =>
-      backend.listCollections(text(query), collectionSort(sort)),
-    ),
+    listCollections: replying(([search]) => backend.listCollections(collectionSearch(search))),
     getCollection: replying(([collectionId]) => backend.getCollection(id(collectionId))),
     createCollection: replying(([request]) => backend.createCollection(collectionRequest(request))),
     updateCollection: replying(([collectionId, request]) =>
@@ -80,7 +78,7 @@ export function createHandlers(backend: Backend): Handlers {
     removeFromCollection: replying(([collectionId, copyIds]) =>
       backend.removeFromCollection(id(collectionId), ids(copyIds)),
     ),
-    listShelves: replying(() => backend.listShelves()),
+    listShelves: replying(([page, size]) => backend.listShelves(pageNumber(page), id(size))),
     getShelf: replying(([shelfId]) => backend.getShelf(id(shelfId))),
     createShelf: replying(([request]) => backend.createShelf(shelfRequest(request))),
     updateShelf: replying(([shelfId, request]) =>

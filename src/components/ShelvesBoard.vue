@@ -1,34 +1,43 @@
 <script setup lang="ts">
-import { onMounted, ref, useTemplateRef } from 'vue'
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
-import { getShelf, listShelves } from '@/api/shelvesApi'
+import { ApiError } from '@/api/ApiError'
+import { listCopies, listSelectionIds } from '@/api/copiesApi'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import { pendingCopy } from '@/composables/copyMoments'
+import { holdScreen } from '@/composables/motion'
 import { focusedShelfId } from '@/composables/shelvesFocus'
 import { useBookFace, type BookFace } from '@/composables/useBookFace'
-import { useCopies } from '@/composables/useCopies'
-import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
+import { useNumberedPages } from '@/composables/useNumberedPages'
+import { useShelfSlides } from '@/composables/useShelfSlides'
 import { useSlideDrag } from '@/composables/useSlideDrag'
 import type { ShelfDetail } from '@/types/shelf'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
 import BookShelf from './BookShelf.vue'
+import ListPagination from './ListPagination.vue'
 import LoadFailure from './LoadFailure.vue'
 import OptionToggle from './OptionToggle.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfFurniture from './ShelfFurniture.vue'
 
+const LOOSE_PAGE_SIZE = 24
+
 /** The library as furniture: one slide per shelf, then the books that are on none. */
 const emit = defineEmits<{ libraryChanged: [] }>()
 const { notify } = useNotice()
+const { shelves, opened, errorMessage, start, open, find, reload, replace } = useShelfSlides()
 const {
-  value: shelves,
-  errorMessage,
-  load,
-} = useLoaded(async () => Promise.all((await listShelves()).map(({ id }) => getShelf(id))))
-const loose = useCopies()
+  items: looseCopies,
+  total: looseTotal,
+  totalPages: loosePages,
+  page: loosePage,
+  show: showLoosePage,
+} = useNumberedPages((index) =>
+  listCopies(index, '', { sort: 'TITLE', size: LOOSE_PAGE_SIZE, unplaced: true }),
+)
 const face = useBookFace()
 const FACES = [
   { value: 'cover', label: 'De frente', icon: 'book' },
@@ -41,26 +50,37 @@ const current = ref(0)
 const isCreating = ref(false)
 const { isDragging, begin } = useSlideDrag(track, goTo)
 
-const slideCount = () => (shelves.value?.length ?? 0) + 1
+const shelfCount = () => shelves.value?.length ?? 0
+const slideCount = () => shelfCount() + 1
+const detailOf = (id: number | undefined) => (id === undefined ? undefined : opened.value.get(id))
 
 /** Which slide is up; its shelf is the one to show when coming back to the library. */
-function setCurrent(index: number) {
+async function setCurrent(index: number) {
   current.value = index
   focusedShelfId.value = shelves.value?.[index]?.id ?? null
+  await open(index)
+  if (current.value === index) {
+    focusedShelfId.value = shelves.value?.[index]?.id ?? null
+  }
 }
 
 function goTo(index: number) {
   const element = track.value
   const target = Math.min(Math.max(index, 0), slideCount() - 1)
-  setCurrent(target)
+  void setCurrent(target)
   element?.scrollTo?.({ left: target * element.clientWidth, behavior: 'smooth' })
 }
 
 function follow() {
   const element = track.value
-  if (element?.clientWidth) {
-    setCurrent(Math.round(element.scrollLeft / element.clientWidth))
+  if (!element?.clientWidth) {
+    return
   }
+  const position = element.scrollLeft / element.clientWidth
+  void setCurrent(Math.round(position))
+  // Between two slides, both are on the screen
+  void open(Math.floor(position))
+  void open(Math.ceil(position))
 }
 
 function slideKey(event: KeyboardEvent) {
@@ -70,77 +90,89 @@ function slideKey(event: KeyboardEvent) {
   }
 }
 
-function replace(changed: ShelfDetail) {
-  shelves.value = shelves.value?.map((shelf) => (shelf.id === changed.id ? changed : shelf)) ?? null
-  focusedShelfId.value = changed.id
-  reloadLoose()
+async function reloadLoose() {
+  await showLoosePage(loosePage.value)
+  // The last books of a page may have left it
+  if (!looseCopies.value.length && loosePage.value > 1) {
+    await showLoosePage(Math.max(loosePages.value, 1))
+  }
 }
 
-function reloadLoose() {
-  return loose.load('', { listing: { sort: 'TITLE', size: 24, unplaced: true } })
+function change(changed: ShelfDetail) {
+  replace(changed)
+  focusedShelfId.value = changed.id
+  void reloadLoose()
 }
 
 async function reloadAll() {
   emit('libraryChanged')
-  await Promise.all([load(), reloadLoose()])
+  await Promise.all([reload(current.value), reloadLoose()])
 }
 
 async function deleted(name: string) {
   notify(`A estante “${name}” foi excluída.`)
   await reloadAll()
+  await nextTick()
   goTo(Math.min(current.value, slideCount() - 1))
 }
 
 async function created(shelf: ShelfDetail) {
   isCreating.value = false
   focusedShelfId.value = shelf.id
-  await load()
-  goTo(shelves.value?.findIndex(({ id }) => id === shelf.id) ?? 0)
-}
-
-function isShelved(copyId: number): boolean {
-  return !!shelves.value?.some((shelf) =>
-    shelf.rows.some((row) => row.copies.some((copy) => copy.id === copyId)),
-  )
-}
-
-/** The books on no shelf come one page at a time: more are loaded until this one shows up. */
-async function loadUpTo(copyId: number) {
-  while (loose.hasMore.value && !loose.copies.value.some((copy) => copy.id === copyId)) {
-    const loaded = loose.copies.value.length
-    await loose.loadMore()
-    if (loose.copies.value.length === loaded) {
-      return
-    }
-  }
+  await start()
+  const index = await find(shelf.id)
+  await nextTick()
+  goTo(Math.max(index, 0))
 }
 
 /** Shows a slide at once, without going through the others. */
-function showSlide(index: number) {
-  const element = track.value
+async function showSlide(index: number) {
   current.value = index
+  await open(index)
+  await nextTick()
+  const element = track.value
   element?.scrollTo?.({ left: index * element.clientWidth })
 }
 
-onMounted(async () => {
+async function isLoose(copyId: number): Promise<boolean> {
+  try {
+    return (await listSelectionIds('', { unplaced: true }, null)).includes(copyId)
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw error
+    }
+    return false
+  }
+}
+
+/** The books on no shelf come one page at a time: the pages are turned until this one shows up. */
+async function turnUpTo(copyId: number) {
+  const isShown = () => looseCopies.value.some((copy) => copy.id === copyId)
+  for (let number = 2; !isShown() && number <= loosePages.value; number += 1) {
+    await showLoosePage(number)
+  }
+}
+
+async function openBoard() {
   // Asked before the books are on the screen, where each one uses its own moment up
   const newcomer = pendingCopy('arrived')
-  await Promise.all([load(), reloadLoose()])
-  if (newcomer !== null && shelves.value && !isShelved(newcomer)) {
-    await loadUpTo(newcomer)
-    showSlide(shelves.value.length)
+  await Promise.all([start(), showLoosePage(1)])
+  if (newcomer !== null && shelfCount() && (await isLoose(newcomer))) {
+    await turnUpTo(newcomer)
+    await showSlide(shelfCount())
     return
   }
-  const index = shelves.value?.findIndex(({ id }) => id === focusedShelfId.value) ?? -1
-  if (index > 0) {
-    showSlide(index)
-  }
-})
+  const focused = focusedShelfId.value
+  const index = focused === null ? -1 : await find(focused)
+  await showSlide(Math.max(index, 0))
+}
+
+onMounted(() => holdScreen(openBoard()))
 </script>
 
 <template>
   <div class="board">
-    <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
+    <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="reload(current)" />
     <p v-else-if="!shelves" role="status">Carregando…</p>
     <template v-else>
       <div class="bar">
@@ -148,11 +180,11 @@ onMounted(async () => {
         <nav v-else class="dots" aria-label="Estantes">
           <button
             v-for="(shelf, index) in shelves"
-            :key="shelf.id"
+            :key="index"
             type="button"
             class="dot"
             :aria-current="current === index"
-            :aria-label="`Ir para a estante ${shelf.name}`"
+            :aria-label="`Ir para a estante ${shelf?.name ?? index + 1}`"
             @click="goTo(index)"
           />
           <button
@@ -180,35 +212,37 @@ onMounted(async () => {
         @keydown="slideKey"
         @pointerdown="begin"
       >
-        <div v-for="shelf in shelves" :key="shelf.id" class="slide">
+        <div v-for="(shelf, index) in shelves" :key="shelf?.id ?? `place-${index}`" class="slide">
           <ShelfFurniture
-            :shelf="shelf"
+            v-if="detailOf(shelf?.id)"
+            :shelf="detailOf(shelf?.id)!"
             :face="face"
-            @changed="replace"
+            @changed="change"
             @reload="reloadAll"
             @deleted="deleted"
           />
+          <p v-else role="status">Carregando…</p>
         </div>
         <div class="slide">
           <section aria-label="Livros sem estante">
             <h2>Sem estante</h2>
-            <p>{{ copyCountLabel(loose.total.value) }}</p>
+            <p>{{ copyCountLabel(looseTotal) }}</p>
             <RouterLink
-              v-if="shelves.length && loose.total.value"
+              v-if="shelves.length && looseTotal"
               :to="{ name: 'shelf-place' }"
               class="button primary place"
             >
               Colocar em uma estante
             </RouterLink>
-            <BookShelf v-if="loose.copies.value.length" :copies="loose.copies.value" />
-            <button
-              v-if="loose.hasMore.value"
-              type="button"
-              class="button"
-              @click="loose.loadMore()"
-            >
-              Carregar mais
-            </button>
+            <BookShelf v-if="looseCopies.length" :copies="looseCopies" />
+            <ListPagination
+              v-if="loosePages > 1"
+              :page="loosePage"
+              :total-pages="loosePages"
+              :page-size="LOOSE_PAGE_SIZE"
+              :total="looseTotal"
+              @go="showLoosePage"
+            />
           </section>
         </div>
       </div>

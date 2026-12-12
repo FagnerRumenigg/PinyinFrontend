@@ -25,7 +25,7 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     listLoanHistory: async (search) => unwrap(await bridge.listLoanHistory(plain(search))),
     suggestRecipients: async (query) => unwrap(await bridge.suggestRecipients(query)),
     suggestValues: async (field, query) => unwrap(await bridge.suggestValues(field, query)),
-    listCollections: async (query, sort) => unwrap(await bridge.listCollections(query, sort)),
+    listCollections: async (search) => unwrap(await bridge.listCollections(plain(search))),
     getCollection: async (id) => unwrap(await bridge.getCollection(id)),
     createCollection: async (request) => unwrap(await bridge.createCollection(plain(request))),
     updateCollection: async (id, request) =>
@@ -35,7 +35,7 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
       unwrap(await bridge.addToCollection(id, plain(copyIds))),
     removeFromCollection: async (id, copyIds) =>
       unwrap(await bridge.removeFromCollection(id, plain(copyIds))),
-    listShelves: async () => unwrap(await bridge.listShelves()),
+    listShelves: async (page, size) => unwrap(await bridge.listShelves(page, size)),
     getShelf: async (id) => unwrap(await bridge.getShelf(id)),
     createShelf: async (request) => unwrap(await bridge.createShelf(plain(request))),
     updateShelf: async (id, request) => unwrap(await bridge.updateShelf(id, plain(request))),

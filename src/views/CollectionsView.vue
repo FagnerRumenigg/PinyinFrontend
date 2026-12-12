@@ -7,9 +7,10 @@ import AppIcon from '@/components/AppIcon.vue'
 import CollectionCard from '@/components/CollectionCard.vue'
 import CollectionDialog from '@/components/CollectionDialog.vue'
 import DeleteCollectionDialog from '@/components/DeleteCollectionDialog.vue'
+import ListPagination from '@/components/ListPagination.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
-import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
+import { useNumberedPages } from '@/composables/useNumberedPages'
 import { useTypedTerm } from '@/composables/useTypedTerm'
 import type { Collection, CollectionSort } from '@/types/collection'
 
@@ -19,19 +20,27 @@ const SORT_OPTIONS: { value: CollectionSort; label: string }[] = [
   { value: 'NEWEST', label: 'Criadas recentemente' },
 ]
 
+const PAGE_SIZE = 24
+
 const router = useRouter()
 const { notify } = useNotice()
 const sort = ref<CollectionSort>('NAME')
 const searched = ref('')
 const { term, searchAfterPause } = useTypedTerm((typed) => {
   searched.value = typed.trim()
-  load()
+  show(1)
 })
 const {
-  value: collections,
+  items: collections,
+  total,
+  totalPages,
+  isLoading,
   errorMessage,
-  load,
-} = useLoaded(() => listCollections(searched.value, sort.value))
+  page,
+  show,
+} = useNumberedPages((index) =>
+  listCollections({ query: searched.value, sort: sort.value, page: index, size: PAGE_SIZE }),
+)
 
 const isCreating = ref(false)
 const edited = shallowRef<Collection | null>(null)
@@ -44,17 +53,21 @@ function openCreated(collection: Collection) {
 
 async function finishEdit() {
   edited.value = null
-  await load()
+  await show(page.value)
 }
 
 async function finishDelete() {
   const name = deleted.value?.name
   deleted.value = null
   notify(`A coleção “${name}” foi excluída.`)
-  await load()
+  await show(page.value)
+  // The deleted one may have been the last of its page
+  if (!collections.value.length && page.value > 1) {
+    await show(page.value - 1)
+  }
 }
 
-load()
+show(1)
 </script>
 
 <template>
@@ -83,7 +96,7 @@ load()
       </div>
       <div class="field">
         <label for="collection-order" class="visually-hidden">Ordenar por</label>
-        <select id="collection-order" v-model="sort" @change="load">
+        <select id="collection-order" v-model="sort" @change="show(1)">
           <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
             {{ option.label }}
           </option>
@@ -91,8 +104,8 @@ load()
       </div>
     </div>
 
-    <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
-    <p v-else-if="!collections" role="status">Carregando…</p>
+    <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="show(page)" />
+    <p v-else-if="isLoading && !collections.length" role="status">Carregando…</p>
     <p v-else-if="!collections.length" class="card" role="status">
       {{
         searched
@@ -109,6 +122,16 @@ load()
         @delete="deleted = collection"
       />
     </ul>
+
+    <ListPagination
+      v-if="totalPages > 1"
+      :page="page"
+      :total-pages="totalPages"
+      :page-size="PAGE_SIZE"
+      :total="total"
+      noun="coleções"
+      @go="show"
+    />
 
     <p class="footnote">Um exemplar pode participar de várias coleções.</p>
 

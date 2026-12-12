@@ -1,9 +1,14 @@
-import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
+import type {
+  Collection,
+  CollectionRequest,
+  CollectionPage,
+  CollectionSearch,
+} from '@/types/collection'
 
 import { backend } from './activeBackend'
 
-export function listCollections(query = '', sort: CollectionSort = 'NAME'): Promise<Collection[]> {
-  return backend.listCollections(query, sort)
+export function listCollections(search: CollectionSearch = {}): Promise<CollectionPage> {
+  return backend.listCollections(search)
 }
 
 export function getCollection(id: number): Promise<Collection> {

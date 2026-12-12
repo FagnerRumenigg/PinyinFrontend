@@ -23,7 +23,9 @@ function stubBackend(wishes: Wish[] = [WISH]) {
     const path = String(input)
     const method = init?.method ?? 'GET'
     if (method === 'DELETE') return new Response(null, { status: 204 })
-    if (/\/api\/(collections|suggestions)/.test(path)) return answer([])
+    if (path.includes('/api/suggestions')) return answer([])
+    if (path.includes('/api/collections'))
+      return answer({ items: [], totalElements: 0, totalPages: 0 })
     if (path.includes('/counts')) return answer({ pending: 3, fulfilled: 0, abandoned: 0 })
     if (path.includes('/acquisition')) return answer({ id: 9, title: 'Piranesi' })
     if (method !== 'GET' || /\/wishes\/\d+$/.test(path)) return answer(WISH)

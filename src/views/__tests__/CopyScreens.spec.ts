@@ -26,11 +26,15 @@ const COPY: Copy = {
   collections: [],
 }
 
+const NO_COLLECTIONS = '{"items":[],"totalElements":0,"totalPages":0}'
+
 /** Suggestions and collections of the fields are answered apart, so that they do not count as calls. */
 function stubFetch(fetchMock: typeof fetch) {
-  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
-    /^\/api\/(suggestions|collections)/.test(path) ? new Response('[]') : fetchMock(path, init),
-  )
+  vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+    if (path.startsWith('/api/suggestions')) return new Response('[]')
+    if (path.startsWith('/api/collections')) return new Response(NO_COLLECTIONS)
+    return fetchMock(path, init)
+  })
 }
 
 function respondWith(body: object, status = 200) {

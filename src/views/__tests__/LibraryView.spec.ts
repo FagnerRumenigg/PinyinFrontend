@@ -11,7 +11,9 @@ import LibraryView from '../LibraryView.vue'
 function stubFetch(fetchMock: typeof fetch) {
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
     path.startsWith('/api/collections')
-      ? new Response(JSON.stringify([{ id: 3, name: 'Terror' }]))
+      ? new Response(
+          JSON.stringify({ items: [{ id: 3, name: 'Terror' }], totalElements: 1, totalPages: 1 }),
+        )
       : fetchMock(path, init),
   )
 }
@@ -218,7 +220,7 @@ describe('LibraryView', () => {
       // The furniture of the shelf mode asks for the shelves, of which there is none
       stubFetch(async (path) =>
         String(path).startsWith('/api/shelves')
-          ? new Response('[]')
+          ? new Response('{"items":[],"totalElements":0,"totalPages":0}')
           : new Response(page([copy(1, 'Duna')])),
       )
       const wrapper = await openLibrary()

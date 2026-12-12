@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/ApiError'
 import type { CoverImage, CoverType } from '@/types/catalog'
-import type { CollectionRequest, CollectionSort } from '@/types/collection'
+import type { CollectionRequest, CollectionSort, CollectionSearch } from '@/types/collection'
 import type {
   ChosenGroup,
   CopyRequest,
@@ -113,8 +113,18 @@ export function ids(value: unknown): number[] {
   return Array.isArray(value) ? value.map(id) : reject()
 }
 
-export function collectionSort(value: unknown): CollectionSort {
-  return COLLECTION_SORTS.includes(value) ? (value as CollectionSort) : reject()
+export function collectionSearch(value: unknown): CollectionSearch {
+  const { query, sort, ids: chosen, page, size } = record(value)
+  if (sort !== undefined && !COLLECTION_SORTS.includes(sort)) {
+    return reject()
+  }
+  return {
+    ...(query !== undefined && { query: text(query) }),
+    ...(sort !== undefined && { sort: sort as CollectionSort }),
+    ...(chosen !== undefined && { ids: ids(chosen) }),
+    ...(page !== undefined && { page: pageNumber(page) }),
+    ...(size !== undefined && { size: id(size) }),
+  }
 }
 
 export function collectionRequest(value: unknown): CollectionRequest {

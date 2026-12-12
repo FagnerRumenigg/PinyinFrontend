@@ -1,6 +1,6 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
-import type { Collection } from '@/types/collection'
-import type { Shelf, ShelfDetail } from '@/types/shelf'
+import type { Collection, CollectionPage } from '@/types/collection'
+import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
@@ -87,12 +87,18 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.getJson<string[]>(`/loans/recipients?${new URLSearchParams({ query: query.trim() })}`),
     suggestValues: (field, query) =>
       http.getJson<string[]>(`/suggestions?${new URLSearchParams({ field, query: query.trim() })}`),
-    listCollections: (query, sort) => {
-      const params = new URLSearchParams({ sort })
+    listCollections: ({ query = '', sort = 'NAME', ids, page = 0, size }) => {
+      const params = new URLSearchParams({ sort, page: String(page) })
       if (query.trim()) {
         params.set('query', query.trim())
       }
-      return http.getJson<Collection[]>(`/collections?${params}`)
+      if (ids) {
+        params.set('ids', ids.join(','))
+      }
+      if (size) {
+        params.set('size', String(size))
+      }
+      return http.getJson<CollectionPage>(`/collections?${params}`)
     },
     getCollection: (id) => http.getJson<Collection>(`/collections/${id}`),
     createCollection: (request) => http.postJson<Collection>('/collections', request),
@@ -102,7 +108,7 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.postJson<Collection>(`/collections/${id}/copies`, { copyIds }),
     removeFromCollection: (id, copyIds) =>
       http.postJson<Collection>(`/collections/${id}/copies/removal`, { copyIds }),
-    listShelves: () => http.getJson<Shelf[]>('/shelves'),
+    listShelves: (page, size) => http.getJson<ShelfPage>(`/shelves?page=${page}&size=${size}`),
     getShelf: (id) => http.getJson<ShelfDetail>(`/shelves/${id}`),
     createShelf: (request) => http.postJson<ShelfDetail>('/shelves', request),
     updateShelf: (id, request) => http.putJson<ShelfDetail>(`/shelves/${id}`, request),
