@@ -171,14 +171,55 @@ a:focus-visible,
 
   /* A new book comes down and settles on its plank */
   .arriving a {
-    animation: arrive 0.3s 0.2s ease-out backwards;
+    animation: arrive 0.45s 0.3s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+  }
+
+  /* The other spines make room for the new one, that slides in between them */
+  .standing.arriving {
+    animation: make-room 0.35s 0.3s ease-out backwards;
+  }
+
+  .standing.arriving a {
+    animation: slide-in 0.5s 0.5s ease-out backwards;
+  }
+
+  /* A lying book falls on its pile */
+  .lying.arriving a {
+    animation: land 0.55s 0.3s ease-in backwards;
   }
 }
 
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(-36px);
+    transform: translateY(-60px);
+  }
+}
+
+@keyframes make-room {
+  from {
+    margin-right: -46px;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) rotate(10deg);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-90px) rotate(-4deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    transform: scale(1.04, 0.86);
   }
 }
 .lent {

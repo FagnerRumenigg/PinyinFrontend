@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
+import { rememberMoment, takeMoment } from '@/composables/copyMoments'
 import { routes } from '@/router'
 import type { CopyListItem, CopySummary } from '@/types/copy'
 import type { ShelfDetail } from '@/types/shelf'
@@ -282,6 +283,28 @@ describe('Estante da biblioteca', () => {
     expect(localStorage.getItem('shelfBookFace')).toBe('spine')
   })
 
+  it('opens on the books with no shelf, where a new one arrives', async () => {
+    rememberMoment(7, 'arrived')
+    stubLibrary([LIVING_ROOM], [listed(7, 'Akira')])
+
+    const { wrapper } = await open('/')
+
+    expect(
+      wrapper.get('[aria-label="Ir para os livros sem estante"]').attributes('aria-current'),
+    ).toBe('true')
+    expect(wrapper.find('[aria-label="Livros sem estante"] .arriving').exists()).toBe(true)
+  })
+
+  it('brings no book in when that animation is turned off', async () => {
+    localStorage.setItem('stillAnimations', 'arrival')
+    rememberMoment(7, 'arrived')
+    stubLibrary([LIVING_ROOM], [listed(7, 'Akira')])
+
+    const { wrapper } = await open('/')
+
+    expect(wrapper.find('.arriving').exists()).toBe(false)
+  })
+
   it('goes to the next shelf with the keyboard', async () => {
     stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
     const { wrapper } = await open('/')
@@ -459,6 +482,8 @@ describe('Menu do livro', () => {
     const [path, init] = posts(fetchMock)[0]!
     expect(path).toBe('/api/shelves/2/rows/21/copies')
     expect(JSON.parse(String(init?.body))).toEqual({ copyIds: [1] })
+    // Nobody showed it on the new level here: the moment is still to be used
+    expect(takeMoment(1, 'arrived')).toBe(true)
   })
 })
 

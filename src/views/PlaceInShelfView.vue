@@ -11,6 +11,7 @@ import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import ShelfDestinationFields from '@/components/ShelfDestinationFields.vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
+import { rememberMoment } from '@/composables/copyMoments'
 import { focusedShelfId } from '@/composables/shelvesFocus'
 import { useCopies } from '@/composables/useCopies'
 import { useEscapeKey } from '@/composables/useEscapeKey'
@@ -69,6 +70,7 @@ async function place() {
   const placed = await submit(selected.value)
   if (placed) {
     focusedShelfId.value = placed.id
+    selected.value.forEach((id) => rememberMoment(id, 'arrived'))
     await router.push(back)
     notify(`${copyCountLabel(count)} na estante “${placed.name}”.`)
   }
