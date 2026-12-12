@@ -163,6 +163,13 @@ export function usePhotoQueue() {
     current = key
   }
 
+  /** Books registered together, away from the review of one photo. */
+  function markAddedAll(keys: number[]) {
+    readings.value = readings.value.map((reading) =>
+      keys.includes(reading.key) ? { ...reading, status: 'added' as const } : reading,
+    )
+  }
+
   /** The person went on to something else */
   function forget() {
     current = null
@@ -178,5 +185,5 @@ export function usePhotoQueue() {
     return true
   }
 
-  return { readings, hasPending, read, retry, choose, pick, forget, markAdded }
+  return { readings, hasPending, read, retry, choose, pick, forget, markAdded, markAddedAll }
 }

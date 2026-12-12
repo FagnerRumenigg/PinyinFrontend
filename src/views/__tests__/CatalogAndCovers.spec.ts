@@ -61,13 +61,18 @@ const json =
   () =>
     new Response(JSON.stringify(body), { status })
 
-/** Answers by method and path; what is not listed is an empty list. */
+/** Answers by method and path, or by the start of it for the keys ending in "*"; the rest is an empty list. */
 function stubService(answers: Record<string, Answer>) {
   const calls: { request: string; init?: RequestInit }[] = []
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     const request = `${init?.method ?? 'GET'} ${path.replace('/api', '')}`
     calls.push({ request, init })
-    return answers[request]?.() ?? new Response('[]')
+    const answer =
+      answers[request] ??
+      Object.entries(answers).find(
+        ([key]) => key.endsWith('*') && request.startsWith(key.slice(0, -1)),
+      )?.[1]
+    return answer?.() ?? new Response('[]')
   })
   return calls
 }
@@ -289,6 +294,64 @@ describe('catalog and covers', () => {
     await wrapper.get('form.card').trigger('submit')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('checks the books read from the photos and registers them together', async () => {
+    const calls = stubService({
+      'GET /catalog/isbn/9788581050485': json(EDITION),
+      'GET /copies?*': json({ items: [] }),
+      'POST /copies': json(COPY, 201),
+      'PUT /copies/7/cover': () => new Response(null, { status: 204 }),
+    })
+    const { wrapper } = await open(AddCopyView, '/adicionar')
+    await readPhotos(
+      wrapper,
+      [{ by: 'barcode', isbn: EDITION.isbn }],
+      [{ by: 'title', title: 'Nisekoi', volume: null, spines: 3 }],
+    )
+
+    await press(wrapper, 'Conferir e cadastrar os 2 livros lidos')
+    const titles = wrapper.findAll<HTMLInputElement>('input[aria-label^="Título do livro"]')
+    expect(titles.map(({ element }) => element.value)).toEqual(['O iluminado', 'Nisekoi'])
+    const checks = wrapper.findAll<HTMLInputElement>('input[type="checkbox"]')
+    expect(checks.map(({ element }) => element.checked)).toEqual([true, false])
+
+    await checks[1]!.setValue(true)
+    expect(
+      wrapper.get<HTMLInputElement>('input[aria-label="Último volume do livro 2"]').element.value,
+    ).toBe('3')
+    await press(wrapper, 'Cadastrar 2 selecionados')
+
+    const saved = calls
+      .filter(({ request }) => request === 'POST /copies')
+      .map(({ init }) => JSON.parse(init!.body as string))
+    expect(
+      saved.map(({ title, volume, series, isbn }) => ({ title, volume, series, isbn })),
+    ).toEqual([
+      { title: 'O iluminado', volume: null, series: null, isbn: EDITION.isbn },
+      { title: 'Nisekoi', volume: 1, series: 'Nisekoi', isbn: null },
+      { title: 'Nisekoi', volume: 2, series: 'Nisekoi', isbn: null },
+      { title: 'Nisekoi', volume: 3, series: 'Nisekoi', isbn: null },
+    ])
+    expect(wrapper.text()).toContain('Cadastrado.')
+  })
+
+  it('does not select a book the library already has', async () => {
+    stubService({
+      'GET /catalog/isbn/9788581050485': json(EDITION),
+      'GET /copies?*': json({ items: [{ ...COPY, title: 'O Iluminado', lent: false }] }),
+    })
+    const { wrapper } = await open(AddCopyView, '/adicionar')
+    await readPhotos(
+      wrapper,
+      [{ by: 'barcode', isbn: EDITION.isbn }],
+      [{ by: 'title', title: 'Nisekoi', volume: null, spines: 1 }],
+    )
+
+    await press(wrapper, 'Conferir e cadastrar os 2 livros lidos')
+
+    expect(wrapper.text()).toContain('Já há «O Iluminado» na biblioteca.')
+    expect(wrapper.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(false)
   })
 
   it('takes the ISBN of a photo to the manual form when the catalog has no edition', async () => {

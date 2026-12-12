@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 import { dataUrl, PREVIEW_COLOR } from '@/composables/coverImage'
 import { PHOTO_ACCEPT } from '@/composables/photo'
@@ -8,7 +8,7 @@ import type { CatalogEdition } from '@/types/catalog'
 
 import BookCover from './BookCover.vue'
 
-defineProps<{ readings: PhotoReading[] }>()
+const props = defineProps<{ readings: PhotoReading[] }>()
 const emit = defineEmits<{
   choose: [files: File[]]
   review: [reading: PhotoReading]
@@ -17,9 +17,17 @@ const emit = defineEmits<{
   /** The edition is not in the catalog: the person fills it in */
   manual: [reading: PhotoReading]
   retry: [reading: PhotoReading]
+  /** Check and register the books of all the photos together */
+  batch: []
 }>()
 
 const input = useTemplateRef('input')
+
+const isReading = computed(() => props.readings.some(({ status }) => status === 'reading'))
+const registrable = computed(
+  () =>
+    props.readings.filter(({ status }) => ['found', 'choosing', 'missing'].includes(status)).length,
+)
 
 /** What was read as the title, with the volume and how many spines said it. */
 function readTitle({ title, volume, spines }: PhotoReading): string {
@@ -68,6 +76,15 @@ function choose(event: Event) {
       Fotografe a contracapa, com o código de barras ou o ISBN, ou a capa. Dá para escolher várias
       fotos de uma vez.
     </p>
+
+    <button
+      v-if="registrable > 1 && !isReading"
+      type="button"
+      class="button primary batch"
+      @click="emit('batch')"
+    >
+      Conferir e cadastrar os {{ registrable }} livros lidos
+    </button>
 
     <ul v-if="readings.length" aria-label="Fotos lidas" aria-live="polite">
       <li v-for="reading in readings" :key="reading.key">
@@ -163,6 +180,10 @@ function choose(event: Event) {
 </template>
 
 <style scoped>
+.batch {
+  margin-top: 16px;
+}
+
 ul {
   margin-top: 16px;
   list-style: none;

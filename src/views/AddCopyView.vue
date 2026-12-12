@@ -3,6 +3,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { createCopy } from '@/api/copiesApi'
+import BatchRegistration from '@/components/BatchRegistration.vue'
 import BookPhotos from '@/components/BookPhotos.vue'
 import CatalogSearch from '@/components/CatalogSearch.vue'
 import CopyForm from '@/components/CopyForm.vue'
@@ -34,6 +35,7 @@ const reviewCover = shallowRef<CoverImage | null>(null)
 const hasOpenedCatalog = ref(false)
 const searchNumber = ref(0)
 const photos = usePhotoQueue()
+const isBatchOpen = ref(false)
 
 const draft = computed(() => (edition.value ? reviewDraft.value : manualDraft.value))
 const cover = computed(() => (edition.value ? reviewCover.value : manualCover.value))
@@ -102,6 +104,11 @@ function showPhotos(addedTitle: string) {
   openCatalog()
   edition.value = null
   savedTitle.value = addedTitle
+}
+
+function registerBatch(keys: number[]) {
+  photos.markAddedAll(keys)
+  notify(keys.length === 1 ? '1 livro cadastrado.' : `${keys.length} livros cadastrados.`)
 }
 
 function backToResults() {
@@ -207,20 +214,28 @@ async function addAndStartAnother() {
 
   <p v-if="savedTitle" class="card saved" role="status">“{{ savedTitle }}” foi adicionado.</p>
 
+  <BatchRegistration
+    v-if="isBatchOpen"
+    :readings="photos.readings.value"
+    @registered="registerBatch"
+    @back="isBatchOpen = false"
+  />
+
   <BookPhotos
     v-if="hasOpenedCatalog"
-    v-show="tab === 'catalog' && !edition"
+    v-show="tab === 'catalog' && !edition && !isBatchOpen"
     :readings="photos.readings.value"
     @choose="photos.read"
     @review="reviewFromPhoto"
     @pick="pickFromPhoto"
     @manual="typeFromPhoto"
     @retry="(reading) => photos.retry(reading.key)"
+    @batch="isBatchOpen = true"
   />
 
   <CatalogSearch
     v-if="hasOpenedCatalog"
-    v-show="tab === 'catalog' && !edition"
+    v-show="tab === 'catalog' && !edition && !isBatchOpen"
     :key="searchNumber"
     @select="reviewFromSearch"
     @manual="typeInstead"
