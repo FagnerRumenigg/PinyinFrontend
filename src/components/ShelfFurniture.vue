@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
 import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
 import type { BookFace } from '@/composables/useBookFace'
+import { useEdgeScroll } from '@/composables/useEdgeScroll'
 import { useNotice } from '@/composables/useNotice'
 import { useShelfArrangement } from '@/composables/useShelfArrangement'
 import { copyCountLabel } from '@/composables/collectionLabels'
@@ -53,6 +54,8 @@ async function arrange(action: () => Promise<ShelfDetail>) {
 }
 
 const { draggedId, dropAt, step, setPileStart } = useShelfArrangement(() => props.shelf, arrange)
+
+useEdgeScroll(() => draggedId.value !== null)
 
 /** The first book of a level already begins a pile, with nothing to join on its left. */
 function openMenu(row: ShelfRow, copy: CopySummary, x: number, y: number) {

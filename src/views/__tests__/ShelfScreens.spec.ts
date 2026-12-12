@@ -239,6 +239,26 @@ describe('Estante da biblioteca', () => {
     })
   })
 
+  it('scrolls the page along with a book dragged to the border of the window', async () => {
+    stubLibrary([LIVING_ROOM])
+    const scrollBy = vi.fn<(x: number, y: number) => void>()
+    vi.stubGlobal('scrollBy', scrollBy)
+    const { wrapper } = await open('/')
+    const dragOver = (clientY: number) =>
+      window.dispatchEvent(new MouseEvent('dragover', { clientY }))
+
+    dragOver(window.innerHeight)
+    expect(scrollBy).not.toHaveBeenCalled()
+
+    await wrapper.get('[data-copy-id="1"]').trigger('dragstart')
+    dragOver(window.innerHeight / 2)
+    expect(scrollBy).not.toHaveBeenCalled()
+    dragOver(window.innerHeight)
+    expect(scrollBy.mock.lastCall![1]).toBeGreaterThan(0)
+    dragOver(0)
+    expect(scrollBy.mock.lastCall![1]).toBeLessThan(0)
+  })
+
   it('organizes the shelf only after the confirmation', async () => {
     const fetchMock = stubLibrary([LIVING_ROOM])
     const { wrapper, click, submit } = await open('/')
