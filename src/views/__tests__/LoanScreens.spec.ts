@@ -122,6 +122,20 @@ describe('CopyDetailsView of a lent copy', () => {
 
     expect(sentBy(fetchMock).body).toMatchObject({ loanOutcome: 'NOT_RETURNED' })
   })
+
+  it('stamps the cover while the copy is lent', async () => {
+    respond(() => ({ ...COPY, loan: LOAN }))
+    const { wrapper } = await open('/exemplar/7')
+
+    expect(wrapper.get('.rubber-stamp').text()).toBe('Emprestado')
+  })
+
+  it('leaves the cover of a copy at home without a stamp', async () => {
+    respond(() => COPY)
+    const { wrapper } = await open('/exemplar/7')
+
+    expect(wrapper.find('.rubber-stamp').exists()).toBe(false)
+  })
 })
 
 describe('LoansView', () => {

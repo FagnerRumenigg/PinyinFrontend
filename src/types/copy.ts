@@ -22,6 +22,24 @@ export interface Listing {
   unplaced?: boolean
 }
 
+/** Which copies can be marked at once, besides the search */
+export type SelectionFilter = Pick<Listing, 'collectionId' | 'excludedCollectionId' | 'unplaced'>
+
+/** A series or an author, with how many copies are of it */
+export interface SelectionGroup {
+  name: string
+  count: number
+}
+
+export interface SelectionSummary {
+  total: number
+  series: SelectionGroup[]
+  authors: SelectionGroup[]
+}
+
+/** Only the copies of a series, or only the ones of an author */
+export type ChosenGroup = { series: string } | { author: string }
+
 export interface CopySummary {
   id: number
   title: string

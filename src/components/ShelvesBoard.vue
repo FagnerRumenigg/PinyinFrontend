@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import { getShelf, listShelves } from '@/api/shelvesApi'
 import { copyCountLabel } from '@/composables/collectionLabels'
+import { pendingCopy } from '@/composables/copyMoments'
 import { focusedShelfId } from '@/composables/shelvesFocus'
 import { useBookFace, type BookFace } from '@/composables/useBookFace'
 import { useCopies } from '@/composables/useCopies'
@@ -42,17 +43,23 @@ const { isDragging, begin } = useSlideDrag(track, goTo)
 
 const slideCount = () => (shelves.value?.length ?? 0) + 1
 
+/** Which slide is up; its shelf is the one to show when coming back to the library. */
+function setCurrent(index: number) {
+  current.value = index
+  focusedShelfId.value = shelves.value?.[index]?.id ?? null
+}
+
 function goTo(index: number) {
   const element = track.value
   const target = Math.min(Math.max(index, 0), slideCount() - 1)
-  current.value = target
+  setCurrent(target)
   element?.scrollTo?.({ left: target * element.clientWidth, behavior: 'smooth' })
 }
 
 function follow() {
   const element = track.value
   if (element?.clientWidth) {
-    current.value = Math.round(element.scrollLeft / element.clientWidth)
+    setCurrent(Math.round(element.scrollLeft / element.clientWidth))
   }
 }
 
@@ -91,13 +98,42 @@ async function created(shelf: ShelfDetail) {
   goTo(shelves.value?.findIndex(({ id }) => id === shelf.id) ?? 0)
 }
 
+function isShelved(copyId: number): boolean {
+  return !!shelves.value?.some((shelf) =>
+    shelf.rows.some((row) => row.copies.some((copy) => copy.id === copyId)),
+  )
+}
+
+/** The books on no shelf come one page at a time: more are loaded until this one shows up. */
+async function loadUpTo(copyId: number) {
+  while (loose.hasMore.value && !loose.copies.value.some((copy) => copy.id === copyId)) {
+    const loaded = loose.copies.value.length
+    await loose.loadMore()
+    if (loose.copies.value.length === loaded) {
+      return
+    }
+  }
+}
+
+/** Shows a slide at once, without going through the others. */
+function showSlide(index: number) {
+  const element = track.value
+  current.value = index
+  element?.scrollTo?.({ left: index * element.clientWidth })
+}
+
 onMounted(async () => {
+  // Asked before the books are on the screen, where each one uses its own moment up
+  const newcomer = pendingCopy('arrived')
   await Promise.all([load(), reloadLoose()])
+  if (newcomer !== null && shelves.value && !isShelved(newcomer)) {
+    await loadUpTo(newcomer)
+    showSlide(shelves.value.length)
+    return
+  }
   const index = shelves.value?.findIndex(({ id }) => id === focusedShelfId.value) ?? -1
   if (index > 0) {
-    const element = track.value
-    current.value = index
-    element?.scrollTo?.({ left: index * element.clientWidth })
+    showSlide(index)
   }
 })
 </script>

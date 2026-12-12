@@ -51,6 +51,10 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
     backend: {
       listCopies: async (page, query, listing) =>
         (await connect()).listCopies(page, query, listing),
+      summarizeSelection: async (query, filter) =>
+        (await connect()).summarizeSelection(query, filter),
+      listSelectionIds: async (query, filter, group) =>
+        (await connect()).listSelectionIds(query, filter, group),
       getCopy: async (id) => (await connect()).getCopy(id),
       createCopy: async (request) => (await connect()).createCopy(request),
       updateCopy: async (id, request) => (await connect()).updateCopy(id, request),
@@ -84,6 +88,9 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       takeOutOfShelf: async (id, copyIds) => (await connect()).takeOutOfShelf(id, copyIds),
       arrangeShelf: async (id, layout) => (await connect()).arrangeShelf(id, layout),
       organizeShelf: async (id) => (await connect()).organizeShelf(id),
+      getCoverTones: async () => (await connect()).getCoverTones(),
+      chooseCoverTones: async (selected) => (await connect()).chooseCoverTones(selected),
+      applyCoverTones: async () => (await connect()).applyCoverTones(),
       listWishes: async (search) => (await connect()).listWishes(search),
       countWishes: async () => (await connect()).countWishes(),
       getWish: async (id) => (await connect()).getWish(id),

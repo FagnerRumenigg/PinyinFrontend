@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { addToCollection } from '@/api/collectionsApi'
@@ -8,31 +8,23 @@ import { copyCountLabel } from '@/composables/collectionLabels'
 import type { CopyListItem } from '@/types/copy'
 
 const id = Number(useRoute().params.id)
-const selection = useTemplateRef('selection')
-
 const onlyOutside = ref(false)
 const filter = computed(() => (onlyOutside.value ? { excludedCollectionId: id } : {}))
 
 const taken = {
   label: 'Já está na coleção',
   has: (copy: CopyListItem) => copy.collections.some((collection) => collection.id === id),
+  exclusion: { excludedCollectionId: id },
 }
 
 function doneMessage(count: number, name: string): string {
   const added = count === 1 ? 'adicionado' : 'adicionados'
   return `${copyCountLabel(count)} ${added} à coleção “${name}”.`
 }
-
-async function applyFilter() {
-  // The new filter reaches the component in the next render
-  await nextTick()
-  selection.value?.reload()
-}
 </script>
 
 <template>
   <CopySelection
-    ref="selection"
     :collection-id="id"
     title="Adicionar exemplares"
     :subtitle="(name: string) => `Selecione livros do seu acervo para a coleção ${name}.`"
@@ -47,7 +39,7 @@ async function applyFilter() {
     <template #filters>
       <div class="field">
         <label for="copy-filter" class="visually-hidden">Quais exemplares mostrar</label>
-        <select id="copy-filter" v-model="onlyOutside" @change="applyFilter">
+        <select id="copy-filter" v-model="onlyOutside">
           <option :value="false">Todos os exemplares</option>
           <option :value="true">Fora desta coleção</option>
         </select>

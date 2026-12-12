@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { canAnimate, withTransition } from '../motion'
+import { canAnimate, holdScreen, withTransition } from '../motion'
 
 function stubWindow({ reducedMotion }: { reducedMotion: boolean }) {
   const start = vi.fn<(change: () => Promise<void>) => { ready: Promise<void> }>((change) => {
@@ -36,6 +36,26 @@ describe('motion', () => {
 
     expect(start).not.toHaveBeenCalled()
     expect(change).toHaveBeenCalled()
+  })
+
+  it('waits for what the new screen asks for, including what that answer asks for', async () => {
+    let finished: Promise<void> | undefined
+    document.startViewTransition = ((change: () => Promise<void>) => {
+      finished = change()
+      return { ready: Promise.resolve() }
+    }) as unknown as typeof document.startViewTransition
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const settled = vi.fn<() => void>()
+    let second = false
+    const later = () => new Promise<void>((resolve) => setTimeout(resolve, 10))
+
+    withTransition(() => {
+      void holdScreen(later()).then(() => holdScreen(later().then(() => void (second = true))))
+    }, settled)
+    await finished
+
+    expect(second).toBe(true)
+    expect(settled).toHaveBeenCalled()
   })
 
   it('does not animate where there are no view transitions', () => {

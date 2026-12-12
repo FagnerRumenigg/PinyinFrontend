@@ -1,4 +1,6 @@
 <script setup lang="ts" generic="Value extends string">
+import { isAnimated } from '@/composables/animations'
+import { clearOpening } from '@/composables/bookOpening'
 import { withTransition } from '@/composables/motion'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
@@ -8,8 +10,15 @@ const chosen = defineModel<Value>({ required: true })
 defineProps<{ label: string; options: { value: Value; label: string; icon: IconName }[] }>()
 
 function choose(value: Value) {
-  if (value !== chosen.value) {
+  if (value === chosen.value) {
+    return
+  }
+  // The book opened last is not opening now, only changing its looks
+  clearOpening()
+  if (isAnimated('screens')) {
     withTransition(() => (chosen.value = value))
+  } else {
+    chosen.value = value
   }
 }
 </script>

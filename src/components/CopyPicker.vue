@@ -6,7 +6,7 @@ import type { CopyListItem } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
 
-/** Copies with checkboxes; the selection survives searches that hide what was marked. */
+/** Copies with checkboxes; the selection survives pages and searches that hide what was marked. */
 const selected = defineModel<number[]>({ required: true })
 const props = defineProps<{
   copies: CopyListItem[]
@@ -14,23 +14,12 @@ const props = defineProps<{
   taken?: { label: string; has: (copy: CopyListItem) => boolean }
 }>()
 
-const count = computed(() =>
-  selected.value.length === 1 ? '1 selecionado' : `${selected.value.length} selecionados`,
-)
-
 const rows = computed(() =>
   props.copies.map((copy) => ({ copy, isTaken: props.taken?.has(copy) ?? false })),
 )
 </script>
 
 <template>
-  <div class="selection">
-    <p role="status">{{ count }}</p>
-    <button v-if="selected.length" type="button" class="clear" @click="selected = []">
-      Limpar seleção
-    </button>
-  </div>
-
   <ul v-if="rows.length" class="copies" :aria-label="copyCountLabel(rows.length)">
     <li v-for="{ copy, isTaken } in rows" :key="copy.id">
       <label :class="{ taken: isTaken, marked: selected.includes(copy.id) }">
@@ -49,21 +38,6 @@ const rows = computed(() =>
 </template>
 
 <style scoped>
-.selection {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 16px 0 8px;
-  font-weight: 700;
-}
-
-.clear {
-  border: 0;
-  background: transparent;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 .copies {
   --cover-width: 48px;
 

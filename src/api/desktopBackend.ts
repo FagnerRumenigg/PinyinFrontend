@@ -8,6 +8,10 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
   return {
     listCopies: async (page, query, listing) =>
       unwrap(await bridge.listCopies(page, query, plain(listing))),
+    summarizeSelection: async (query, filter) =>
+      unwrap(await bridge.summarizeSelection(query, plain(filter))),
+    listSelectionIds: async (query, filter, group) =>
+      unwrap(await bridge.listSelectionIds(query, plain(filter), plain(group))),
     getCopy: async (id) => unwrap(await bridge.getCopy(id)),
     createCopy: async (request) => unwrap(await bridge.createCopy(plain(request))),
     updateCopy: async (id, request) => unwrap(await bridge.updateCopy(id, plain(request))),
@@ -43,6 +47,9 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
     takeOutOfShelf: async (id, copyIds) => unwrap(await bridge.takeOutOfShelf(id, plain(copyIds))),
     arrangeShelf: async (id, layout) => unwrap(await bridge.arrangeShelf(id, plain(layout))),
     organizeShelf: async (id) => unwrap(await bridge.organizeShelf(id)),
+    getCoverTones: async () => unwrap(await bridge.getCoverTones()),
+    chooseCoverTones: async (selected) => unwrap(await bridge.chooseCoverTones(plain(selected))),
+    applyCoverTones: async () => unwrap(await bridge.applyCoverTones()),
     listWishes: async (search) => unwrap(await bridge.listWishes(plain(search))),
     countWishes: async () => unwrap(await bridge.countWishes()),
     getWish: async (id) => unwrap(await bridge.getWish(id)),

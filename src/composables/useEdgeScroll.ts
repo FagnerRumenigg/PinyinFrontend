@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 /** How close to the top or the bottom of the window the scrolling starts. */
 const EDGE = 120
 /** Pixels scrolled at each movement of the drag, right at the border. */
-const FASTEST = 28
+const FASTEST = 14
 
 /** Scrolls the page along with something being dragged, faster the closer it is to the border. */
 export function useEdgeScroll(isDragging: () => boolean) {

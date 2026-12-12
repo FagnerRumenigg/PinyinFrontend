@@ -5,6 +5,7 @@ import type { Reply } from '@/types/desktop'
 import {
   collectionRequest,
   collectionSort,
+  colors,
   copyRequest,
   coverImage,
   id,
@@ -15,14 +16,16 @@ import {
   openLoanSearch,
   pageNumber,
   removalRequest,
-  suggestionField,
-  wishRequest,
-  wishSearch,
   removalSearch,
   returnRequest,
   shelfLayout,
   shelfRequest,
+  suggestionField,
   text,
+  wishRequest,
+  wishSearch,
+  selectionFilter,
+  chosenGroup,
 } from './validation'
 
 export type Handlers = {
@@ -34,6 +37,12 @@ export function createHandlers(backend: Backend): Handlers {
   return {
     listCopies: replying(([page, query, options]) =>
       backend.listCopies(pageNumber(page), text(query), listing(options)),
+    ),
+    summarizeSelection: replying(([query, filter]) =>
+      backend.summarizeSelection(text(query), selectionFilter(filter)),
+    ),
+    listSelectionIds: replying(([query, filter, group]) =>
+      backend.listSelectionIds(text(query), selectionFilter(filter), chosenGroup(group)),
     ),
     getCopy: replying(([copyId]) => backend.getCopy(id(copyId))),
     createCopy: replying(([request]) => backend.createCopy(copyRequest(request))),
@@ -87,6 +96,9 @@ export function createHandlers(backend: Backend): Handlers {
       backend.arrangeShelf(id(shelfId), shelfLayout(layout)),
     ),
     organizeShelf: replying(([shelfId]) => backend.organizeShelf(id(shelfId))),
+    getCoverTones: replying(() => backend.getCoverTones()),
+    chooseCoverTones: replying(([selected]) => backend.chooseCoverTones(colors(selected))),
+    applyCoverTones: replying(() => backend.applyCoverTones()),
     takeOutOfShelf: replying(([shelfId, copyIds]) =>
       backend.takeOutOfShelf(id(shelfId), ids(copyIds)),
     ),

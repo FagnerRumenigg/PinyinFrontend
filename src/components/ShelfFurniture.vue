@@ -3,6 +3,7 @@ import { ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
+import { leaveShelf } from '@/composables/bookExit'
 import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
 import type { BookFace } from '@/composables/useBookFace'
 import { useEdgeScroll } from '@/composables/useEdgeScroll'
@@ -71,10 +72,23 @@ function finishOrganize(organized: ShelfDetail) {
 
 const addRow = () => change(() => addShelfRow(props.shelf.id))
 
+function bookOnScreen(copyId: number) {
+  return cabinet.value?.querySelector<HTMLElement>(`[data-copy-id="${copyId}"]`) ?? null
+}
+
+/** The shelf changes only after the book has left it. */
 async function takeOut(copy: CopySummary) {
-  if (await change(() => takeOutOfShelf(props.shelf.id, [copy.id]))) {
+  const answer = await submit(() => takeOutOfShelf(props.shelf.id, [copy.id]))
+  if (answer) {
+    await leaveShelf(bookOnScreen(copy.id), 'takeout')
+    emit('changed', answer)
     notify(`“${copy.title}” saiu da estante e está em “Sem estante”.`)
   }
+}
+
+async function removed(copy: CopySummary) {
+  await leaveShelf(bookOnScreen(copy.id), 'removal')
+  emit('reload')
 }
 
 function placeBooks(rowId: number) {
@@ -166,6 +180,7 @@ function finishDelete() {
       :shelf-id="shelf.id"
       @take-out="takeOut"
       @changed="emit('reload')"
+      @removed="removed"
       @pile="setPileStart"
     />
     <OrganizeShelfDialog

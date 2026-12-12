@@ -1,7 +1,14 @@
 import { ApiError } from '@/api/ApiError'
 import type { CoverImage, CoverType } from '@/types/catalog'
 import type { CollectionRequest, CollectionSort } from '@/types/collection'
-import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
+import type {
+  ChosenGroup,
+  CopyRequest,
+  CopySort,
+  Listing,
+  SelectionFilter,
+  WorkType,
+} from '@/types/copy'
 import type {
   LoanHistorySearch,
   LoanOutcome,
@@ -18,6 +25,8 @@ import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } fr
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
 const MAXIMUM_QUERY_LENGTH = 500
+const MAXIMUM_TONES = 100
+const COLOR = /^#[0-9A-F]{6}$/i
 const COVER_TYPES: readonly unknown[] = ['image/jpeg', 'image/png', 'image/webp']
 // 5 MB written in Base64
 const MAXIMUM_COVER_LENGTH = Math.ceil((5 * 1024 * 1024) / 3) * 4
@@ -32,6 +41,14 @@ const LOAN_OUTCOMES: readonly unknown[] = ['RETURNED', 'NOT_RETURNED']
 const WISH_STATUSES: readonly unknown[] = ['PENDING', 'FULFILLED', 'ABANDONED']
 const WISH_SORTS: readonly unknown[] = ['NEWEST', 'OLDEST', 'TITLE']
 const DESIRED_EDITIONS: readonly unknown[] = ['ANY', 'ILLUSTRATED']
+
+export function colors(value: unknown): string[] {
+  const isList =
+    Array.isArray(value) &&
+    value.length <= MAXIMUM_TONES &&
+    value.every((color) => typeof color === 'string' && COLOR.test(color))
+  return isList ? (value as string[]) : reject()
+}
 
 export function coverImage(value: unknown): CoverImage {
   const { contentType, data } = record(value)
@@ -71,6 +88,25 @@ export function listing(value: unknown): Listing | undefined {
     ...(lent !== undefined && { lent: lent === true }),
     ...(unplaced !== undefined && { unplaced: unplaced === true }),
   }
+}
+
+export function selectionFilter(value: unknown): SelectionFilter {
+  const { collectionId, excludedCollectionId, unplaced } = record(value)
+  return {
+    ...(collectionId !== undefined && { collectionId: id(collectionId) }),
+    ...(excludedCollectionId !== undefined && {
+      excludedCollectionId: id(excludedCollectionId),
+    }),
+    ...(unplaced !== undefined && { unplaced: unplaced === true }),
+  }
+}
+
+export function chosenGroup(value: unknown): ChosenGroup | null {
+  if (value === null) {
+    return null
+  }
+  const { series, author } = record(value)
+  return series === undefined ? { author: text(author) } : { series: text(series) }
 }
 
 export function ids(value: unknown): number[] {
