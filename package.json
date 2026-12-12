@@ -28,8 +28,7 @@
     "heic-to": "^1.6.7",
     "vue": "^3.5.42",
     "vue-advanced-cropper": "^2.8.9",
-    "vue-router": "^5.3.1",
-    "zxing-wasm": "^3.1.9"
+    "vue-router": "^5.3.1"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",

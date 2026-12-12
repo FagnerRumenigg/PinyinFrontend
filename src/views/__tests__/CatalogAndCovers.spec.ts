@@ -10,12 +10,6 @@ import { stubCanvas } from '@/testing/canvas'
 import AddCopyView from '../AddCopyView.vue'
 import EditCopyView from '../EditCopyView.vue'
 
-// The reading itself is tested on its own
-const { readIsbn } = vi.hoisted(() => ({
-  readIsbn: vi.fn<(file: File) => Promise<string | null>>(),
-}))
-vi.mock('@/composables/barcode', () => ({ readIsbn }))
-
 // The framing tool draws on a real canvas
 vi.mock('vue-advanced-cropper', () => ({
   Cropper: {
@@ -107,17 +101,6 @@ async function chooseFile(wrapper: VueWrapper, file: File) {
 }
 
 const SEARCH = 'GET /catalog/search?title=iluminado'
-
-/** Opens the catalog and hands it photos of barcodes, one for each ISBN that will be read. */
-async function readPhotos(wrapper: VueWrapper, ...isbns: (string | null)[]) {
-  readIsbn.mockImplementation(async (file) => isbns[Number(file.name)] ?? null)
-  await press(wrapper, 'Buscar no catálogo')
-  const input = wrapper.get<HTMLInputElement>('input[type="file"]')
-  const files = isbns.map((_, index) => new File(['abc'], String(index), { type: 'image/jpeg' }))
-  Object.defineProperty(input.element, 'files', { value: files, configurable: true })
-  await input.trigger('change')
-  await flushPromises()
-}
 
 describe('catalog and covers', () => {
   afterEach(() => {
@@ -255,44 +238,5 @@ describe('catalog and covers', () => {
     await flushPromises()
 
     expect(calls.map(({ request }) => request)).toContain('DELETE /copies/7/cover')
-  })
-
-  it('registers the books of several barcode photos, one review at a time', async () => {
-    const second = { ...EDITION, isbn: '9788535914849', title: 'A revolução dos bichos' }
-    stubService({
-      'GET /catalog/isbn/9788581050485': json(EDITION),
-      'GET /catalog/isbn/9788535914849': json(second),
-      'POST /copies': json(COPY, 201),
-      'PUT /copies/7/cover': () => new Response(null, { status: 204 }),
-    })
-    const { wrapper, router } = await open(AddCopyView, '/adicionar')
-
-    await readPhotos(wrapper, EDITION.isbn, second.isbn, null)
-    expect(wrapper.text()).toContain('não consegui ler o código')
-
-    await press(wrapper, 'Revisar')
-    await wrapper.get('form.card').trigger('submit')
-    await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/adicionar')
-    expect(wrapper.text()).toContain('Adicionado')
-
-    await press(wrapper, 'Revisar')
-    await wrapper.get('form.card').trigger('submit')
-    await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/')
-  })
-
-  it('takes the ISBN of a photo to the manual form when the catalog has no edition', async () => {
-    stubService({
-      'GET /catalog/isbn/9788581050485': json({ message: 'Não encontrado.', fields: [] }, 404),
-    })
-    const { wrapper } = await open(AddCopyView, '/adicionar')
-
-    await readPhotos(wrapper, EDITION.isbn)
-    expect(wrapper.text()).toContain('não está no catálogo')
-    await press(wrapper, 'Preencher à mão')
-
-    const fields = wrapper.findAll('input').map((input) => input.element.value)
-    expect(fields).toContain(EDITION.isbn)
   })
 })

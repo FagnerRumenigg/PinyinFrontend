@@ -6,7 +6,6 @@ export function stubCanvas({ width = 800, height = 1200 } = {}) {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     fillRect: () => {},
     drawImage: () => {},
-    getImageData: () => ({}),
   } as unknown as CanvasRenderingContext2D)
   return vi
     .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
