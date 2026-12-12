@@ -77,9 +77,16 @@ afterEach(() => {
 })
 
 /** The library of the shelf mode: the copies, the shelves and the copies that are on none. */
-function stubLibrary(shelves: ShelfDetail[], loose: CopyListItem[] = []) {
+function stubLibrary(
+  shelves: ShelfDetail[],
+  loose: CopyListItem[] = [],
+  loan: object | null = null,
+) {
   return stubBackend((path, method) => {
     if (method !== 'GET') return shelves[0] ?? null
+    if (path === '/api/copies/1') {
+      return { ...listed(1, 'Uzumaki'), removal: null, loan }
+    }
     if (path.startsWith('/api/copies')) {
       return path.includes('unplaced') ? page(loose) : page([listed(1, 'Uzumaki')])
     }
@@ -262,6 +269,77 @@ describe('Estante da biblioteca', () => {
     await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
 
     expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+  })
+})
+
+describe('Menu do livro', () => {
+  async function openMenu(shelf: ShelfDetail = LIVING_ROOM, loan: object | null = null) {
+    const fetchMock = stubLibrary([shelf], [], loan)
+    const page = await open('/')
+    await page.wrapper.get('[data-copy-id="1"]').trigger('contextmenu', { clientX: 50 })
+    return { ...page, fetchMock }
+  }
+
+  const options = (wrapper: Awaited<ReturnType<typeof open>>['wrapper']) =>
+    wrapper.findAll('[role="menuitem"]').map((item) => item.text())
+
+  it('opens with the right button and closes with Escape', async () => {
+    const { wrapper } = await openMenu()
+
+    expect(options(wrapper)).toEqual([
+      'Abrir detalhes',
+      'Emprestar',
+      'Editar',
+      'Mover para…',
+      'Tirar da estante',
+      'Remover do acervo',
+    ])
+    await wrapper.get('[role="menu"]').trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false)
+  })
+
+  it('offers the return of a lent book and asks who has it', async () => {
+    const [first, second] = LIVING_ROOM.rows
+    const lent = { ...first!, copies: [{ ...summary(1, 'Uzumaki'), lent: true }] }
+    const { wrapper, click, fetchMock } = await openMenu(
+      { ...LIVING_ROOM, rows: [lent, second!] },
+      { id: 4, recipient: 'Ana', lentOn: '2026-01-10', dueOn: null, note: null },
+    )
+
+    expect(options(wrapper)).not.toContain('Emprestar')
+    await click('Registrar devolução')
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies/1', { method: 'GET' })
+    expect(wrapper.find('dialog').text()).toContain('Ana')
+  })
+
+  it('goes to the screen that lends the book', async () => {
+    const { click, router } = await openMenu()
+
+    await click('Emprestar')
+
+    expect(router.currentRoute.value.path).toBe('/exemplar/1/emprestar')
+  })
+
+  it('takes the book off the shelf', async () => {
+    const { click, fetchMock } = await openMenu()
+
+    await click('Tirar da estante')
+
+    expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/copies/removal')
+  })
+
+  it('moves the book to a chosen level', async () => {
+    const { wrapper, click, fetchMock } = await openMenu()
+
+    await click('Mover para…')
+    await wrapper.get('#place-row').setValue(21)
+    await wrapper.get('dialog form').trigger('submit')
+    await flushPromises()
+
+    const [path, init] = posts(fetchMock)[0]!
+    expect(path).toBe('/api/shelves/2/rows/21/copies')
+    expect(JSON.parse(String(init?.body))).toEqual({ copyIds: [1] })
   })
 })
 

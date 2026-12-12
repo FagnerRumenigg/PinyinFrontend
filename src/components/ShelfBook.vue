@@ -27,7 +27,7 @@ onMounted(() => {
   <li
     ref="book"
     class="book"
-    :class="{ arriving: isArriving, standing: face === 'spine' }"
+    :class="{ arriving: isArriving, standing: face === 'spine', removable }"
     :title="copy.lent ? `${copy.title} (emprestado)` : copy.title"
   >
     <RouterLink
@@ -52,7 +52,7 @@ onMounted(() => {
     <button
       v-if="removable"
       type="button"
-      class="button take-out"
+      class="button danger take-out"
       :aria-label="`Tirar ${copy.title} da estante`"
       @click="$emit('remove')"
     >
@@ -69,18 +69,22 @@ onMounted(() => {
   padding: var(--shelf-headroom) 10px 0;
 }
 
+/* Under the book, over the plank, shown while the book is lifted */
 .take-out {
   position: absolute;
-  top: 6px;
+  top: calc(var(--plank-top) - 3px);
   left: 50%;
-  padding: 2px 12px;
+  justify-content: center;
+  min-height: 0;
+  padding: 0 10px;
   transform: translateX(-50%);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
   opacity: 0;
 }
 
 .book:hover .take-out,
-.take-out:focus-visible {
+.book:focus-within .take-out {
   opacity: 1;
 }
 
@@ -96,9 +100,19 @@ onMounted(() => {
   height: calc(var(--cover-width) * 1.5);
 }
 
+/* The link is as tall as the tallest spine: the focus goes around the book itself */
+.standing a:focus-visible {
+  outline: none;
+}
+
+.standing a:focus-visible :deep(.spine) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .standing .take-out {
   padding: 0 9px;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 a {
@@ -110,7 +124,9 @@ a {
 
 /* The book is pulled out a little from the shelf */
 a:hover,
-a:focus-visible {
+a:focus-visible,
+/* The book stays lifted while the pointer goes down to its button */
+.removable:hover a {
   filter: drop-shadow(0 10px 8px rgb(0 0 0 / 30%));
   transform: translateY(-10px) rotate(-1.5deg);
 }
