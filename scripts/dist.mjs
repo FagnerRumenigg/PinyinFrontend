@@ -1,5 +1,4 @@
-// Builds the Windows installer: back-end, a reduced Java runtime, the readers of text in photos,
-// interface and Electron.
+// Builds the Windows installer: back-end, a reduced Java runtime, interface and Electron.
 import { execFileSync, execSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -39,9 +38,6 @@ execFileSync(
   ],
   { stdio: 'inherit' },
 )
-
-step('Separando a leitura de texto das fotos')
-execSync('node scripts/prepare-ocr.mjs', { stdio: 'inherit' })
 
 step('Compilando a interface')
 execSync('npm run build:desktop', { stdio: 'inherit' })

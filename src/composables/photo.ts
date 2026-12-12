@@ -37,8 +37,7 @@ function draw(source: CanvasImageSource, width: number, height: number): HTMLCan
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(width)
   canvas.height = Math.round(height)
-  // The photo is read back by the barcode and text readers
-  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  const context = canvas.getContext('2d')!
   // JPEG has no transparency
   context.fillStyle = '#fff'
   context.fillRect(0, 0, canvas.width, canvas.height)
@@ -46,8 +45,8 @@ function draw(source: CanvasImageSource, width: number, height: number): HTMLCan
   return canvas
 }
 
-/** The photo of a file, upright and not too large. */
-export async function drawPhoto(file: File): Promise<HTMLCanvasElement> {
+/** The photo of a file, upright and not too large, as an address the page can show. */
+export async function openPhoto(file: File): Promise<string> {
   check(file)
   let bitmap: ImageBitmap
   try {
@@ -58,12 +57,7 @@ export async function drawPhoto(file: File): Promise<HTMLCanvasElement> {
   const scale = Math.min(1, WORKING_SIDE / Math.max(bitmap.width, bitmap.height))
   const canvas = draw(bitmap, bitmap.width * scale, bitmap.height * scale)
   bitmap.close()
-  return canvas
-}
-
-/** The same photo, as an address the page can show. */
-export async function openPhoto(file: File): Promise<string> {
-  return (await drawPhoto(file)).toDataURL('image/jpeg', 0.92)
+  return canvas.toDataURL('image/jpeg', 0.92)
 }
 
 /** What was framed, in the size a cover is kept: small on disk and still sharp. */

@@ -1,6 +1,5 @@
 import { ApiError } from '@/api/ApiError'
 import type { CoverImage, CoverType } from '@/types/catalog'
-import type { PhotoPixels } from '@/types/photoText'
 import type { CollectionRequest, CollectionSort } from '@/types/collection'
 import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
 import type {
@@ -21,7 +20,6 @@ const MAXIMUM_QUERY_LENGTH = 500
 const COVER_TYPES: readonly unknown[] = ['image/jpeg', 'image/png', 'image/webp']
 // 5 MB written in Base64
 const MAXIMUM_COVER_LENGTH = Math.ceil((5 * 1024 * 1024) / 3) * 4
-const MAXIMUM_PHOTO_SIDE = 4000
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 const WORK_TYPES: readonly unknown[] = ['BOOK', 'COMIC', 'MANGA']
 const SORTS: readonly unknown[] = ['SHELF', 'TITLE', 'TITLE_DESC', 'NEWEST']
@@ -42,19 +40,6 @@ export function coverImage(value: unknown): CoverImage {
     data.length <= MAXIMUM_COVER_LENGTH &&
     BASE64.test(data)
   return isImage ? { contentType: contentType as CoverType, data: data as string } : reject()
-}
-
-/** The pixels of a photo: four bytes for each of them, in a size the reader can take. */
-export function photoPixels(value: unknown): PhotoPixels {
-  const { width, height, data } = record(value)
-  const isSide = (side: unknown) =>
-    Number.isSafeInteger(side) && (side as number) > 0 && (side as number) <= MAXIMUM_PHOTO_SIDE
-  if (!isSide(width) || !isSide(height) || !(data instanceof Uint8Array)) {
-    return reject()
-  }
-  return data.byteLength === (width as number) * (height as number) * 4
-    ? { width: width as number, height: height as number, data }
-    : reject()
 }
 
 export function id(value: unknown): number {

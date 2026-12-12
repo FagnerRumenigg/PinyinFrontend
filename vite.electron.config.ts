@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 
-// Builds the desktop processes, one file each: the mode is "main", "preload" or "photoWorker".
+// Builds the desktop processes, one file each: the mode is "main" or "preload".
 // The sandboxed preload cannot require other local files.
 export default defineConfig(({ mode }) => ({
   publicDir: false,

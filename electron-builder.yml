@@ -23,9 +23,6 @@ extraResources:
     to: backend
   - from: build/runtime
     to: runtime
-  # Models and runtime that read the text of photos
-  - from: build/ocr
-    to: ocr
 
 # Where the installed application looks for new versions
 publish:
