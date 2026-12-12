@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
 import { rememberMoment, takeMoment } from '@/composables/copyMoments'
+import { focusedShelfId } from '@/composables/shelvesFocus'
 import { routes } from '@/router'
 import type { CopyListItem, CopySummary } from '@/types/copy'
 import type { ShelfDetail } from '@/types/shelf'
@@ -36,6 +37,10 @@ const LIVING_ROOM: ShelfDetail = {
 
 function page(items: CopyListItem[]) {
   return { items, page: 0, size: 24, totalElements: items.length, totalPages: 1 }
+}
+
+function shelfPage(...items: { id: number; name: string }[]) {
+  return { items, totalElements: items.length, totalPages: items.length ? 1 : 0 }
 }
 
 type Answer = (path: string, method: string) => object | null
@@ -73,6 +78,7 @@ async function open(address: string) {
 
 afterEach(() => {
   unmount()
+  focusedShelfId.value = null
   localStorage.clear()
   vi.unstubAllGlobals()
 })
@@ -88,11 +94,17 @@ function stubLibrary(
     if (path === '/api/copies/1') {
       return { ...listed(1, 'Uzumaki'), removal: null, loan }
     }
+    if (path.startsWith('/api/copies/selection/ids')) {
+      return loose.map(({ id }) => id)
+    }
     if (path.startsWith('/api/copies')) {
       return path.includes('unplaced') ? page(loose) : page([listed(1, 'Uzumaki')])
     }
     const shelf = shelves.find(({ id }) => path === `/api/shelves/${id}`)
-    return shelf ?? shelves.map(({ id, name, rows }) => ({ id, name, rowCount: rows.length }))
+    return (
+      shelf ??
+      shelfPage(...shelves.map(({ id, name, rows }) => ({ id, name, rowCount: rows.length })))
+    )
   })
 }
 
@@ -305,6 +317,19 @@ describe('Estante da biblioteca', () => {
     expect(wrapper.find('.arriving').exists()).toBe(false)
   })
 
+  it('asks for the books of a shelf only when it is on the screen', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
+    const { wrapper } = await open('/')
+    const asked = () => fetchMock.mock.calls.map(([path]) => String(path))
+    expect(asked()).toContain('/api/shelves/2')
+    expect(asked()).not.toContain('/api/shelves/3')
+
+    await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
+    await flushPromises()
+
+    expect(asked()).toContain('/api/shelves/3')
+  })
+
   it('goes to the next shelf with the keyboard', async () => {
     stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
     const { wrapper } = await open('/')
@@ -490,8 +515,9 @@ describe('Menu do livro', () => {
 describe('Colocar na estante', () => {
   it('offers the books on no shelf and places the marked ones in the chosen level', async () => {
     const fetchMock = stubBackend((path, method) => {
+      if (path.startsWith('/api/copies/selection/ids')) return []
       if (path.startsWith('/api/copies')) return page([listed(7, 'Akira'), listed(8, 'Berserk')])
-      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      if (path.startsWith('/api/shelves?')) return shelfPage({ id: 2, name: 'Sala' })
       return method === 'POST' ? LIVING_ROOM : LIVING_ROOM
     })
     const { wrapper, submit, router } = await open('/estantes/colocar?estante=2&prateleira=21')
@@ -533,7 +559,7 @@ describe('Colocar na estante', () => {
         }
       }
       if (path.startsWith('/api/copies')) return page(books)
-      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      if (path.startsWith('/api/shelves?')) return shelfPage({ id: 2, name: 'Sala' })
       return method === 'POST' ? LIVING_ROOM : LIVING_ROOM
     })
     const opened = await open('/estantes/colocar?estante=2&prateleira=21')
@@ -577,6 +603,7 @@ describe('Colocar na estante', () => {
 
   it('turns the pages keeping what was marked', async () => {
     const fetchMock = stubBackend((path) => {
+      if (path.startsWith('/api/copies/selection/ids')) return []
       if (path.startsWith('/api/copies/selection')) return { total: 0, series: [], authors: [] }
       if (path.startsWith('/api/copies')) {
         const second = path.includes('page=1')
@@ -586,7 +613,7 @@ describe('Colocar na estante', () => {
           totalPages: 2,
         }
       }
-      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      if (path.startsWith('/api/shelves?')) return shelfPage({ id: 2, name: 'Sala' })
       return LIVING_ROOM
     })
     const { wrapper, click, submit } = await open('/estantes/colocar?estante=2&prateleira=21')
@@ -603,8 +630,31 @@ describe('Colocar na estante', () => {
     expect(JSON.parse(String(posts(fetchMock)[0]![1]?.body))).toEqual({ copyIds: [7, 8] })
   })
 
+  it('brings more shelves into the select as they are asked for', async () => {
+    const fetchMock = stubBackend((path) => {
+      if (path.startsWith('/api/copies/selection')) return { total: 0, series: [], authors: [] }
+      if (path.startsWith('/api/copies')) return page([])
+      if (path.startsWith('/api/shelves?')) {
+        const shelf = path.includes('page=1') ? { id: 3, name: 'Quarto' } : { id: 2, name: 'Sala' }
+        return { ...shelfPage(shelf), totalElements: 25, totalPages: 2 }
+      }
+      return LIVING_ROOM
+    })
+    const { wrapper } = await open('/estantes/colocar')
+    const select = wrapper.get<HTMLSelectElement>('#place-shelf')
+    const options = () => select.findAll('option').map((option) => option.text())
+    expect(options()).toEqual(['Sala', 'Mais estantes…'])
+
+    await select.setValue('more')
+    await flushPromises()
+
+    expect(options()).toEqual(['Sala', 'Quarto'])
+    expect(select.element.value).toBe('2')
+    expect(fetchMock).toHaveBeenCalledWith('/api/shelves?page=1&size=24', { method: 'GET' })
+  })
+
   it('asks to create a shelf first when there is none', async () => {
-    stubBackend((path) => (path.startsWith('/api/copies') ? page([]) : []))
+    stubBackend((path) => (path.startsWith('/api/copies') ? page([]) : shelfPage()))
 
     const { wrapper } = await open('/estantes/colocar')
 

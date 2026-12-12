@@ -32,21 +32,13 @@ const id = Number(route.params.id)
 const { notify } = useNotice()
 
 const { value: collection, errorMessage: loadError, load } = useLoaded(() => getCollection(id))
-const {
-  copies,
-  total,
-  totalPages,
-  hasMore,
-  isLoading,
-  errorMessage,
-  load: loadCopies,
-  loadMore,
-} = useCopies()
+const { copies, total, totalPages, isLoading, errorMessage, load: loadCopies } = useCopies()
 const { mode } = useLibraryView()
 
 const applied = computed(() => searchTerm(route.query).trim())
 const page = computed(() => pageInAddress(route.query))
 const isList = computed(() => mode.value === 'list')
+const pageSize = computed(() => (isList.value ? LIST_PAGE_SIZE : SHELF_PAGE_SIZE))
 const { term, searchAfterPause, follow } = useTypedTerm((typed) =>
   router.replace(collectionLocation(id, typed)),
 )
@@ -54,21 +46,19 @@ const { term, searchAfterPause, follow } = useTypedTerm((typed) =>
 const isEditing = ref(false)
 const isDeleting = ref(false)
 
-/** The shelf grows page by page; the list shows one page at a time. */
-function reloadCopies() {
+async function reloadCopies() {
   follow(applied.value)
   const listing: Listing = {
     sort: isList.value ? 'TITLE' : 'SHELF',
-    size: isList.value ? LIST_PAGE_SIZE : SHELF_PAGE_SIZE,
+    size: pageSize.value,
     collectionId: id,
     searchAuthors: true,
   }
-  return loadCopies(applied.value, { page: isList.value ? page.value - 1 : 0, listing })
-}
-
-/** Retries what failed: the next page of the shelf, or everything that is on screen. */
-function retry() {
-  return copies.value.length ? loadMore() : reloadCopies()
+  await loadCopies(applied.value, { page: page.value - 1, listing })
+  // An address beyond the last page goes back to the first one
+  if (page.value > 1 && !copies.value.length && !isLoading.value && !errorMessage.value) {
+    await router.replace(collectionLocation(id, applied.value))
+  }
 }
 
 async function finishEdit() {
@@ -146,6 +136,14 @@ reloadCopies()
     </div>
     <template v-else-if="copies.length">
       <BookShelf :copies="copies" />
+      <ListPagination
+        v-if="totalPages > 1"
+        :location-for="(number: number) => collectionLocation(id, applied, number)"
+        :page="page"
+        :total-pages="totalPages"
+        :page-size="SHELF_PAGE_SIZE"
+        :total="total"
+      />
       <p class="tip">Clique em um livro para abrir os detalhes do exemplar.</p>
     </template>
     <p v-else-if="!isLoading && !errorMessage" class="card" role="status">
@@ -162,11 +160,8 @@ reloadCopies()
         <ErrorNotice>
           <p>{{ errorMessage }}</p>
         </ErrorNotice>
-        <button type="button" class="button" @click="retry">Tentar novamente</button>
+        <button type="button" class="button" @click="reloadCopies">Tentar novamente</button>
       </template>
-      <button v-else-if="hasMore && !isList" type="button" class="button" @click="loadMore">
-        Carregar mais
-      </button>
     </div>
 
     <p class="footnote">Adicionar ou retirar desta coleção não altera o restante do seu acervo.</p>

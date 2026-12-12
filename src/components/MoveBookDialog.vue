@@ -14,10 +14,8 @@ import ShelfDestinationFields from './ShelfDestinationFields.vue'
 const props = defineProps<{ copy: CopySummary; shelfId: number }>()
 const emit = defineEmits<{ close: []; moved: [shelf: ShelfDetail] }>()
 
-const { shelves, shelf, shelfId, rowId, loadError, start } = useShelfDestination(
-  props.shelfId,
-  null,
-)
+const { shelves, hasMoreShelves, moreShelves, shelf, shelfId, rowId, loadError, start } =
+  useShelfDestination(props.shelfId, null)
 
 const { isSaving, errorMessage, submit } = useSubmission((copyIds: number[]) =>
   placeInShelf(shelfId.value!, rowId.value!, copyIds),
@@ -54,6 +52,8 @@ start()
       <ShelfDestinationFields
         v-model:shelf-id="shelfId"
         v-model:row-id="rowId"
+        :has-more-shelves="hasMoreShelves"
+        @more-shelves="moreShelves"
         :shelves="shelves ?? []"
         :rows="shelf?.rows ?? []"
       />

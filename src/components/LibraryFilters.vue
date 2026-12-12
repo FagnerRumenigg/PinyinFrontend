@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { listCollections } from '@/api/collectionsApi'
-import { useLoaded } from '@/composables/useLoaded'
+import { watch } from 'vue'
+
+import { getCollection, listCollections } from '@/api/collectionsApi'
+import { useGrowingOptions } from '@/composables/useGrowingOptions'
 import type { LibraryFilters, Situation } from '@/router/search'
+
+import GrowingSelect from './GrowingSelect.vue'
 
 /** The collection and the situation the list is narrowed to. */
 const filters = defineModel<LibraryFilters>({ required: true })
@@ -12,8 +16,19 @@ const SITUATIONS: { value: Situation; label: string }[] = [
 ]
 
 // Without the collections, the list still works: the select just has no options
-const { value: collections, load } = useLoaded(() => listCollections())
-load()
+const {
+  options: collections,
+  hasMore,
+  start,
+  more,
+  include,
+} = useGrowingOptions((page) => listCollections({ page }), getCollection)
+start()
+watch(
+  () => filters.value.collectionId,
+  (chosen) => chosen && include(chosen),
+  { immediate: true },
+)
 
 function choose(change: LibraryFilters) {
   filters.value = { ...filters.value, ...change }
@@ -23,18 +38,16 @@ function choose(change: LibraryFilters) {
 <template>
   <div class="field">
     <label for="collection-filter" class="visually-hidden">Coleção</label>
-    <select
+    <GrowingSelect
       id="collection-filter"
-      :value="filters.collectionId ?? ''"
-      @change="
-        choose({ collectionId: Number(($event.target as HTMLSelectElement).value) || undefined })
-      "
-    >
-      <option value="">Todas as coleções</option>
-      <option v-for="collection in collections ?? []" :key="collection.id" :value="collection.id">
-        {{ collection.name }}
-      </option>
-    </select>
+      :model-value="filters.collectionId ?? null"
+      :options="collections ?? []"
+      :has-more="hasMore"
+      empty-label="Todas as coleções"
+      more-label="Mais coleções…"
+      @update:model-value="choose({ collectionId: $event ?? undefined })"
+      @more="more"
+    />
   </div>
   <div class="field">
     <label for="situation-filter" class="visually-hidden">Situação</label>

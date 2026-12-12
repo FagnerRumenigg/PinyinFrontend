@@ -15,6 +15,23 @@ export interface Collection extends CollectionRef {
   preview: CopySummary[]
 }
 
+/** Which collections to list, a page at a time */
+export interface CollectionSearch {
+  query?: string
+  sort?: CollectionSort
+  /** Only these, as to know the names of the chosen ones */
+  ids?: number[]
+  /** Starts at zero */
+  page?: number
+  size?: number
+}
+
+export interface CollectionPage {
+  items: Collection[]
+  totalElements: number
+  totalPages: number
+}
+
 export interface CollectionRequest {
   name: string
   description: string | null

@@ -10,6 +10,12 @@ export interface Shelf {
   copyCount: number
 }
 
+export interface ShelfPage {
+  items: Shelf[]
+  totalElements: number
+  totalPages: number
+}
+
 /** One level of a shelf, numbered from 1, with the copies in the order they are on it. */
 export interface ShelfRow {
   id: number

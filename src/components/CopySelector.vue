@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from 'vue'
+import { useTemplateRef, watch } from 'vue'
 
 import { listCopies } from '@/api/copiesApi'
-import { holdScreen } from '@/composables/motion'
-import { usePagedList } from '@/composables/usePagedList'
+import { useNumberedPages } from '@/composables/useNumberedPages'
 import type { CopyListItem, SelectionFilter } from '@/types/copy'
 
 import BulkSelection from './BulkSelection.vue'
@@ -30,8 +29,9 @@ const {
   totalPages,
   isLoading,
   errorMessage,
-  load,
-} = usePagedList((index: number) =>
+  page,
+  show,
+} = useNumberedPages((index) =>
   listCopies(index, props.query, {
     sort: 'TITLE',
     size: PAGE_SIZE,
@@ -39,14 +39,6 @@ const {
     ...props.filter,
   }),
 )
-
-/** Starts at one, as the reader counts */
-const page = ref(1)
-
-function show(number: number) {
-  page.value = number
-  return holdScreen(load(number - 1))
-}
 
 watch(
   () => JSON.stringify([props.query, props.filter]),

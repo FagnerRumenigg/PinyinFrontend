@@ -68,7 +68,7 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       listLoanHistory: async (search) => (await connect()).listLoanHistory(search),
       suggestRecipients: async (query) => (await connect()).suggestRecipients(query),
       suggestValues: async (field, query) => (await connect()).suggestValues(field, query),
-      listCollections: async (query, sort) => (await connect()).listCollections(query, sort),
+      listCollections: async (search) => (await connect()).listCollections(search),
       getCollection: async (id) => (await connect()).getCollection(id),
       createCollection: async (request) => (await connect()).createCollection(request),
       updateCollection: async (id, request) => (await connect()).updateCollection(id, request),
@@ -76,7 +76,7 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
       addToCollection: async (id, copyIds) => (await connect()).addToCollection(id, copyIds),
       removeFromCollection: async (id, copyIds) =>
         (await connect()).removeFromCollection(id, copyIds),
-      listShelves: async () => (await connect()).listShelves(),
+      listShelves: async (page, size) => (await connect()).listShelves(page, size),
       getShelf: async (id) => (await connect()).getShelf(id),
       createShelf: async (request) => (await connect()).createShelf(request),
       updateShelf: async (id, request) => (await connect()).updateShelf(id, request),

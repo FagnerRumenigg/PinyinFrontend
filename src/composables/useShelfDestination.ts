@@ -2,11 +2,19 @@ import { ref, watch } from 'vue'
 
 import { getShelf, listShelves } from '@/api/shelvesApi'
 
+import { useGrowingOptions } from './useGrowingOptions'
 import { useLoaded } from './useLoaded'
 
 /** Choosing a level of a shelf to put books on. */
 export function useShelfDestination(initialShelfId: number | null, initialRowId: number | null) {
-  const { value: shelves, errorMessage: loadError, load } = useLoaded(listShelves)
+  const {
+    options: shelves,
+    hasMore: hasMoreShelves,
+    errorMessage: loadError,
+    start: loadShelves,
+    more: moreShelves,
+    include,
+  } = useGrowingOptions(listShelves, getShelf)
   const shelfId = ref(initialShelfId)
   const rowId = ref(initialRowId)
   const { value: shelf, load: loadShelf } = useLoaded(() => getShelf(shelfId.value!))
@@ -25,8 +33,11 @@ export function useShelfDestination(initialShelfId: number | null, initialRowId:
   }
 
   async function start() {
-    await load()
+    await loadShelves()
     shelfId.value ??= shelves.value?.[0]?.id ?? null
+    if (shelfId.value) {
+      await include(shelfId.value)
+    }
     await chooseShelf()
   }
 
@@ -35,5 +46,5 @@ export function useShelfDestination(initialShelfId: number | null, initialRowId:
     void chooseShelf()
   })
 
-  return { shelves, shelf, shelfId, rowId, loadError, start }
+  return { shelves, hasMoreShelves, moreShelves, shelf, shelfId, rowId, loadError, start }
 }

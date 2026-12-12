@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
 
 import { listCollections } from '@/api/collectionsApi'
-import { useLoaded } from '@/composables/useLoaded'
+import ListPagination from '@/components/ListPagination.vue'
+import { useNumberedPages } from '@/composables/useNumberedPages'
+import { useTypedTerm } from '@/composables/useTypedTerm'
+import type { CollectionRef } from '@/types/collection'
+
+const PAGE_SIZE = 10
+/** The most the back-end gives at once, far beyond the collections of one book */
+const CHOSEN_AT_ONCE = 100
 
 /** Chooses any number of collections; nothing is saved before the copy itself. */
 const selected = defineModel<number[]>({ required: true })
@@ -11,25 +18,52 @@ defineProps<{ error?: string }>()
 const labelId = useId()
 const panelId = useId()
 const isOpen = ref(false)
-const term = ref('')
-
-const { value: collections, errorMessage, load } = useLoaded(() => listCollections())
-
-const matching = computed(() => {
-  const searched = plain(term.value.trim())
-  return (collections.value ?? []).filter(({ name }) => plain(name).includes(searched))
+const searched = ref('')
+const { term, searchAfterPause } = useTypedTerm((typed) => {
+  searched.value = typed.trim()
+  show(1)
 })
-const chosen = computed(() =>
-  (collections.value ?? []).filter(({ id }) => selected.value.includes(id)),
+
+const {
+  items: collections,
+  total,
+  totalPages,
+  isLoading,
+  errorMessage,
+  page,
+  show,
+} = useNumberedPages((index) =>
+  listCollections({ query: searched.value, page: index, size: PAGE_SIZE }),
 )
 
-/** Ignores case and accents. */
-function plain(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+// The names of the chosen ones are kept, since they may be on another page
+const names = shallowRef<ReadonlyMap<number, string>>(new Map())
+
+function remember(known: CollectionRef[]) {
+  names.value = new Map([...names.value, ...known.map(({ id, name }) => [id, name] as const)])
 }
+
+watch(collections, remember)
+
+const chosen = computed(() =>
+  selected.value
+    .flatMap((id) => {
+      const name = names.value.get(id)
+      return name === undefined ? [] : [{ id, name }]
+    })
+    .sort((first, second) => first.name.localeCompare(second.name, 'pt-BR')),
+)
+
+/** Asks for the names of the ones that were already chosen when the form arrived. */
+async function nameChosen() {
+  const unknown = selected.value.filter((id) => !names.value.has(id))
+  if (unknown.length) {
+    remember((await listCollections({ ids: unknown, size: CHOSEN_AT_ONCE })).items)
+  }
+}
+
+// Without their names, the chosen ones are only not listed above the panel
+watch(selected, () => nameChosen().catch(() => {}), { immediate: true })
 
 /** Kept in order, so that marking again does not look like a change. */
 function toggle(id: number) {
@@ -39,7 +73,7 @@ function toggle(id: number) {
   selected.value = ids.sort((first, second) => first - second)
 }
 
-load()
+show(1)
 </script>
 
 <template>
@@ -71,22 +105,24 @@ load()
     </button>
 
     <div v-show="isOpen" :id="panelId" class="panel">
-      <template v-if="errorMessage">
-        <p class="error">{{ errorMessage }}</p>
-        <button type="button" class="button" @click="load">Tentar novamente</button>
-      </template>
-      <p v-else-if="!collections">Carregando…</p>
-      <p v-else-if="!collections.length">Você ainda não criou nenhuma coleção.</p>
+      <p v-if="!total && !searched && !isLoading && !errorMessage">
+        Você ainda não criou nenhuma coleção.
+      </p>
       <template v-else>
         <input
           v-model="term"
           type="search"
           aria-label="Pesquisar coleções"
           placeholder="Pesquisar coleções"
+          @input="searchAfterPause"
           @keydown.enter.prevent
         />
-        <ul>
-          <li v-for="collection in matching" :key="collection.id">
+        <template v-if="errorMessage">
+          <p class="error">{{ errorMessage }}</p>
+          <button type="button" class="button" @click="show(page)">Tentar novamente</button>
+        </template>
+        <ul v-else>
+          <li v-for="collection in collections" :key="collection.id">
             <label>
               <input
                 type="checkbox"
@@ -97,7 +133,17 @@ load()
             </label>
           </li>
         </ul>
-        <p v-if="!matching.length">Nenhuma coleção encontrada.</p>
+        <p v-if="isLoading">Carregando…</p>
+        <p v-else-if="!collections.length && searched">Nenhuma coleção encontrada.</p>
+        <ListPagination
+          v-if="totalPages > 1"
+          :page="page"
+          :total-pages="totalPages"
+          :page-size="PAGE_SIZE"
+          :total="total"
+          noun="coleções"
+          @go="show"
+        />
       </template>
     </div>
 
@@ -174,11 +220,6 @@ ul {
   border: 1px solid var(--color-text-muted);
   border-radius: 8px;
   background: var(--color-surface);
-}
-
-.panel ul {
-  max-height: 220px;
-  overflow-y: auto;
 }
 
 .panel label {
