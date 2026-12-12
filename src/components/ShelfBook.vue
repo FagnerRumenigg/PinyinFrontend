@@ -26,6 +26,7 @@ onMounted(() => {
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
+      :draggable="removable ? 'false' : undefined"
     >
       <CopyCover
         :copy="copy"

@@ -88,6 +88,11 @@ function stubLibrary(shelves: ShelfDetail[], loose: CopyListItem[] = []) {
   })
 }
 
+const sentLayout = (fetchMock: ReturnType<typeof stubBackend>) => {
+  const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')
+  return call && { path: call[0], body: JSON.parse(String(call[1]?.body)) as unknown }
+}
+
 const posts = (fetchMock: ReturnType<typeof stubBackend>) =>
   fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
 
@@ -181,6 +186,62 @@ describe('Estante da biblioteca', () => {
 
     expect(wrapper.text()).toContain('Adicionar livros')
     expect(wrapper.text()).not.toContain('Remover prateleira')
+  })
+
+  it('moves a book to the right with the keyboard', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('[data-copy-id="1"]').trigger('keydown', { key: 'ArrowRight', altKey: true })
+    await flushPromises()
+
+    expect(sentLayout(fetchMock)).toEqual({
+      path: '/api/shelves/2/layout',
+      body: {
+        rows: [
+          { rowId: 20, copyIds: [2, 1] },
+          { rowId: 21, copyIds: [] },
+        ],
+      },
+    })
+  })
+
+  it('does not send anything for a book already at the end', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('[data-copy-id="1"]').trigger('keydown', { key: 'ArrowLeft', altKey: true })
+    await flushPromises()
+
+    expect(sentLayout(fetchMock)).toBeUndefined()
+  })
+
+  it('drags a book to another level', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('[data-copy-id="1"]').trigger('dragstart')
+    await wrapper.get('[aria-label="Livros da prateleira 2"]').trigger('drop')
+    await flushPromises()
+
+    expect(sentLayout(fetchMock)?.body).toEqual({
+      rows: [
+        { rowId: 20, copyIds: [2] },
+        { rowId: 21, copyIds: [1] },
+      ],
+    })
+  })
+
+  it('organizes the shelf only after the confirmation', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await wrapper.get('[aria-label="Ações da estante Sala"]').trigger('click')
+    await click('Organizar automaticamente')
+    expect(posts(fetchMock)).toHaveLength(0)
+    await submit()
+
+    expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/organization')
   })
 
   it('goes to the next shelf with the keyboard', async () => {

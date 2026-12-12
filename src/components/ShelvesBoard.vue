@@ -164,7 +164,10 @@ onMounted(async () => {
           </section>
         </div>
       </div>
-      <p class="tip">Arraste para os lados para passar de uma estante para outra.</p>
+      <p class="tip">
+        Arraste um livro para mudá-lo de lugar (ou use Alt + ← / →). Arraste fora das prateleiras
+        para passar de uma estante para outra.
+      </p>
     </template>
 
     <ShelfDialog v-if="isCreating" @close="isCreating = false" @saved="created" />
