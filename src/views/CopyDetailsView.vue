@@ -8,6 +8,7 @@ import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
 import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
+import { isAnimated } from '@/composables/animations'
 import { takeMoment } from '@/composables/copyMoments'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
 import { bookTransitionName } from '@/composables/featuredBook'
@@ -44,12 +45,13 @@ const { isRestoring, restoreError, restore } = useRestore()
 const isRemoving = ref(false)
 // The removed book is taken away while the screen changes
 const isLeaving = ref(false)
-const isJustLent = takeMoment(id, 'lent')
+const animatesLending = isAnimated('lending')
+const isJustLent = takeMoment(id, 'lent') && animatesLending
 
 async function leaveAfterRemoval() {
   const title = copy.value?.title
   isRemoving.value = false
-  isLeaving.value = true
+  isLeaving.value = isAnimated('removal')
   await nextTick()
   await router.push(libraryLocation())
   notify(`“${title}” foi removido do acervo.`)
@@ -90,7 +92,7 @@ load()
 
   <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
   <p v-else-if="!copy" role="status">Carregando…</p>
-  <div v-else class="open-book">
+  <div v-else class="open-book" :data-leaving="isLeaving || undefined">
     <div class="page cover-page">
       <CopyCover
         :copy="copy"
@@ -103,7 +105,7 @@ load()
       />
       <h2 class="title">{{ copy.title }}</h2>
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
-      <Transition name="stamp" mode="out-in" :appear="isJustLent">
+      <Transition name="stamp" mode="out-in" :appear="isJustLent" :css="animatesLending">
         <p :key="situation.label" class="badge">
           <AppIcon :name="situation.icon" />
           {{ situation.label }}

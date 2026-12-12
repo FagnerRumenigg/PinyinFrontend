@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AnimationSettings from '@/components/AnimationSettings.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
 import { useTheme } from '@/composables/useTheme'
 import type { ThemePreference } from '@/types/theme'
@@ -37,6 +38,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
       </div>
     </fieldset>
   </section>
+
+  <AnimationSettings />
 
   <UpdateSettings />
 </template>

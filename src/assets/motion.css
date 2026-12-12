@@ -8,6 +8,15 @@
   animation-duration: 180ms;
 }
 
+/* With the change of screen turned off, only the book moves */
+:root[data-still-screens]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-still-screens]::view-transition-new(root) {
+  animation: none;
+}
+
 /* A removed copy has no place on the next screen: it is taken away */
 ::view-transition-old(leaving-book) {
   animation: leave-shelf 300ms ease-in both;

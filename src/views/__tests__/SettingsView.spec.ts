@@ -22,4 +22,16 @@ describe('SettingsView', () => {
     expect(localStorage.getItem('theme')).toBe('dark')
     expect(wrapper.get<HTMLInputElement>('input[value="dark"]').element.checked).toBe(true)
   })
+
+  it('turns one animation off and remembers it', async () => {
+    const wrapper = mount(SettingsView)
+    const arrival = wrapper.get<HTMLInputElement>('input[value="arrival"]')
+
+    await arrival.setValue(false)
+
+    expect(localStorage.getItem('stillAnimations')).toBe('arrival')
+    expect(
+      mount(SettingsView).get<HTMLInputElement>('input[value="arrival"]').element.checked,
+    ).toBe(false)
+  })
 })

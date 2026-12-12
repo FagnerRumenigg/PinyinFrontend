@@ -2,6 +2,7 @@
 import { onMounted, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { isAnimated } from '@/composables/animations'
 import { takeMoment } from '@/composables/copyMoments'
 import { bookTransitionName } from '@/composables/featuredBook'
 import type { BookFace } from '@/composables/useBookFace'
@@ -13,7 +14,7 @@ import CopyCover from './CopyCover.vue'
 const props = defineProps<{ copy: CopySummary; removable?: boolean; face?: BookFace }>()
 defineEmits<{ remove: [] }>()
 
-const isArriving = takeMoment(props.copy.id, 'arrived')
+const isArriving = takeMoment(props.copy.id, 'arrived') && isAnimated('arrival')
 const book = useTemplateRef('book')
 
 onMounted(() => {

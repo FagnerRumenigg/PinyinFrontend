@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Value extends string">
+import { isAnimated } from '@/composables/animations'
 import { withTransition } from '@/composables/motion'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
@@ -8,8 +9,13 @@ const chosen = defineModel<Value>({ required: true })
 defineProps<{ label: string; options: { value: Value; label: string; icon: IconName }[] }>()
 
 function choose(value: Value) {
-  if (value !== chosen.value) {
+  if (value === chosen.value) {
+    return
+  }
+  if (isAnimated('screens')) {
     withTransition(() => (chosen.value = value))
+  } else {
+    chosen.value = value
   }
 }
 </script>

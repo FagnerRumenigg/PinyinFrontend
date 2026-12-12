@@ -1,6 +1,7 @@
 import { nextTick } from 'vue'
 import { START_LOCATION, type RouteLocationNormalized, type Router } from 'vue-router'
 
+import { isAnimated } from '@/composables/animations'
 import { featureBook } from '@/composables/featuredBook'
 import { canAnimate, withTransition } from '@/composables/motion'
 
@@ -18,9 +19,15 @@ export function animateNavigation(router: Router) {
     if (from === START_LOCATION || to.path === from.path || !canAnimate()) {
       return
     }
-    featureBook(openedCopy(to) ?? openedCopy(from))
+    const opened = isAnimated('opening') ? (openedCopy(to) ?? openedCopy(from)) : null
+    featureBook(opened)
     // The book is marked on the screen being left before its picture is taken
     await nextTick()
+    const isRemoval = !!document.querySelector('[data-leaving]')
+    if (!isAnimated('screens') && opened === null && !isRemoval) {
+      return
+    }
+    document.documentElement.toggleAttribute('data-still-screens', !isAnimated('screens'))
     await new Promise<void>((proceed) => {
       withTransition(
         () =>
