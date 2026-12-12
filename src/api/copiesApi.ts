@@ -1,9 +1,20 @@
-import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
+import type { Copy, CopyListItem, CopyPage, CopyRequest, Listing } from '@/types/copy'
 
 import { backend } from './activeBackend'
 
 export function listCopies(page = 0, query = '', listing?: Listing): Promise<CopyPage> {
   return backend.listCopies(page, query, listing)
+}
+
+/** Every copy that answers the search, not only the first page of them. */
+export async function listEveryCopy(query: string, listing: Listing): Promise<CopyListItem[]> {
+  const first = await listCopies(0, query, listing)
+  const others = await Promise.all(
+    Array.from({ length: Math.max(first.totalPages - 1, 0) }, (_, index) =>
+      listCopies(index + 1, query, listing),
+    ),
+  )
+  return [first, ...others].flatMap((page) => page.items)
 }
 
 export function createCopy(request: CopyRequest): Promise<Copy> {

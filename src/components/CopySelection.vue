@@ -13,6 +13,7 @@ import type { Collection } from '@/types/collection'
 import type { CopyListItem, Listing } from '@/types/copy'
 
 import AppIcon from './AppIcon.vue'
+import BulkSelection from './BulkSelection.vue'
 import CopyPicker from './CopyPicker.vue'
 import ErrorNotice from './ErrorNotice.vue'
 import FormStatus from './FormStatus.vue'
@@ -106,6 +107,7 @@ defineExpose({ reload })
     </div>
 
     <FormStatus :message="sendError" />
+    <BulkSelection v-model="selected" :query="searched" :filter="filter" :taken="taken" />
     <CopyPicker v-model="selected" :copies="copies" :taken="taken" />
 
     <div class="status">
