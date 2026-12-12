@@ -45,6 +45,8 @@ const { isRestoring, restoreError, restore } = useRestore()
 const isRemoving = ref(false)
 // The removed book is taken away while the screen changes
 const isLeaving = ref(false)
+// The page with the details turns from the fold of the book
+const opensAsBook = isAnimated('opening')
 const animatesLending = isAnimated('lending')
 const isJustLent = takeMoment(id, 'lent') && animatesLending
 
@@ -114,7 +116,7 @@ load()
       <p v-if="copy.acquiredOn" class="hint">Adquirido em {{ formatDate(copy.acquiredOn) }}</p>
     </div>
 
-    <div class="page">
+    <div class="page" :style="{ viewTransitionName: opensAsBook ? 'pages' : undefined }">
       <ErrorNotice v-if="restoreError">
         <p>{{ restoreError }}</p>
       </ErrorNotice>

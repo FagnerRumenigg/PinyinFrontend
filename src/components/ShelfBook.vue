@@ -30,6 +30,7 @@ onMounted(() => {
     class="book"
     :class="{ arriving: isArriving, standing: face === 'spine', lying: face === 'pile', removable }"
     :title="copy.lent ? `${copy.title} (emprestado)` : copy.title"
+    :data-shape="face ?? 'cover'"
   >
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"

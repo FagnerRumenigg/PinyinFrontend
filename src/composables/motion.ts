@@ -20,8 +20,11 @@ export function holdScreen<Result>(loading: Promise<Result>): Promise<Result> {
   return loading
 }
 
-/** Applies a change as a transition from what is on the screen to what comes. */
-export function withTransition(change: () => unknown): void {
+/**
+ * Applies a change as a transition from what is on the screen to what comes. settled is called
+ * once the new screen is there, before it starts to show.
+ */
+export function withTransition(change: () => unknown, settled?: () => void): void {
   if (!canAnimate()) {
     change()
     return
@@ -29,6 +32,7 @@ export function withTransition(change: () => unknown): void {
   const transition = document.startViewTransition(async () => {
     await change()
     await screenSettled()
+    settled?.()
   })
   // A transition skipped by a newer one is not a failure
   transition.ready.catch(() => {})
