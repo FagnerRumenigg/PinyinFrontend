@@ -81,7 +81,9 @@ describe('LibraryView', () => {
 
     const wrapper = await openLibrary(SEARCH)
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u', { method: 'GET' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u&sort=SHELF&size=24', {
+      method: 'GET',
+    })
     expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
     expect(wrapper.text()).toContain('2 resultados para “u”')
   })
@@ -114,31 +116,33 @@ describe('LibraryView', () => {
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/adicionar')
   })
 
-  it('loads the next page on request', async () => {
-    respondWith(page([copy(1, 'Duna')], 2, 2))
+  it('shows the covers one page at a time, taken from the address', async () => {
+    respondWith(page([copy(1, 'Duna')], 25, 2))
     const wrapper = await openLibrary(SEARCH)
+    expect(wrapper.text()).toContain('Mostrando 1–24 de 25 exemplares')
 
-    const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 2, 2))
-    await click(wrapper, 'Carregar mais')
+    const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 25, 2))
+    await wrapper.router.push('/?busca=u&pagina=2')
+    await flushPromises()
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u', { method: 'GET' })
-    expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u&sort=SHELF&size=24', {
+      method: 'GET',
+    })
+    expect(shownTitles(wrapper)).toEqual(['Uzumaki'])
     expect(wrapper.text()).not.toContain('Carregar mais')
   })
 
-  it('keeps the shelf when the next page fails and retries only that page', async () => {
-    respondWith(page([copy(1, 'Duna')], 2, 2))
-    const wrapper = await openLibrary(SEARCH)
-
+  it('asks again for the page that failed', async () => {
     respondWith('Bad Gateway', 502)
-    await click(wrapper, 'Carregar mais')
-    expect(shownTitles(wrapper)).toEqual(['Duna'])
+    const wrapper = await openLibrary('/?busca=u&pagina=2')
 
-    const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 2, 2))
+    const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 25, 2))
     await click(wrapper, 'Tentar novamente')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u', { method: 'GET' })
-    expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u&sort=SHELF&size=24', {
+      method: 'GET',
+    })
+    expect(shownTitles(wrapper)).toEqual(['Uzumaki'])
   })
 
   it('shows the message sent by the back-end on errors', async () => {
@@ -166,7 +170,9 @@ describe('LibraryView', () => {
 
     const wrapper = await openLibrary('/?busca=duna')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=duna', { method: 'GET' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=duna&sort=SHELF&size=24', {
+      method: 'GET',
+    })
     expect(wrapper.text()).toContain('1 resultado para “duna”')
   })
 
@@ -352,7 +358,9 @@ describe('LibraryView', () => {
 
       await openLibrary('/?busca=u&situacao=emprestado')
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u', { method: 'GET' })
+      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u&sort=SHELF&size=24', {
+        method: 'GET',
+      })
     })
   })
 })

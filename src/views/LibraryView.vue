@@ -23,8 +23,9 @@ import {
 import type { Listing } from '@/types/copy'
 
 const LIST_PAGE_SIZE = 10
+const SHELF_PAGE_SIZE = 24
 
-const { copies, total, totalPages, hasMore, isLoading, errorMessage, load, loadMore } = useCopies()
+const { copies, total, totalPages, isLoading, errorMessage, load } = useCopies()
 const { mode, sort } = useLibraryView()
 
 const route = useRoute()
@@ -65,32 +66,25 @@ const summary = computed(() => {
   return count === 1 ? '1 exemplar no acervo' : `${count} exemplares no acervo`
 })
 
-/** The shelf grows page by page; the list shows one page at a time. */
 async function reload() {
   if (isFurniture.value) {
     // The furniture loads what it shows; only the total of the library is needed here
     return load('', { listing: { sort: 'SHELF', size: 1 } })
   }
-  if (!isList.value) {
-    return load(term.value)
-  }
   const { collectionId, situation } = filters.value
-  const listing: Listing = {
-    sort: sort.value,
-    size: LIST_PAGE_SIZE,
-    ...(collectionId && { collectionId }),
-    ...(situation && { lent: situation === 'lent' }),
-  }
+  const listing: Listing = isList.value
+    ? {
+        sort: sort.value,
+        size: LIST_PAGE_SIZE,
+        ...(collectionId && { collectionId }),
+        ...(situation && { lent: situation === 'lent' }),
+      }
+    : { sort: 'SHELF', size: SHELF_PAGE_SIZE }
   await load(term.value, { page: page.value - 1, listing })
   // An address beyond the last page goes back to the first one
   if (page.value > 1 && !hasCopies.value && !isLoading.value && !errorMessage.value) {
     await router.replace(libraryLocation(term.value, 1, filters.value))
   }
-}
-
-/** Retries what failed: the next page of the shelf, or everything that is on screen. */
-function retry() {
-  return hasCopies.value ? loadMore() : reload()
 }
 
 /** Another order starts again from the first page. */
@@ -144,7 +138,17 @@ reload()
         />
       </div>
     </template>
-    <BookShelf v-else-if="hasCopies && !isFurniture" :copies="copies" />
+    <template v-else-if="hasCopies && !isFurniture">
+      <BookShelf :copies="copies" />
+      <ListPagination
+        v-if="totalPages > 1"
+        :location-for="(number: number) => libraryLocation(term, number, filters)"
+        :page="page"
+        :total-pages="totalPages"
+        :page-size="SHELF_PAGE_SIZE"
+        :total="total"
+      />
+    </template>
     <div v-else-if="isEmpty && hasFilters" class="card nothing" role="status">
       <p>Nenhum exemplar com esses filtros.</p>
       <RouterLink :to="libraryLocation(term)" class="button">Limpar filtros</RouterLink>
@@ -158,16 +162,8 @@ reload()
         <ErrorNotice>
           <p>{{ errorMessage }}</p>
         </ErrorNotice>
-        <button type="button" class="button" @click="retry">Tentar novamente</button>
+        <button type="button" class="button" @click="reload">Tentar novamente</button>
       </template>
-      <button
-        v-else-if="hasMore && !isList && !isFurniture"
-        type="button"
-        class="button"
-        @click="loadMore"
-      >
-        Carregar mais
-      </button>
     </div>
   </section>
 </template>
