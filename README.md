@@ -2,7 +2,7 @@
 
 Interface do Pinyin, um aplicativo desktop para organizar livros, HQs e mangás: acervo, coleções, empréstimos e lista de compras.
 
-**Situação:** versão 6.0.0 (acervo: cadastro, estante, busca, filtros, detalhes, edição, saída e histórico; empréstimos e devoluções; coleções; Quero comprar; busca no catálogo e capas; animações; enquadramento e fotos HEIC de capa).
+**Situação:** versão 7.0.0 (acervo: cadastro, estante, busca, filtros, detalhes, edição, saída e histórico; empréstimos e devoluções; coleções; Quero comprar; busca no catálogo e capas; animações; enquadramento e fotos HEIC de capa; estante em móvel com prateleiras, modos De frente, Lombada e Pilha, organização manual e automática).
 
 ## Como rodar
 
