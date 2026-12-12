@@ -3,23 +3,18 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { getCollection } from '@/api/collectionsApi'
-import { useCopies } from '@/composables/useCopies'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
 import { useSubmission } from '@/composables/useSubmission'
 import { useTypedTerm } from '@/composables/useTypedTerm'
 import type { Collection } from '@/types/collection'
-import type { CopyListItem, Listing } from '@/types/copy'
+import type { CopyListItem, SelectionFilter } from '@/types/copy'
 
 import AppIcon from './AppIcon.vue'
-import BulkSelection from './BulkSelection.vue'
-import CopyPicker from './CopyPicker.vue'
-import ErrorNotice from './ErrorNotice.vue'
-import FormStatus from './FormStatus.vue'
+import CopySelector from './CopySelector.vue'
 import LoadFailure from './LoadFailure.vue'
-
-const PAGE_SIZE = 24
+import SelectionBar from './SelectionBar.vue'
 
 /** A screen where copies are marked to enter or to leave a collection. */
 const props = defineProps<{
@@ -28,8 +23,8 @@ const props = defineProps<{
   subtitle: (name: string) => string
   searchLabel: string
   /** Which copies are offered, besides the search */
-  filter: Pick<Listing, 'collectionId' | 'excludedCollectionId'>
-  taken?: { label: string; has: (copy: CopyListItem) => boolean }
+  filter: SelectionFilter
+  taken?: { label: string; has: (copy: CopyListItem) => boolean; exclusion: SelectionFilter }
   note: string
   actionLabel: (count: number) => string
   send: (copyIds: number[]) => Promise<Collection>
@@ -44,27 +39,15 @@ const {
   errorMessage: loadError,
   load,
 } = useLoaded(() => getCollection(props.collectionId))
-const { copies, hasMore, isLoading, errorMessage, load: loadCopies, loadMore } = useCopies()
 
 const searched = ref('')
 const { term, searchAfterPause } = useTypedTerm((typed) => {
   searched.value = typed.trim()
-  reload()
 })
 
 const selected = ref<number[]>([])
 const { isSaving, errorMessage: saveError, fieldErrors, submit } = useSubmission(props.send)
 const sendError = computed(() => saveError.value ?? fieldErrors.value.copyIds ?? null)
-
-function reload() {
-  const listing: Listing = {
-    sort: 'TITLE',
-    size: PAGE_SIZE,
-    searchAuthors: true,
-    ...props.filter,
-  }
-  return loadCopies(searched.value, { listing })
-}
 
 async function confirm() {
   const count = selected.value.length
@@ -77,9 +60,6 @@ async function confirm() {
 
 useEscapeKey(() => router.push(back))
 load()
-reload()
-
-defineExpose({ reload })
 </script>
 
 <template>
@@ -90,6 +70,16 @@ defineExpose({ reload })
   <form v-else @submit.prevent="confirm">
     <h1 class="with-icon"><AppIcon name="layers" /> {{ title }}</h1>
     <p class="subtitle">{{ subtitle(collection.name) }}</p>
+
+    <p class="note">{{ note }}</p>
+
+    <SelectionBar
+      v-model="selected"
+      :action-label="actionLabel(selected.length)"
+      :is-blocked="isSaving"
+      :back="back"
+      :error-message="sendError"
+    />
 
     <div class="filters">
       <div class="field search">
@@ -106,33 +96,13 @@ defineExpose({ reload })
       <slot name="filters" />
     </div>
 
-    <FormStatus :message="sendError" />
-    <BulkSelection v-model="selected" :query="searched" :filter="filter" :taken="taken" />
-    <CopyPicker v-model="selected" :copies="copies" :taken="taken" />
-
-    <div class="status">
-      <p v-if="isLoading" role="status">Carregando…</p>
-      <template v-else-if="errorMessage">
-        <ErrorNotice>
-          <p>{{ errorMessage }}</p>
-        </ErrorNotice>
-        <button type="button" class="button" @click="copies.length ? loadMore() : reload()">
-          Tentar novamente
-        </button>
-      </template>
-      <button v-else-if="hasMore" type="button" class="button" @click="loadMore">
-        Carregar mais
-      </button>
-      <p v-else-if="!copies.length" role="status">Nenhum exemplar encontrado.</p>
-    </div>
-
-    <div class="form-actions">
-      <p class="note">{{ note }}</p>
-      <RouterLink :to="back" class="button">Cancelar</RouterLink>
-      <button type="submit" class="button primary" :disabled="isSaving || !selected.length">
-        {{ actionLabel(selected.length) }}
-      </button>
-    </div>
+    <CopySelector
+      v-model="selected"
+      :query="searched"
+      :filter="filter"
+      :taken="taken"
+      empty-message="Nenhum exemplar encontrado."
+    />
   </form>
 </template>
 
@@ -148,16 +118,7 @@ defineExpose({ reload })
   flex: 1 1 260px;
 }
 
-.status {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-
 .note {
-  flex: 1 1 260px;
   font-style: italic;
 }
 </style>

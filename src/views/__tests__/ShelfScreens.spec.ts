@@ -521,6 +521,17 @@ describe('Colocar na estante', () => {
       listed(7, 'Akira'),
     ]
     const fetchMock = stubBackend((path, method) => {
+      if (path.startsWith('/api/copies/selection/ids')) {
+        if (path.includes('series=')) return [6, 5]
+        return path.includes('author=') ? [6, 5] : [6, 5, 7]
+      }
+      if (path.startsWith('/api/copies/selection')) {
+        return {
+          total: 3,
+          series: [{ name: 'Pretty Little Liars', count: 2 }],
+          authors: [{ name: 'Sara Shepard', count: 2 }],
+        }
+      }
       if (path.startsWith('/api/copies')) return page(books)
       if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
       return method === 'POST' ? LIVING_ROOM : LIVING_ROOM
@@ -530,7 +541,8 @@ describe('Colocar na estante', () => {
       await opened.submit()
       return JSON.parse(String(posts(fetchMock)[0]![1]?.body)) as { copyIds: number[] }
     }
-    return { ...opened, placed }
+    const asked = () => fetchMock.mock.calls.map(([path]) => String(path))
+    return { ...opened, placed, asked }
   }
 
   it('marks every copy of the search, series by series and in volume order', async () => {
@@ -542,10 +554,14 @@ describe('Colocar na estante', () => {
   })
 
   it('marks a whole series', async () => {
-    const { wrapper, placed } = await openPlacing()
+    const { wrapper, placed, asked } = await openPlacing()
 
     await wrapper.get('#mark-series').setValue('Pretty Little Liars')
+    await flushPromises()
 
+    expect(asked()).toContain(
+      '/api/copies/selection/ids?searchAuthors=true&unplaced=true&series=Pretty+Little+Liars',
+    )
     expect(wrapper.text()).toContain('2 selecionados')
     expect(await placed()).toEqual({ copyIds: [6, 5] })
   })
@@ -554,8 +570,37 @@ describe('Colocar na estante', () => {
     const { wrapper, placed } = await openPlacing()
 
     await wrapper.get('#mark-author').setValue('Sara Shepard')
+    await flushPromises()
 
     expect(await placed()).toEqual({ copyIds: [6, 5] })
+  })
+
+  it('turns the pages keeping what was marked', async () => {
+    const fetchMock = stubBackend((path) => {
+      if (path.startsWith('/api/copies/selection')) return { total: 0, series: [], authors: [] }
+      if (path.startsWith('/api/copies')) {
+        const second = path.includes('page=1')
+        return {
+          ...page([second ? listed(8, 'Berserk') : listed(7, 'Akira')]),
+          totalElements: 25,
+          totalPages: 2,
+        }
+      }
+      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      return LIVING_ROOM
+    })
+    const { wrapper, click, submit } = await open('/estantes/colocar?estante=2&prateleira=21')
+
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    await click('Próxima')
+
+    expect(wrapper.text()).toContain('Berserk')
+    expect(wrapper.text()).not.toContain('Akira')
+    expect(wrapper.text()).toContain('Mostrando 25–25 de 25 exemplares')
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    expect(wrapper.text()).toContain('2 selecionados')
+    await submit()
+    expect(JSON.parse(String(posts(fetchMock)[0]![1]?.body))).toEqual({ copyIds: [7, 8] })
   })
 
   it('asks to create a shelf first when there is none', async () => {

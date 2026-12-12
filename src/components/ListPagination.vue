@@ -6,7 +6,8 @@ import { pageNumbers } from '@/composables/pageNumbers'
 
 const props = withDefaults(
   defineProps<{
-    locationFor: (page: number) => RouteLocationRaw
+    /** The address of each page; without it, the pages are asked with the go event */
+    locationFor?: (page: number) => RouteLocationRaw
     page: number
     totalPages: number
     pageSize: number
@@ -17,6 +18,16 @@ const props = withDefaults(
   { noun: 'exemplares' },
 )
 
+const emit = defineEmits<{ go: [page: number] }>()
+
+const control = computed(() => (props.locationFor ? RouterLink : 'button'))
+
+function reach(page: number) {
+  return props.locationFor
+    ? { to: props.locationFor(page) }
+    : { type: 'button', onClick: () => emit('go', page) }
+}
+
 const pages = computed(() => pageNumbers(props.page, props.totalPages))
 const first = computed(() => (props.page - 1) * props.pageSize + 1)
 const last = computed(() => Math.min(props.page * props.pageSize, props.total))
@@ -26,25 +37,28 @@ const last = computed(() => Math.min(props.page * props.pageSize, props.total))
   <div class="pagination">
     <p>Mostrando {{ first }}–{{ last }} de {{ total }} {{ noun }}</p>
     <nav v-if="totalPages > 1" aria-label="Páginas">
-      <RouterLink v-if="page > 1" :to="locationFor(page - 1)" class="button"> Anterior </RouterLink>
+      <component :is="control" v-if="page > 1" v-bind="reach(page - 1)" class="button">
+        Anterior
+      </component>
       <button v-else type="button" class="button" disabled>Anterior</button>
 
       <template v-for="(number, index) in pages" :key="number ?? `gap-${index}`">
         <span v-if="number === null">…</span>
-        <RouterLink
+        <component
+          :is="control"
           v-else
-          :to="locationFor(number)"
+          v-bind="reach(number)"
           class="button number"
           :class="{ primary: number === page }"
           :aria-current="number === page ? 'page' : undefined"
         >
           {{ number }}
-        </RouterLink>
+        </component>
       </template>
 
-      <RouterLink v-if="page < totalPages" :to="locationFor(page + 1)" class="button">
+      <component :is="control" v-if="page < totalPages" v-bind="reach(page + 1)" class="button">
         Próxima
-      </RouterLink>
+      </component>
       <button v-else type="button" class="button" disabled>Próxima</button>
     </nav>
   </div>

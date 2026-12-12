@@ -4,24 +4,19 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { placeInShelf } from '@/api/shelvesApi'
 import AppIcon from '@/components/AppIcon.vue'
-import BulkSelection from '@/components/BulkSelection.vue'
-import CopyPicker from '@/components/CopyPicker.vue'
-import ErrorNotice from '@/components/ErrorNotice.vue'
-import FormStatus from '@/components/FormStatus.vue'
+import CopySelector from '@/components/CopySelector.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import SelectionBar from '@/components/SelectionBar.vue'
 import ShelfDestinationFields from '@/components/ShelfDestinationFields.vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import { rememberMoment } from '@/composables/copyMoments'
 import { focusedShelfId } from '@/composables/shelvesFocus'
-import { useCopies } from '@/composables/useCopies'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useNotice } from '@/composables/useNotice'
 import { useShelfDestination } from '@/composables/useShelfDestination'
 import { useSubmission } from '@/composables/useSubmission'
 import { useTypedTerm } from '@/composables/useTypedTerm'
-import type { Listing } from '@/types/copy'
-
-const PAGE_SIZE = 24
+import type { SelectionFilter } from '@/types/copy'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,17 +27,13 @@ const { shelves, shelf, shelfId, rowId, loadError, start } = useShelfDestination
   Number(route.query.prateleira) || null,
 )
 
-const { copies, hasMore, isLoading, errorMessage, load: loadCopies, loadMore } = useCopies()
 const onlyUnplaced = ref(true)
 const searched = ref('')
 const { term, searchAfterPause } = useTypedTerm((typed) => {
   searched.value = typed.trim()
-  reload()
 })
 const selected = ref<number[]>([])
-const filter = computed<Pick<Listing, 'unplaced'>>(() =>
-  onlyUnplaced.value ? { unplaced: true } : {},
-)
+const filter = computed<SelectionFilter>(() => (onlyUnplaced.value ? { unplaced: true } : {}))
 
 const {
   isSaving,
@@ -51,21 +42,16 @@ const {
   submit,
 } = useSubmission((copyIds: number[]) => placeInShelf(shelfId.value!, rowId.value!, copyIds))
 const sendError = computed(() => saveError.value ?? fieldErrors.value.copyIds ?? null)
-const canPlace = computed(() => !!selected.value.length && !!shelfId.value && !!rowId.value)
+const actionLabel = computed(() =>
+  selected.value.length ? `Colocar ${copyCountLabel(selected.value.length)}` : 'Colocar',
+)
 
 const back = { name: 'library' }
 
-function reload() {
-  const listing: Listing = {
-    sort: 'TITLE',
-    size: PAGE_SIZE,
-    searchAuthors: true,
-    ...filter.value,
-  }
-  return loadCopies(searched.value, { listing })
-}
-
 async function place() {
+  if (!shelfId.value || !rowId.value) {
+    return
+  }
   const count = selected.value.length
   const placed = await submit(selected.value)
   if (placed) {
@@ -78,7 +64,6 @@ async function place() {
 
 useEscapeKey(() => router.push(back))
 start()
-reload()
 </script>
 
 <template>
@@ -101,6 +86,16 @@ reload()
       :rows="shelf?.rows ?? []"
     />
 
+    <p class="note">Um livro que já está em outra estante muda para esta.</p>
+
+    <SelectionBar
+      v-model="selected"
+      :action-label="actionLabel"
+      :is-blocked="isSaving || !shelfId || !rowId"
+      :back="back"
+      :error-message="sendError"
+    />
+
     <div class="filters">
       <div class="field search">
         <label for="copy-search" class="visually-hidden">Pesquisar por título, autor ou ISBN</label>
@@ -115,44 +110,21 @@ reload()
       </div>
       <div class="field">
         <label for="copy-filter" class="visually-hidden">Quais exemplares mostrar</label>
-        <select id="copy-filter" v-model="onlyUnplaced" @change="reload">
+        <select id="copy-filter" v-model="onlyUnplaced">
           <option :value="true">Sem estante</option>
           <option :value="false">Todos os exemplares</option>
         </select>
       </div>
     </div>
 
-    <FormStatus :message="sendError" />
-    <BulkSelection v-model="selected" :query="searched" :filter="filter" />
-    <CopyPicker v-model="selected" :copies="copies" />
-
-    <div class="status">
-      <p v-if="isLoading" role="status">Carregando…</p>
-      <template v-else-if="errorMessage">
-        <ErrorNotice>
-          <p>{{ errorMessage }}</p>
-        </ErrorNotice>
-        <button type="button" class="button" @click="copies.length ? loadMore() : reload()">
-          Tentar novamente
-        </button>
-      </template>
-      <button v-else-if="hasMore" type="button" class="button" @click="loadMore">
-        Carregar mais
-      </button>
-      <p v-else-if="!copies.length" role="status">
-        {{
-          onlyUnplaced ? 'Todos os livros já estão em uma estante.' : 'Nenhum exemplar encontrado.'
-        }}
-      </p>
-    </div>
-
-    <div class="form-actions">
-      <p class="note">Um livro que já está em outra estante muda para esta.</p>
-      <RouterLink :to="back" class="button">Cancelar</RouterLink>
-      <button type="submit" class="button primary" :disabled="isSaving || !canPlace">
-        {{ selected.length ? `Colocar ${copyCountLabel(selected.length)}` : 'Colocar' }}
-      </button>
-    </div>
+    <CopySelector
+      v-model="selected"
+      :query="searched"
+      :filter="filter"
+      :empty-message="
+        onlyUnplaced ? 'Todos os livros já estão em uma estante.' : 'Nenhum exemplar encontrado.'
+      "
+    />
   </form>
 </template>
 
@@ -168,16 +140,7 @@ reload()
   flex: 1 1 260px;
 }
 
-.status {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-
 .note {
-  flex: 1 1 260px;
   font-style: italic;
 }
 </style>

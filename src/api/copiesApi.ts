@@ -41,14 +41,3 @@ export function getCopy(id: number): Promise<Copy> {
 export function updateCopy(id: number, request: CopyRequest): Promise<Copy> {
   return backend.updateCopy(id, request)
 }
-
-/** Every copy that answers the search, not only the first page of them. */
-export async function listEveryCopy(query: string, listing: Listing) {
-  const first = await listCopies(0, query, listing)
-  const others = await Promise.all(
-    Array.from({ length: Math.max(first.totalPages - 1, 0) }, (_, index) =>
-      listCopies(index + 1, query, listing),
-    ),
-  )
-  return [first, ...others].flatMap((page) => page.items)
-}

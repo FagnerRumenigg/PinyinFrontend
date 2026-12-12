@@ -154,6 +154,23 @@ describe('Coleção', () => {
     expect(currentPath()).toBe('/colecoes/3')
   })
 
+  it('marks all at once only the ones that are not in the collection yet', async () => {
+    const fetchMock = stubBackend((path) => {
+      if (path.startsWith('/api/copies/selection/ids')) return [2, 4]
+      if (path.startsWith('/api/copies/selection')) return { total: 2, series: [], authors: [] }
+      return path.startsWith('/api/copies') ? page([copy(2, 'Gideon Falls')]) : TERROR
+    })
+    const { wrapper, click } = await open('/colecoes/3/adicionar')
+
+    await click('Selecionar todos (2)')
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/copies/selection/ids?searchAuthors=true&excludedCollectionId=3',
+      { method: 'GET' },
+    )
+    expect(wrapper.text()).toContain('2 selecionados')
+  })
+
   it('takes the marked copies out of the collection', async () => {
     const fetchMock = stubBackend((path) =>
       path.startsWith('/api/copies') ? page([copy(1, 'Uzumaki', [3])]) : TERROR,
