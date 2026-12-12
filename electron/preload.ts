@@ -54,6 +54,8 @@ const bridge: DesktopBridge = {
   removeShelfRow: invoke('removeShelfRow'),
   placeInShelf: invoke('placeInShelf'),
   takeOutOfShelf: invoke('takeOutOfShelf'),
+  arrangeShelf: invoke('arrangeShelf'),
+  organizeShelf: invoke('organizeShelf'),
   listWishes: invoke('listWishes'),
   countWishes: invoke('countWishes'),
   getWish: invoke('getWish'),

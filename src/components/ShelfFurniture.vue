@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
 import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
 import { useNotice } from '@/composables/useNotice'
+import { useShelfArrangement } from '@/composables/useShelfArrangement'
 import { useSubmission } from '@/composables/useSubmission'
 import type { CopySummary } from '@/types/copy'
 import type { ShelfDetail } from '@/types/shelf'
@@ -14,6 +15,7 @@ import AppIcon from './AppIcon.vue'
 import DeleteShelfDialog from './DeleteShelfDialog.vue'
 import DeleteShelfRowDialog from './DeleteShelfRowDialog.vue'
 import FormStatus from './FormStatus.vue'
+import OrganizeShelfDialog from './OrganizeShelfDialog.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfRowBooks from './ShelfRowBooks.vue'
 
@@ -26,6 +28,8 @@ const { notify } = useNotice()
 const isRenaming = ref(false)
 const isDeleting = ref(false)
 const removedRowId = ref<number | null>(null)
+const isOrganizing = ref(false)
+const cabinet = useTemplateRef('cabinet')
 
 const { errorMessage, submit } = useSubmission((action: () => Promise<ShelfDetail>) => action())
 
@@ -35,6 +39,21 @@ async function change(action: () => Promise<ShelfDetail>) {
     emit('changed', answer)
   }
   return answer
+}
+
+/** A refused arrangement means the screen is outdated: it is loaded again. */
+async function arrange(action: () => Promise<ShelfDetail>) {
+  if (!(await change(action))) {
+    emit('reload')
+  }
+}
+
+const { draggedId, dropAt, step } = useShelfArrangement(() => props.shelf, arrange)
+
+function finishOrganize(organized: ShelfDetail) {
+  isOrganizing.value = false
+  emit('changed', organized)
+  notify(`A estante “${organized.name}” foi organizada.`)
 }
 
 const addRow = () => change(() => addShelfRow(props.shelf.id))
@@ -82,6 +101,9 @@ function finishDelete() {
         <p>{{ shelfSummary(shelf.rows.length, copyCount()) }}</p>
       </div>
       <ActionMenu :label="`Ações da estante ${shelf.name}`">
+        <button v-if="copyCount() > 1" type="button" @click="isOrganizing = true">
+          Organizar automaticamente
+        </button>
         <button type="button" @click="isRenaming = true">Renomear estante</button>
         <button type="button" @click="isDeleting = true">Excluir estante</button>
       </ActionMenu>
@@ -89,7 +111,7 @@ function finishDelete() {
 
     <FormStatus :message="errorMessage" />
 
-    <div class="cabinet">
+    <div ref="cabinet" class="cabinet">
       <div v-for="row in shelf.rows" :key="row.id" class="level">
         <ActionMenu class="level-menu" :label="`Ações da ${rowLabel(row.position).toLowerCase()}`">
           <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
@@ -100,6 +122,11 @@ function finishDelete() {
         <ShelfRowBooks
           :copies="row.copies"
           :label="`Livros da ${rowLabel(row.position).toLowerCase()}`"
+          :dragged-id="draggedId"
+          @drag-start="draggedId = $event.id"
+          @drag-end="draggedId = null"
+          @drop-at="dropAt(row, $event)"
+          @step="(copy, delta) => step(row, copy, delta, cabinet)"
           @take-out="takeOut"
         />
       </div>
@@ -115,6 +142,12 @@ function finishDelete() {
       :shelf="shelf"
       @close="isRenaming = false"
       @saved="finishRename"
+    />
+    <OrganizeShelfDialog
+      v-if="isOrganizing"
+      :shelf="shelf"
+      @close="isOrganizing = false"
+      @organized="finishOrganize"
     />
     <DeleteShelfDialog
       v-if="isDeleting"

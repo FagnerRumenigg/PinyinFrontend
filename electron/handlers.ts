@@ -20,6 +20,7 @@ import {
   wishSearch,
   removalSearch,
   returnRequest,
+  shelfLayout,
   shelfRequest,
   text,
 } from './validation'
@@ -82,6 +83,10 @@ export function createHandlers(backend: Backend): Handlers {
     placeInShelf: replying(([shelfId, rowId, copyIds]) =>
       backend.placeInShelf(id(shelfId), id(rowId), ids(copyIds)),
     ),
+    arrangeShelf: replying(([shelfId, layout]) =>
+      backend.arrangeShelf(id(shelfId), shelfLayout(layout)),
+    ),
+    organizeShelf: replying(([shelfId]) => backend.organizeShelf(id(shelfId))),
     takeOutOfShelf: replying(([shelfId, copyIds]) =>
       backend.takeOutOfShelf(id(shelfId), ids(copyIds)),
     ),

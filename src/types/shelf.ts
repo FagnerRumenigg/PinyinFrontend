@@ -23,6 +23,11 @@ export interface ShelfDetail {
   rows: ShelfRow[]
 }
 
+/** Every level with the copies it must have, in order. */
+export interface ShelfLayout {
+  rows: { rowId: number; copyIds: number[] }[]
+}
+
 export interface ShelfRequest {
   name: string
 }
