@@ -33,6 +33,12 @@ describe('titleSimilarity', () => {
     )
   })
 
+  it('accepts the same words in another order, as the spines put the subtitle first', () => {
+    expect(
+      titleSimilarity('IMPECAVEIS PRETTY LITTLE LIARS', 'Pretty Little Liars: Impecáveis'),
+    ).toBe(1)
+  })
+
   it('asks first for the whole title and then for less', () => {
     expect(searchWordings('Nisekoi')).toEqual(['Nisekoi'])
     expect(searchWordings('Soul Eater')).toEqual(['Soul Eater'])

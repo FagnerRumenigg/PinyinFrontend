@@ -34,11 +34,25 @@ export function similarity(first: string, second: string): number {
   return longest === 0 ? 0 : 1 - distance(a, b) / longest
 }
 
+/** The words in alphabetical order, for titles that say the same things in another order. */
+function sortedWords(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .sort()
+    .join('')
+}
+
 /** How well a title from a photo fits a catalog title, with or without its edition details. */
 export function titleSimilarity(read: string, catalogTitle: string): number {
+  const sameWords = similarity(sortedWords(read), sortedWords(catalogTitle))
   return Math.max(
     similarity(read, catalogTitle),
     similarity(read, catalogTitle.replace(EDITION_SUFFIX, '')),
+    sameWords,
   )
 }
 
