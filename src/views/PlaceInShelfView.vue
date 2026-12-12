@@ -10,6 +10,7 @@ import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import { rowLabel } from '@/composables/shelfLabels'
+import { focusedShelfId } from '@/composables/shelvesFocus'
 import { useCopies } from '@/composables/useCopies'
 import { useEscapeKey } from '@/composables/useEscapeKey'
 import { useLoaded } from '@/composables/useLoaded'
@@ -47,15 +48,7 @@ const {
 const sendError = computed(() => saveError.value ?? fieldErrors.value.copyIds ?? null)
 const canPlace = computed(() => !!selected.value.length && !!shelfId.value && !!rowId.value)
 
-const back = computed(() =>
-  shelfId.value
-    ? {
-        name: 'shelf',
-        params: { id: shelfId.value },
-        query: { prateleira: rowId.value ?? undefined },
-      }
-    : { name: 'shelves' },
-)
+const back = { name: 'library' }
 
 function reload() {
   const listing: Listing = {
@@ -84,7 +77,8 @@ async function place() {
   const count = selected.value.length
   const placed = await submit(selected.value)
   if (placed) {
-    await router.push(back.value)
+    focusedShelfId.value = placed.id
+    await router.push(back)
     notify(`${copyCountLabel(count)} na estante “${placed.name}”.`)
   }
 }
@@ -102,7 +96,7 @@ watch(shelfId, () => {
   chooseShelf()
 })
 
-useEscapeKey(() => router.push(back.value))
+useEscapeKey(() => router.push(back))
 start()
 reload()
 </script>

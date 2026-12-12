@@ -1,0 +1,234 @@
+<script setup lang="ts">
+import { onMounted, ref, useTemplateRef } from 'vue'
+import { RouterLink } from 'vue-router'
+
+import { getShelf, listShelves } from '@/api/shelvesApi'
+import { copyCountLabel } from '@/composables/collectionLabels'
+import { focusedShelfId } from '@/composables/shelvesFocus'
+import { useCopies } from '@/composables/useCopies'
+import { useLoaded } from '@/composables/useLoaded'
+import { useNotice } from '@/composables/useNotice'
+import { useSlideDrag } from '@/composables/useSlideDrag'
+import type { ShelfDetail } from '@/types/shelf'
+
+import AppIcon from './AppIcon.vue'
+import BookShelf from './BookShelf.vue'
+import LoadFailure from './LoadFailure.vue'
+import ShelfDialog from './ShelfDialog.vue'
+import ShelfFurniture from './ShelfFurniture.vue'
+
+/** The library as furniture: one slide per shelf, then the books that are on none. */
+const { notify } = useNotice()
+const {
+  value: shelves,
+  errorMessage,
+  load,
+} = useLoaded(async () => Promise.all((await listShelves()).map(({ id }) => getShelf(id))))
+const loose = useCopies()
+
+const track = useTemplateRef('track')
+const current = ref(0)
+const isCreating = ref(false)
+const { isDragging, begin } = useSlideDrag(track, goTo)
+
+const slideCount = () => (shelves.value?.length ?? 0) + 1
+
+function goTo(index: number) {
+  const element = track.value
+  const target = Math.min(Math.max(index, 0), slideCount() - 1)
+  current.value = target
+  element?.scrollTo?.({ left: target * element.clientWidth, behavior: 'smooth' })
+}
+
+function follow() {
+  const element = track.value
+  if (element?.clientWidth) {
+    current.value = Math.round(element.scrollLeft / element.clientWidth)
+  }
+}
+
+function slideKey(event: KeyboardEvent) {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    goTo(current.value + (event.key === 'ArrowLeft' ? -1 : 1))
+  }
+}
+
+function replace(changed: ShelfDetail) {
+  shelves.value = shelves.value?.map((shelf) => (shelf.id === changed.id ? changed : shelf)) ?? null
+  focusedShelfId.value = changed.id
+  reloadLoose()
+}
+
+function reloadLoose() {
+  return loose.load('', { listing: { sort: 'TITLE', size: 24, unplaced: true } })
+}
+
+async function reloadAll() {
+  await Promise.all([load(), reloadLoose()])
+}
+
+async function deleted(name: string) {
+  notify(`A estante “${name}” foi excluída.`)
+  await reloadAll()
+  goTo(Math.min(current.value, slideCount() - 1))
+}
+
+async function created(shelf: ShelfDetail) {
+  isCreating.value = false
+  focusedShelfId.value = shelf.id
+  await load()
+  goTo(shelves.value?.findIndex(({ id }) => id === shelf.id) ?? 0)
+}
+
+onMounted(async () => {
+  await reloadAll()
+  const index = shelves.value?.findIndex(({ id }) => id === focusedShelfId.value) ?? -1
+  if (index > 0) {
+    const element = track.value
+    current.value = index
+    element?.scrollTo?.({ left: index * element.clientWidth })
+  }
+})
+</script>
+
+<template>
+  <div class="board">
+    <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
+    <p v-else-if="!shelves" role="status">Carregando…</p>
+    <template v-else>
+      <div class="bar">
+        <p v-if="!shelves.length">Você ainda não criou nenhuma estante.</p>
+        <nav v-else class="dots" aria-label="Estantes">
+          <button
+            v-for="(shelf, index) in shelves"
+            :key="shelf.id"
+            type="button"
+            class="dot"
+            :aria-current="current === index"
+            :aria-label="`Ir para a estante ${shelf.name}`"
+            @click="goTo(index)"
+          />
+          <button
+            type="button"
+            class="dot"
+            :aria-current="current === shelves.length"
+            aria-label="Ir para os livros sem estante"
+            @click="goTo(shelves.length)"
+          />
+        </nav>
+        <button type="button" class="button" @click="isCreating = true">
+          <AppIcon name="plus" />
+          Nova estante
+        </button>
+      </div>
+
+      <div
+        ref="track"
+        class="track"
+        :class="{ dragging: isDragging }"
+        tabindex="0"
+        aria-label="Estantes. Use as setas para passar de uma para outra."
+        @scroll.passive="follow"
+        @keydown="slideKey"
+        @pointerdown="begin"
+      >
+        <div v-for="shelf in shelves" :key="shelf.id" class="slide">
+          <ShelfFurniture
+            :shelf="shelf"
+            @changed="replace"
+            @reload="reloadAll"
+            @deleted="deleted"
+          />
+        </div>
+        <div class="slide">
+          <section aria-label="Livros sem estante">
+            <h2>Sem estante</h2>
+            <p>{{ copyCountLabel(loose.total.value) }}</p>
+            <RouterLink
+              v-if="shelves.length && loose.total.value"
+              :to="{ name: 'shelf-place' }"
+              class="button primary place"
+            >
+              Colocar em uma estante
+            </RouterLink>
+            <BookShelf v-if="loose.copies.value.length" :copies="loose.copies.value" />
+            <button
+              v-if="loose.hasMore.value"
+              type="button"
+              class="button"
+              @click="loose.loadMore()"
+            >
+              Carregar mais
+            </button>
+          </section>
+        </div>
+      </div>
+      <p class="tip">Arraste para os lados para passar de uma estante para outra.</p>
+    </template>
+
+    <ShelfDialog v-if="isCreating" @close="isCreating = false" @saved="created" />
+  </div>
+</template>
+
+<style scoped>
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dots {
+  display: flex;
+  gap: 10px;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot[aria-current='true'] {
+  background: var(--color-accent);
+}
+
+.track {
+  display: flex;
+  margin-top: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track.dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.slide {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 4px;
+  scroll-snap-align: start;
+}
+
+.place {
+  margin: 8px 0;
+}
+
+.tip {
+  margin-top: 12px;
+  font-style: italic;
+  text-align: center;
+}
+</style>

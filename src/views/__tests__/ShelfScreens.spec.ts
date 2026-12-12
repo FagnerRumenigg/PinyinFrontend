@@ -72,123 +72,101 @@ async function open(address: string) {
 
 afterEach(() => {
   unmount()
+  localStorage.clear()
   vi.unstubAllGlobals()
 })
 
-describe('Estantes', () => {
-  it('shows each shelf with its levels and how many books are on no shelf', async () => {
-    stubBackend((path) =>
-      path.startsWith('/api/copies')
-        ? { ...page([]), totalElements: 3 }
-        : [{ id: 2, name: 'Sala', rowCount: 3, copyCount: 1 }],
-    )
+/** The library of the shelf mode: the copies, the shelves and the copies that are on none. */
+function stubLibrary(shelves: ShelfDetail[], loose: CopyListItem[] = []) {
+  return stubBackend((path, method) => {
+    if (method !== 'GET') return shelves[0] ?? null
+    if (path.startsWith('/api/copies')) {
+      return path.includes('unplaced') ? page(loose) : page([listed(1, 'Uzumaki')])
+    }
+    const shelf = shelves.find(({ id }) => path === `/api/shelves/${id}`)
+    return shelf ?? shelves.map(({ id, name, rows }) => ({ id, name, rowCount: rows.length }))
+  })
+}
 
-    const { wrapper } = await open('/estantes')
+const posts = (fetchMock: ReturnType<typeof stubBackend>) =>
+  fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
+
+describe('Estante da biblioteca', () => {
+  it('shows every level of the shelf at once, and the copies on none', async () => {
+    stubLibrary([LIVING_ROOM], [listed(7, 'Akira')])
+
+    const { wrapper } = await open('/')
 
     expect(wrapper.text()).toContain('Sala')
-    expect(wrapper.text()).toContain('3 prateleiras · 1 exemplar')
-    expect(wrapper.text()).toContain('Sem estante: 3 exemplares')
+    expect(wrapper.text()).toContain('2 prateleiras · 2 exemplares')
+    expect(wrapper.find('[aria-label="Livros da prateleira 1"]').text()).toContain('Uzumaki')
+    expect(wrapper.find('[aria-label="Livros da prateleira 2"]').text()).toContain(
+      'Prateleira vazia',
+    )
+    expect(wrapper.find('[aria-label="Livros sem estante"]').text()).toContain('1 exemplar')
+    expect(wrapper.text()).toContain('Akira')
   })
 
-  it('creates a shelf and opens it', async () => {
-    const fetchMock = stubBackend((path, method) => {
-      if (method === 'POST') return LIVING_ROOM
-      if (path.startsWith('/api/copies')) return page([])
-      return path === '/api/shelves' ? [] : LIVING_ROOM
-    })
-    const { wrapper, click, submit, router } = await open('/estantes')
+  it('invites to create the first shelf', async () => {
+    stubLibrary([])
 
-    await click('Criar estante')
-    await wrapper.get('#shelf-name').setValue('  Sala ')
+    const { wrapper } = await open('/')
+
+    expect(wrapper.text()).toContain('Você ainda não criou nenhuma estante.')
+  })
+
+  it('creates a shelf', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await click('Nova estante')
+    await wrapper.get('#shelf-name').setValue('  Quarto ')
     await submit()
 
-    const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
-    expect(JSON.parse(String(posted[1]?.body))).toEqual({ name: 'Sala' })
-    expect(router.currentRoute.value.path).toBe('/estantes/2')
+    const [path, init] = posts(fetchMock)[0]!
+    expect(path).toBe('/api/shelves')
+    expect(JSON.parse(String(init?.body))).toEqual({ name: 'Quarto' })
   })
 
   it('deletes a shelf only after the confirmation', async () => {
-    const fetchMock = stubBackend((path, method) => {
-      if (method === 'DELETE') return null
-      return path.startsWith('/api/copies')
-        ? page([])
-        : [{ id: 2, name: 'Sala', rowCount: 1, copyCount: 0 }]
-    })
-    const { click, submit } = await open('/estantes')
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
 
-    await click('…')
+    await wrapper.get('[aria-label="Ações da estante Sala"]').trigger('click')
     await click('Excluir estante')
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
     await submit()
 
     expect(fetchMock).toHaveBeenCalledWith('/api/shelves/2', { method: 'DELETE' })
   })
-})
 
-describe('Estante', () => {
-  it('shows one tab per level and only the books of the chosen one', async () => {
-    stubBackend(() => LIVING_ROOM)
+  it('adds a level with the button below the furniture', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { click } = await open('/')
 
-    const { wrapper } = await open('/estantes/2')
+    await click('Adicionar prateleira')
 
-    expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
-      'Prateleira 1',
-      'Prateleira 2',
-    ])
-    expect(wrapper.text()).toContain('Uzumaki')
-    await wrapper.findAll('[role="tab"]')[1]!.trigger('click')
-    expect(wrapper.text()).not.toContain('Uzumaki')
-    expect(wrapper.text()).toContain('Prateleira vazia')
-  })
-
-  it('opens the level asked for in the address', async () => {
-    stubBackend(() => LIVING_ROOM)
-
-    const { wrapper } = await open('/estantes/2?prateleira=21')
-
-    expect(wrapper.get('[aria-selected="true"]').text()).toBe('Prateleira 2')
-  })
-
-  it('adds a level and goes to it', async () => {
-    const withThird: ShelfDetail = {
-      ...LIVING_ROOM,
-      rows: [...LIVING_ROOM.rows, { id: 22, position: 3, copies: [] }],
-    }
-    const fetchMock = stubBackend((_path, method) => (method === 'POST' ? withThird : LIVING_ROOM))
-    const { wrapper } = await open('/estantes/2')
-
-    await wrapper.get('[aria-label="Adicionar prateleira"]').trigger('click')
-    await flushPromises()
-
-    expect(fetchMock).toHaveBeenCalledWith('/api/shelves/2/rows', expect.anything())
-    expect(wrapper.get('[aria-selected="true"]').text()).toBe('Prateleira 3')
+    expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/rows')
   })
 
   it('takes a book off the shelf', async () => {
-    const without: ShelfDetail = {
-      ...LIVING_ROOM,
-      rows: [
-        { ...LIVING_ROOM.rows[0]!, copies: [summary(2, 'Gideon Falls')] },
-        LIVING_ROOM.rows[1]!,
-      ],
-    }
-    const fetchMock = stubBackend((_path, method) => (method === 'POST' ? without : LIVING_ROOM))
-    const { wrapper } = await open('/estantes/2')
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper } = await open('/')
 
     await wrapper.get('[aria-label="Tirar Uzumaki da estante"]').trigger('click')
     await flushPromises()
 
-    const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
-    expect(posted[0]).toBe('/api/shelves/2/copies/removal')
-    expect(JSON.parse(String(posted[1]?.body))).toEqual({ copyIds: [1] })
-    expect(wrapper.text()).not.toContain('Uzumaki')
+    const [path, init] = posts(fetchMock)[0]!
+    expect(path).toBe('/api/shelves/2/copies/removal')
+    expect(JSON.parse(String(init?.body))).toEqual({ copyIds: [1] })
   })
 
   it('removes a level only after the confirmation', async () => {
-    const fetchMock = stubBackend((_path, method) => (method === 'DELETE' ? null : LIVING_ROOM))
-    const { click, submit } = await open('/estantes/2')
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
 
-    await click('Remover esta prateleira')
+    await wrapper.get('[aria-label="Ações da prateleira 1"]').trigger('click')
+    await click('Remover prateleira')
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
     await submit()
 
@@ -196,11 +174,22 @@ describe('Estante', () => {
   })
 
   it('does not offer to remove the only level', async () => {
-    stubBackend(() => ({ ...LIVING_ROOM, rows: [LIVING_ROOM.rows[1]!] }))
+    stubLibrary([{ ...LIVING_ROOM, rows: [LIVING_ROOM.rows[1]!] }])
+    const { wrapper } = await open('/')
 
-    const { wrapper } = await open('/estantes/2')
+    await wrapper.get('[aria-label="Ações da prateleira 2"]').trigger('click')
 
-    expect(wrapper.text()).not.toContain('Remover esta prateleira')
+    expect(wrapper.text()).toContain('Adicionar livros')
+    expect(wrapper.text()).not.toContain('Remover prateleira')
+  })
+
+  it('goes to the next shelf with the keyboard', async () => {
+    stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
+
+    expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
   })
 })
 
@@ -222,8 +211,7 @@ describe('Colocar na estante', () => {
     const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
     expect(posted[0]).toBe('/api/shelves/2/rows/21/copies')
     expect(JSON.parse(String(posted[1]?.body))).toEqual({ copyIds: [8] })
-    expect(router.currentRoute.value.path).toBe('/estantes/2')
-    expect(router.currentRoute.value.query.prateleira).toBe('21')
+    expect(router.currentRoute.value.path).toBe('/')
   })
 
   it('asks to create a shelf first when there is none', async () => {

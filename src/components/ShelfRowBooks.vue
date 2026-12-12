@@ -9,7 +9,7 @@ defineEmits<{ takeOut: [copy: CopySummary] }>()
 </script>
 
 <template>
-  <div class="tray" role="region" :aria-label="label" tabindex="0">
+  <div class="tray" data-no-drag role="region" :aria-label="label" tabindex="0">
     <ul class="row">
       <ShelfBook
         v-for="copy in copies"

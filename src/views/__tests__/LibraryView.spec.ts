@@ -16,6 +16,9 @@ function stubFetch(fetchMock: typeof fetch) {
   )
 }
 
+/** A search keeps the books found on a plain shelf; without it the library is the furniture. */
+const SEARCH = '/?busca=u'
+
 function respondWith(body: string, status = 200) {
   const fetchMock = vi.fn<typeof fetch>(async () => new Response(body, { status }))
   stubFetch(fetchMock)
@@ -71,14 +74,14 @@ describe('LibraryView', () => {
     localStorage.clear()
   })
 
-  it('puts the copies on the shelf and counts them', async () => {
+  it('puts the copies found on the shelf and counts them', async () => {
     const fetchMock = respondWith(page([copy(1, 'Duna'), copy(2, 'Uzumaki')]))
 
-    const wrapper = await openLibrary()
+    const wrapper = await openLibrary(SEARCH)
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0', { method: 'GET' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u', { method: 'GET' })
     expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
-    expect(wrapper.text()).toContain('2 exemplares no acervo')
+    expect(wrapper.text()).toContain('2 resultados para “u”')
   })
 
   it('groups the volumes of a series under its name', async () => {
@@ -91,7 +94,7 @@ describe('LibraryView', () => {
       ]),
     )
 
-    const wrapper = await openLibrary()
+    const wrapper = await openLibrary(SEARCH)
 
     const groups = wrapper.findAll('.series')
     expect(groups).toHaveLength(1)
@@ -111,19 +114,19 @@ describe('LibraryView', () => {
 
   it('loads the next page on request', async () => {
     respondWith(page([copy(1, 'Duna')], 2, 2))
-    const wrapper = await openLibrary()
+    const wrapper = await openLibrary(SEARCH)
 
     const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 2, 2))
     await click(wrapper, 'Carregar mais')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1', { method: 'GET' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u', { method: 'GET' })
     expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
     expect(wrapper.text()).not.toContain('Carregar mais')
   })
 
   it('keeps the shelf when the next page fails and retries only that page', async () => {
     respondWith(page([copy(1, 'Duna')], 2, 2))
-    const wrapper = await openLibrary()
+    const wrapper = await openLibrary(SEARCH)
 
     respondWith('Bad Gateway', 502)
     await click(wrapper, 'Carregar mais')
@@ -132,7 +135,7 @@ describe('LibraryView', () => {
     const fetchMock = respondWith(page([copy(2, 'Uzumaki')], 2, 2))
     await click(wrapper, 'Tentar novamente')
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1', { method: 'GET' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=1&query=u', { method: 'GET' })
     expect(shownTitles(wrapper)).toEqual(['Duna', 'Uzumaki'])
   })
 
@@ -147,7 +150,7 @@ describe('LibraryView', () => {
 
   it('lets the user try again when the service is down', async () => {
     respondWith('Bad Gateway', 502)
-    const wrapper = await openLibrary()
+    const wrapper = await openLibrary(SEARCH)
     expect(wrapper.text()).toContain('Não foi possível falar com o serviço local.')
 
     respondWith(page([copy(1, 'Duna')]))
@@ -212,7 +215,12 @@ describe('LibraryView', () => {
       wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))
 
     it('is chosen by the user and remembered', async () => {
-      respondWith(page([copy(1, 'Duna')]))
+      // The furniture of the shelf mode asks for the shelves, of which there is none
+      stubFetch(async (path) =>
+        String(path).startsWith('/api/shelves')
+          ? new Response('[]')
+          : new Response(page([copy(1, 'Duna')])),
+      )
       const wrapper = await openLibrary()
       const fetchMock = respondWith(page([copy(1, 'Duna')]))
 
@@ -340,9 +348,9 @@ describe('LibraryView', () => {
     it('ignores the filters on the shelf', async () => {
       const fetchMock = respondWith(page([copy(1, 'Duna')]))
 
-      await openLibrary('/?situacao=emprestado')
+      await openLibrary('/?busca=u&situacao=emprestado')
 
-      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0', { method: 'GET' })
+      expect(fetchMock).toHaveBeenCalledWith('/api/copies?page=0&query=u', { method: 'GET' })
     })
   })
 })

@@ -9,6 +9,7 @@ import ErrorNotice from '@/components/ErrorNotice.vue'
 import LibraryFilters from '@/components/LibraryFilters.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import NoResults from '@/components/NoResults.vue'
+import ShelvesBoard from '@/components/ShelvesBoard.vue'
 import ViewToggle from '@/components/ViewToggle.vue'
 import { useCopies } from '@/composables/useCopies'
 import { SORT_OPTIONS, useLibraryView } from '@/composables/useLibraryView'
@@ -34,6 +35,8 @@ const isList = computed(() => mode.value === 'list')
 // The shelf shows everything; the filters narrow the list only
 const filters = computed(() => filtersInAddress(route.query))
 const hasFilters = computed(() => isList.value && Object.keys(filters.value).length > 0)
+// Without a search, the shelf mode shows the furniture; a search shows the books found
+const isFurniture = computed(() => !isList.value && !term.value)
 
 const hasCopies = computed(() => copies.value.length > 0)
 // A page without copies is not an empty library: the total tells them apart
@@ -57,6 +60,10 @@ const summary = computed(() => {
 
 /** The shelf grows page by page; the list shows one page at a time. */
 async function reload() {
+  if (isFurniture.value) {
+    // The furniture loads what it shows; only the total of the library is needed here
+    return load('', { listing: { sort: 'SHELF', size: 1 } })
+  }
   if (!isList.value) {
     return load(term.value)
   }
@@ -129,6 +136,7 @@ reload()
         />
       </div>
     </template>
+    <ShelvesBoard v-else-if="hasCopies && isFurniture" />
     <BookShelf v-else-if="hasCopies" :copies="copies" />
     <div v-else-if="isEmpty && hasFilters" class="card nothing" role="status">
       <p>Nenhum exemplar com esses filtros.</p>
@@ -145,7 +153,12 @@ reload()
         </ErrorNotice>
         <button type="button" class="button" @click="retry">Tentar novamente</button>
       </template>
-      <button v-else-if="hasMore && !isList" type="button" class="button" @click="loadMore">
+      <button
+        v-else-if="hasMore && !isList && !isFurniture"
+        type="button"
+        class="button"
+        @click="loadMore"
+      >
         Carregar mais
       </button>
     </div>
