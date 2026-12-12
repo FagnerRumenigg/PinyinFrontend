@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
+import { placeInLine, placeInPiles } from '@/composables/dropPlace'
+import { pilesOf, type Destination } from '@/composables/shelfLayout'
 import type { BookFace } from '@/composables/useBookFace'
 import type { CopySummary } from '@/types/copy'
 
@@ -22,31 +24,26 @@ const emit = defineEmits<{
   takeOut: [copy: CopySummary]
   dragStart: [copy: CopySummary]
   dragEnd: []
-  /** Where the dragged book was let go, among the other books of this level */
-  dropAt: [index: number]
-  /** A book asked to go one place to the left (-1) or to the right (1) */
+  dropAt: [destination: Destination]
+  /** A book asked to go one place back (-1) or forward (1) in the order */
   step: [copy: CopySummary, delta: number]
   /** The right button asked for what can be done with a book */
   menu: [copy: CopySummary, x: number, y: number]
 }>()
 
+const isPiled = computed(() => props.face === 'pile')
+/** Lying books make piles; standing ones are all in a single line. */
+const groups = computed(() => (isPiled.value ? pilesOf(props.copies) : [props.copies]))
+const tallestPile = computed(() => Math.max(1, ...groups.value.map((group) => group.length)))
+
 /** Where the dragged book would go; null while nothing is over this level. */
-const dropIndex = ref<number | null>(null)
+const target = ref<Destination | null>(null)
 
-function others() {
-  return props.copies.filter((copy) => copy.id !== props.draggedId)
-}
-
-/** The dragged book goes before the first one whose middle is to the right of the pointer. */
-function indexAt(tray: HTMLElement, x: number) {
-  const books = [...tray.querySelectorAll<HTMLElement>('[data-copy-id]')].filter(
-    (book) => Number(book.dataset.copyId) !== props.draggedId,
-  )
-  const index = books.findIndex((book) => {
-    const { left, width } = book.getBoundingClientRect()
-    return x < left + width / 2
-  })
-  return index < 0 ? books.length : index
+function destinationOf(event: DragEvent): Destination {
+  const tray = event.currentTarget as HTMLElement
+  return isPiled.value
+    ? placeInPiles(tray, event.clientX, event.clientY, props.draggedId!)
+    : placeInLine(tray, event.clientX, props.draggedId!)
 }
 
 function over(event: DragEvent) {
@@ -61,13 +58,13 @@ function over(event: DragEvent) {
   } else if (event.clientX > right - EDGE) {
     tray.scrollLeft += SCROLL_STEP
   }
-  dropIndex.value = indexAt(tray, event.clientX)
+  target.value = destinationOf(event)
 }
 
 function leave(event: DragEvent) {
   const tray = event.currentTarget as HTMLElement
   if (!tray.contains(event.relatedTarget as Node | null)) {
-    dropIndex.value = null
+    target.value = null
   }
 }
 
@@ -76,8 +73,8 @@ function drop(event: DragEvent) {
     return
   }
   event.preventDefault()
-  emit('dropAt', indexAt(event.currentTarget as HTMLElement, event.clientX))
-  dropIndex.value = null
+  emit('dropAt', destinationOf(event))
+  target.value = null
 }
 
 function start(event: DragEvent, copy: CopySummary) {
@@ -87,7 +84,7 @@ function start(event: DragEvent, copy: CopySummary) {
 }
 
 function end() {
-  dropIndex.value = null
+  target.value = null
   emit('dragEnd')
 }
 
@@ -97,20 +94,40 @@ function askMenu(event: MouseEvent, copy: CopySummary) {
     emit('menu', copy, event.clientX, event.clientY)
     return
   }
-  const { left, top, width } = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  emit('menu', copy, left + width / 2, top + 60)
+  const book = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  emit('menu', copy, book.left + book.width / 2, book.top + book.height / 2)
+}
+
+/** Keyboard moves go up and down only where the books are one above the other. */
+function stepInPile(copy: CopySummary, delta: number) {
+  if (isPiled.value) {
+    emit('step', copy, delta)
+  }
 }
 
 /** Which side of a book shows where the dragged one would go. */
-function marker(copy: CopySummary) {
-  if (dropIndex.value === null || props.draggedId === null) {
+function marker(copy: CopySummary, group: CopySummary[], pile: number) {
+  const place = target.value
+  if (!place || 'newPile' in place || ('pile' in place && place.pile !== pile)) {
     return {}
   }
-  const list = others()
-  const position = list.findIndex((other) => other.id === copy.id)
+  const others = group.filter((other) => other.id !== props.draggedId)
+  const position = others.findIndex((other) => other.id === copy.id)
   return {
-    'drop-before': position === dropIndex.value,
-    'drop-after': dropIndex.value === list.length && position === list.length - 1,
+    'drop-before': position === place.index,
+    'drop-after': place.index === others.length && position === others.length - 1,
+  }
+}
+
+/** Where a pile of its own would open. */
+function pileMarker(pile: number) {
+  const place = target.value
+  if (!place || !('newPile' in place)) {
+    return {}
+  }
+  return {
+    'new-before': place.newPile === pile,
+    'new-after': place.newPile === groups.value.length && pile === groups.value.length - 1,
   }
 }
 </script>
@@ -118,7 +135,8 @@ function marker(copy: CopySummary) {
 <template>
   <div
     class="tray"
-    :class="{ target: dropIndex !== null, spines: face === 'spine' }"
+    :class="{ target: target !== null, spines: face === 'spine', piles: isPiled }"
+    :style="isPiled ? { '--pile-books': tallestPile } : undefined"
     data-no-drag
     role="region"
     :aria-label="label"
@@ -128,22 +146,34 @@ function marker(copy: CopySummary) {
     @drop="drop"
   >
     <ul class="row">
-      <ShelfBook
-        v-for="copy in copies"
-        :key="copy.id"
-        :copy="copy"
-        :face="face"
-        removable
-        draggable="true"
-        :data-copy-id="copy.id"
-        :class="[marker(copy), { dragged: copy.id === draggedId }]"
-        @remove="$emit('takeOut', copy)"
-        @dragstart="start($event, copy)"
-        @dragend="end"
-        @contextmenu.prevent="askMenu($event, copy)"
-        @keydown.alt.left.prevent="$emit('step', copy, -1)"
-        @keydown.alt.right.prevent="$emit('step', copy, 1)"
-      />
+      <li
+        v-for="(group, pile) in groups"
+        :key="pile"
+        class="group"
+        :class="isPiled ? ['pile', pileMarker(pile)] : undefined"
+        :data-pile="isPiled ? pile : undefined"
+      >
+        <ul class="books">
+          <ShelfBook
+            v-for="copy in group"
+            :key="copy.id"
+            :copy="copy"
+            :face="face"
+            removable
+            draggable="true"
+            :data-copy-id="copy.id"
+            :class="[marker(copy, group, pile), { dragged: copy.id === draggedId }]"
+            @remove="$emit('takeOut', copy)"
+            @dragstart="start($event, copy)"
+            @dragend="end"
+            @contextmenu.prevent="askMenu($event, copy)"
+            @keydown.alt.left.prevent="$emit('step', copy, -1)"
+            @keydown.alt.right.prevent="$emit('step', copy, 1)"
+            @keydown.alt.up.prevent="stepInPile(copy, -1)"
+            @keydown.alt.down.prevent="stepInPile(copy, 1)"
+          />
+        </ul>
+      </li>
     </ul>
     <p v-if="!copies.length" class="empty" role="status">Prateleira vazia.</p>
   </div>
@@ -153,8 +183,11 @@ function marker(copy: CopySummary) {
 .tray {
   --cover-width: 150px;
   --shelf-headroom: 40px;
-  --plank-top: calc(var(--shelf-headroom) + var(--cover-width) * 1.5);
+  --books-height: calc(var(--cover-width) * 1.5);
+  --plank-top: calc(var(--shelf-headroom) + var(--books-height));
   --shelf-row: calc(var(--plank-top) + 52px);
+  /* How much of a pile each lying book takes */
+  --lying-height: 40px;
 
   position: relative;
   height: var(--shelf-row);
@@ -172,6 +205,14 @@ function marker(copy: CopySummary) {
   );
 }
 
+/* The level grows to hold its tallest pile, however tall */
+.tray.piles {
+  --books-height: max(
+    calc(var(--cover-width) * 1.5),
+    calc(var(--pile-books) * var(--lying-height))
+  );
+}
+
 .tray.target {
   outline: 2px dashed var(--color-accent);
   outline-offset: -2px;
@@ -186,17 +227,28 @@ function marker(copy: CopySummary) {
   list-style: none;
 }
 
-.row :deep(> li) {
+.group,
+.books {
+  list-style: none;
+}
+
+/* Side by side, the books are all in the line of the level itself */
+.tray:not(.piles) .group,
+.tray:not(.piles) .books {
+  display: contents;
+}
+
+.books :deep(> li) {
   flex: none;
 }
 
-.row :deep(> li.dragged) {
+.books :deep(> li.dragged) {
   opacity: 0.4;
 }
 
-/* The line that shows where the dragged book goes */
-.row :deep(> li.drop-before::before),
-.row :deep(> li.drop-after::after) {
+/* The line that shows where the dragged book goes, between books side by side */
+.books :deep(> li.drop-before::before),
+.books :deep(> li.drop-after::after) {
   content: '';
   position: absolute;
   top: var(--shelf-headroom);
@@ -206,19 +258,19 @@ function marker(copy: CopySummary) {
   background: var(--color-accent);
 }
 
-.row :deep(> li.drop-before::before) {
+.books :deep(> li.drop-before::before) {
   left: 3px;
 }
 
-.row :deep(> li.drop-after::after) {
+.books :deep(> li.drop-after::after) {
   right: 3px;
 }
 
-.spines .row :deep(> li.drop-before::before) {
+.spines .books :deep(> li.drop-before::before) {
   left: -2px;
 }
 
-.spines .row :deep(> li.drop-after::after) {
+.spines .books :deep(> li.drop-after::after) {
   right: -2px;
 }
 
@@ -226,6 +278,57 @@ function marker(copy: CopySummary) {
 .spines .row {
   box-sizing: border-box;
   padding: 0 10px;
+}
+
+/* A pile rests on the plank; the sides are room for the button and to start another pile */
+.pile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: var(--plank-top);
+  padding: 0 30px;
+}
+
+/* Between lying books the line is lying too */
+.pile .books :deep(> li.drop-before::before),
+.pile .books :deep(> li.drop-after::after) {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.pile .books :deep(> li.drop-before::before) {
+  top: -2px;
+}
+
+.pile .books :deep(> li.drop-after::after) {
+  bottom: -2px;
+}
+
+/* Where another pile would open */
+.pile.new-before::before,
+.pile.new-after::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: calc(var(--cover-width) * 1.5);
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.pile.new-before::before {
+  left: -2px;
+}
+
+.pile.new-after::after {
+  right: -2px;
 }
 
 .empty {

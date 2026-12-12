@@ -23,9 +23,9 @@ export interface ShelfDetail {
   rows: ShelfRow[]
 }
 
-/** Every level with the copies it must have, in order. */
+/** Every level with the copies it must have, in order, and the ones that begin its piles. */
 export interface ShelfLayout {
-  rows: { rowId: number; copyIds: number[] }[]
+  rows: { rowId: number; copyIds: number[]; pileStarts: number[] }[]
 }
 
 export interface ShelfRequest {

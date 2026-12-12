@@ -32,6 +32,7 @@ const face = useBookFace()
 const FACES = [
   { value: 'cover', label: 'De frente', icon: 'book' },
   { value: 'spine', label: 'Lombada', icon: 'shelf' },
+  { value: 'pile', label: 'Pilha', icon: 'layers' },
 ] satisfies { value: BookFace; label: string; icon: IconName }[]
 
 const track = useTemplateRef('track')

@@ -1,8 +1,8 @@
 import { remembered } from './remembered'
 
-/** How the books stand on the furniture: showing the front cover or the spine. */
-export type BookFace = 'cover' | 'spine'
+/** How the books are on the furniture: front cover, standing spine or lying in piles. */
+export type BookFace = 'cover' | 'spine' | 'pile'
 
 export function useBookFace() {
-  return remembered<BookFace>('shelfBookFace', ['cover', 'spine'])
+  return remembered<BookFace>('shelfBookFace', ['cover', 'spine', 'pile'])
 }
