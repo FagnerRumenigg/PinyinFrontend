@@ -18,6 +18,8 @@ export interface Listing {
   lent?: boolean
   /** The query also matches the names of the authors */
   searchAuthors?: boolean
+  /** true for the copies that are on no shelf only */
+  unplaced?: boolean
 }
 
 export interface CopySummary {

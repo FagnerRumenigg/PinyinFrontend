@@ -1,0 +1,224 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+
+import { routes } from '@/router'
+import type { CopyListItem, CopySummary } from '@/types/copy'
+import type { ShelfDetail } from '@/types/shelf'
+
+function summary(id: number, title: string): CopySummary {
+  return {
+    id,
+    title,
+    type: null,
+    authors: [],
+    series: null,
+    volume: null,
+    isbn: null,
+    fallbackCoverColor: '#333333',
+    coverId: null,
+  }
+}
+
+function listed(id: number, title: string): CopyListItem {
+  return { ...summary(id, title), lent: false, collections: [] }
+}
+
+const LIVING_ROOM: ShelfDetail = {
+  id: 2,
+  name: 'Sala',
+  rows: [
+    { id: 20, position: 1, copies: [summary(1, 'Uzumaki'), summary(2, 'Gideon Falls')] },
+    { id: 21, position: 2, copies: [] },
+  ],
+}
+
+function page(items: CopyListItem[]) {
+  return { items, page: 0, size: 24, totalElements: items.length, totalPages: 1 }
+}
+
+type Answer = (path: string, method: string) => object | null
+
+function stubBackend(answer: Answer) {
+  const fetchMock = vi.fn<typeof fetch>(async (path, init) => {
+    const body = answer(String(path), init?.method ?? 'GET')
+    return body === null ? new Response(null, { status: 204 }) : new Response(JSON.stringify(body))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+let unmount = () => {}
+
+async function open(address: string) {
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  router.push(address)
+  await router.isReady()
+  const wrapper = mount(RouterView, { global: { plugins: [router] } })
+  unmount = () => wrapper.unmount()
+  await flushPromises()
+
+  const click = async (label: string) => {
+    const button = wrapper.findAll('button').find((candidate) => candidate.text() === label)
+    await button!.trigger('click')
+    await flushPromises()
+  }
+  const submit = async () => {
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+  }
+  return { wrapper, click, submit, router }
+}
+
+afterEach(() => {
+  unmount()
+  localStorage.clear()
+  vi.unstubAllGlobals()
+})
+
+/** The library of the shelf mode: the copies, the shelves and the copies that are on none. */
+function stubLibrary(shelves: ShelfDetail[], loose: CopyListItem[] = []) {
+  return stubBackend((path, method) => {
+    if (method !== 'GET') return shelves[0] ?? null
+    if (path.startsWith('/api/copies')) {
+      return path.includes('unplaced') ? page(loose) : page([listed(1, 'Uzumaki')])
+    }
+    const shelf = shelves.find(({ id }) => path === `/api/shelves/${id}`)
+    return shelf ?? shelves.map(({ id, name, rows }) => ({ id, name, rowCount: rows.length }))
+  })
+}
+
+const posts = (fetchMock: ReturnType<typeof stubBackend>) =>
+  fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
+
+describe('Estante da biblioteca', () => {
+  it('shows every level of the shelf at once, and the copies on none', async () => {
+    stubLibrary([LIVING_ROOM], [listed(7, 'Akira')])
+
+    const { wrapper } = await open('/')
+
+    expect(wrapper.text()).toContain('Sala')
+    expect(wrapper.text()).toContain('2 prateleiras · 2 exemplares')
+    expect(wrapper.find('[aria-label="Livros da prateleira 1"]').text()).toContain('Uzumaki')
+    expect(wrapper.find('[aria-label="Livros da prateleira 2"]').text()).toContain(
+      'Prateleira vazia',
+    )
+    expect(wrapper.find('[aria-label="Livros sem estante"]').text()).toContain('1 exemplar')
+    expect(wrapper.text()).toContain('Akira')
+  })
+
+  it('invites to create the first shelf', async () => {
+    stubLibrary([])
+
+    const { wrapper } = await open('/')
+
+    expect(wrapper.text()).toContain('Você ainda não criou nenhuma estante.')
+  })
+
+  it('creates a shelf', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await click('Nova estante')
+    await wrapper.get('#shelf-name').setValue('  Quarto ')
+    await submit()
+
+    const [path, init] = posts(fetchMock)[0]!
+    expect(path).toBe('/api/shelves')
+    expect(JSON.parse(String(init?.body))).toEqual({ name: 'Quarto' })
+  })
+
+  it('deletes a shelf only after the confirmation', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await wrapper.get('[aria-label="Ações da estante Sala"]').trigger('click')
+    await click('Excluir estante')
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/shelves/2', { method: 'DELETE' })
+  })
+
+  it('adds a level with the button below the furniture', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { click } = await open('/')
+
+    await click('Adicionar prateleira')
+
+    expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/rows')
+  })
+
+  it('takes a book off the shelf', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('[aria-label="Tirar Uzumaki da estante"]').trigger('click')
+    await flushPromises()
+
+    const [path, init] = posts(fetchMock)[0]!
+    expect(path).toBe('/api/shelves/2/copies/removal')
+    expect(JSON.parse(String(init?.body))).toEqual({ copyIds: [1] })
+  })
+
+  it('removes a level only after the confirmation', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await wrapper.get('[aria-label="Ações da prateleira 1"]').trigger('click')
+    await click('Remover prateleira')
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+    await submit()
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/shelves/2/rows/20', { method: 'DELETE' })
+  })
+
+  it('does not offer to remove the only level', async () => {
+    stubLibrary([{ ...LIVING_ROOM, rows: [LIVING_ROOM.rows[1]!] }])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('[aria-label="Ações da prateleira 2"]').trigger('click')
+
+    expect(wrapper.text()).toContain('Adicionar livros')
+    expect(wrapper.text()).not.toContain('Remover prateleira')
+  })
+
+  it('goes to the next shelf with the keyboard', async () => {
+    stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
+    const { wrapper } = await open('/')
+
+    await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
+
+    expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+  })
+})
+
+describe('Colocar na estante', () => {
+  it('offers the books on no shelf and places the marked ones in the chosen level', async () => {
+    const fetchMock = stubBackend((path, method) => {
+      if (path.startsWith('/api/copies')) return page([listed(7, 'Akira'), listed(8, 'Berserk')])
+      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      return method === 'POST' ? LIVING_ROOM : LIVING_ROOM
+    })
+    const { wrapper, submit, router } = await open('/estantes/colocar?estante=2&prateleira=21')
+
+    const listings = fetchMock.mock.calls.map(([path]) => String(path))
+    expect(listings.some((path) => path.includes('unplaced=true'))).toBe(true)
+    await wrapper.findAll('input[type="checkbox"]')[1]!.setValue(true)
+    expect(wrapper.text()).toContain('Colocar 1 exemplar')
+    await submit()
+
+    const posted = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!
+    expect(posted[0]).toBe('/api/shelves/2/rows/21/copies')
+    expect(JSON.parse(String(posted[1]?.body))).toEqual({ copyIds: [8] })
+    expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('asks to create a shelf first when there is none', async () => {
+    stubBackend((path) => (path.startsWith('/api/copies') ? page([]) : []))
+
+    const { wrapper } = await open('/estantes/colocar')
+
+    expect(wrapper.text()).toContain('Crie uma estante antes')
+  })
+})

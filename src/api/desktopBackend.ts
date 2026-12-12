@@ -31,6 +31,16 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
       unwrap(await bridge.addToCollection(id, plain(copyIds))),
     removeFromCollection: async (id, copyIds) =>
       unwrap(await bridge.removeFromCollection(id, plain(copyIds))),
+    listShelves: async () => unwrap(await bridge.listShelves()),
+    getShelf: async (id) => unwrap(await bridge.getShelf(id)),
+    createShelf: async (request) => unwrap(await bridge.createShelf(plain(request))),
+    updateShelf: async (id, request) => unwrap(await bridge.updateShelf(id, plain(request))),
+    deleteShelf: async (id) => unwrap(await bridge.deleteShelf(id)),
+    addShelfRow: async (id) => unwrap(await bridge.addShelfRow(id)),
+    removeShelfRow: async (id, rowId) => unwrap(await bridge.removeShelfRow(id, rowId)),
+    placeInShelf: async (id, rowId, copyIds) =>
+      unwrap(await bridge.placeInShelf(id, rowId, plain(copyIds))),
+    takeOutOfShelf: async (id, copyIds) => unwrap(await bridge.takeOutOfShelf(id, plain(copyIds))),
     listWishes: async (search) => unwrap(await bridge.listWishes(plain(search))),
     countWishes: async () => unwrap(await bridge.countWishes()),
     getWish: async (id) => unwrap(await bridge.getWish(id)),

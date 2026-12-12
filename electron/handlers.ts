@@ -20,6 +20,7 @@ import {
   wishSearch,
   removalSearch,
   returnRequest,
+  shelfRequest,
   text,
 } from './validation'
 
@@ -68,6 +69,21 @@ export function createHandlers(backend: Backend): Handlers {
     ),
     removeFromCollection: replying(([collectionId, copyIds]) =>
       backend.removeFromCollection(id(collectionId), ids(copyIds)),
+    ),
+    listShelves: replying(() => backend.listShelves()),
+    getShelf: replying(([shelfId]) => backend.getShelf(id(shelfId))),
+    createShelf: replying(([request]) => backend.createShelf(shelfRequest(request))),
+    updateShelf: replying(([shelfId, request]) =>
+      backend.updateShelf(id(shelfId), shelfRequest(request)),
+    ),
+    deleteShelf: replying(([shelfId]) => backend.deleteShelf(id(shelfId))),
+    addShelfRow: replying(([shelfId]) => backend.addShelfRow(id(shelfId))),
+    removeShelfRow: replying(([shelfId, rowId]) => backend.removeShelfRow(id(shelfId), id(rowId))),
+    placeInShelf: replying(([shelfId, rowId, copyIds]) =>
+      backend.placeInShelf(id(shelfId), id(rowId), ids(copyIds)),
+    ),
+    takeOutOfShelf: replying(([shelfId, copyIds]) =>
+      backend.takeOutOfShelf(id(shelfId), ids(copyIds)),
     ),
     listWishes: replying(([search]) => backend.listWishes(wishSearch(search))),
     countWishes: replying(() => backend.countWishes()),

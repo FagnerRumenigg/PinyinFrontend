@@ -15,6 +15,7 @@ import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
 import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
+import PlaceInShelfView from '@/views/PlaceInShelfView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import WishesView from '@/views/WishesView.vue'
 
@@ -57,6 +58,12 @@ export const routes: RouteRecordRaw[] = [
     path: '/colecoes/:id/organizar',
     component: OrganizeCollectionView,
     meta: { menu: 'collections' },
+  },
+  {
+    name: 'shelf-place',
+    path: '/estantes/colocar',
+    component: PlaceInShelfView,
+    meta: { menu: 'library' },
   },
   {
     name: 'wish-add',

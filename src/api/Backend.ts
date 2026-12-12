@@ -1,5 +1,6 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
+import type { Shelf, ShelfDetail, ShelfRequest } from '@/types/shelf'
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
 import type {
   Loan,
@@ -38,6 +39,18 @@ export interface Backend {
   deleteCollection(id: number): Promise<void>
   addToCollection(id: number, copyIds: number[]): Promise<Collection>
   removeFromCollection(id: number, copyIds: number[]): Promise<Collection>
+  listShelves(): Promise<Shelf[]>
+  getShelf(id: number): Promise<ShelfDetail>
+  createShelf(request: ShelfRequest): Promise<ShelfDetail>
+  updateShelf(id: number, request: ShelfRequest): Promise<ShelfDetail>
+  /** Only the shelf goes away: its copies stay in the library, on no shelf. */
+  deleteShelf(id: number): Promise<void>
+  addShelfRow(id: number): Promise<ShelfDetail>
+  /** The copies of the level stay in the library, on no shelf. */
+  removeShelfRow(id: number, rowId: number): Promise<void>
+  /** The copies go to the end of the level, wherever they were. */
+  placeInShelf(id: number, rowId: number, copyIds: number[]): Promise<ShelfDetail>
+  takeOutOfShelf(id: number, copyIds: number[]): Promise<ShelfDetail>
   listWishes(search: WishSearch): Promise<WishPage>
   countWishes(): Promise<WishCounts>
   getWish(id: number): Promise<Wish>

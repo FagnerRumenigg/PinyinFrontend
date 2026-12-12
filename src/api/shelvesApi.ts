@@ -1,0 +1,39 @@
+import type { Shelf, ShelfDetail, ShelfRequest } from '@/types/shelf'
+
+import { backend } from './activeBackend'
+
+export function listShelves(): Promise<Shelf[]> {
+  return backend.listShelves()
+}
+
+export function getShelf(id: number): Promise<ShelfDetail> {
+  return backend.getShelf(id)
+}
+
+export function createShelf(request: ShelfRequest): Promise<ShelfDetail> {
+  return backend.createShelf(request)
+}
+
+export function updateShelf(id: number, request: ShelfRequest): Promise<ShelfDetail> {
+  return backend.updateShelf(id, request)
+}
+
+export function deleteShelf(id: number): Promise<void> {
+  return backend.deleteShelf(id)
+}
+
+export function addShelfRow(id: number): Promise<ShelfDetail> {
+  return backend.addShelfRow(id)
+}
+
+export function removeShelfRow(id: number, rowId: number): Promise<void> {
+  return backend.removeShelfRow(id, rowId)
+}
+
+export function placeInShelf(id: number, rowId: number, copyIds: number[]): Promise<ShelfDetail> {
+  return backend.placeInShelf(id, rowId, copyIds)
+}
+
+export function takeOutOfShelf(id: number, copyIds: number[]): Promise<ShelfDetail> {
+  return backend.takeOutOfShelf(id, copyIds)
+}

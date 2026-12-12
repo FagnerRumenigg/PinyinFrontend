@@ -1,0 +1,178 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
+import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
+import { useNotice } from '@/composables/useNotice'
+import { useSubmission } from '@/composables/useSubmission'
+import type { CopySummary } from '@/types/copy'
+import type { ShelfDetail } from '@/types/shelf'
+
+import ActionMenu from './ActionMenu.vue'
+import AppIcon from './AppIcon.vue'
+import DeleteShelfDialog from './DeleteShelfDialog.vue'
+import DeleteShelfRowDialog from './DeleteShelfRowDialog.vue'
+import FormStatus from './FormStatus.vue'
+import ShelfDialog from './ShelfDialog.vue'
+import ShelfRowBooks from './ShelfRowBooks.vue'
+
+/** A piece of furniture: every level on view at once, one above the other. */
+const props = defineProps<{ shelf: ShelfDetail }>()
+const emit = defineEmits<{ changed: [shelf: ShelfDetail]; reload: []; deleted: [name: string] }>()
+
+const router = useRouter()
+const { notify } = useNotice()
+const isRenaming = ref(false)
+const isDeleting = ref(false)
+const removedRowId = ref<number | null>(null)
+
+const { errorMessage, submit } = useSubmission((action: () => Promise<ShelfDetail>) => action())
+
+async function change(action: () => Promise<ShelfDetail>) {
+  const answer = await submit(action)
+  if (answer) {
+    emit('changed', answer)
+  }
+  return answer
+}
+
+const addRow = () => change(() => addShelfRow(props.shelf.id))
+
+async function takeOut(copy: CopySummary) {
+  if (await change(() => takeOutOfShelf(props.shelf.id, [copy.id]))) {
+    notify(`“${copy.title}” saiu da estante e está em “Sem estante”.`)
+  }
+}
+
+function placeBooks(rowId: number) {
+  return router.push({ name: 'shelf-place', query: { estante: props.shelf.id, prateleira: rowId } })
+}
+
+function copyCount() {
+  return props.shelf.rows.reduce((total, row) => total + row.copies.length, 0)
+}
+
+function rowToRemove() {
+  const row = props.shelf.rows.find((candidate) => candidate.id === removedRowId.value)
+  return row && { id: row.id, label: rowLabel(row.position), copyCount: row.copies.length }
+}
+
+function finishRename() {
+  isRenaming.value = false
+  emit('reload')
+}
+
+function finishRemoveRow() {
+  removedRowId.value = null
+  emit('reload')
+}
+
+function finishDelete() {
+  isDeleting.value = false
+  emit('deleted', props.shelf.name)
+}
+</script>
+
+<template>
+  <section class="furniture" :aria-label="`Estante ${shelf.name}`">
+    <div class="heading">
+      <div class="about">
+        <h2>{{ shelf.name }}</h2>
+        <p>{{ shelfSummary(shelf.rows.length, copyCount()) }}</p>
+      </div>
+      <ActionMenu :label="`Ações da estante ${shelf.name}`">
+        <button type="button" @click="isRenaming = true">Renomear estante</button>
+        <button type="button" @click="isDeleting = true">Excluir estante</button>
+      </ActionMenu>
+    </div>
+
+    <FormStatus :message="errorMessage" />
+
+    <div class="cabinet">
+      <div v-for="row in shelf.rows" :key="row.id" class="level">
+        <ActionMenu class="level-menu" :label="`Ações da ${rowLabel(row.position).toLowerCase()}`">
+          <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
+          <button v-if="shelf.rows.length > 1" type="button" @click="removedRowId = row.id">
+            Remover prateleira
+          </button>
+        </ActionMenu>
+        <ShelfRowBooks
+          :copies="row.copies"
+          :label="`Livros da ${rowLabel(row.position).toLowerCase()}`"
+          @take-out="takeOut"
+        />
+      </div>
+    </div>
+
+    <button type="button" class="button add-row" @click="addRow">
+      <AppIcon name="plus" />
+      Adicionar prateleira
+    </button>
+
+    <ShelfDialog
+      v-if="isRenaming"
+      :shelf="shelf"
+      @close="isRenaming = false"
+      @saved="finishRename"
+    />
+    <DeleteShelfDialog
+      v-if="isDeleting"
+      :shelf="shelf"
+      @close="isDeleting = false"
+      @deleted="finishDelete"
+    />
+    <DeleteShelfRowDialog
+      v-if="rowToRemove()"
+      :shelf-id="shelf.id"
+      :row="rowToRemove()!"
+      @close="removedRowId = null"
+      @deleted="finishRemoveRow"
+    />
+  </section>
+</template>
+
+<style scoped>
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.about {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+/* The piece of furniture: two sides, a top and a back, around the levels */
+.cabinet {
+  margin-top: 14px;
+  padding: 18px 18px 0;
+  border: 16px solid var(--color-wood);
+  border-bottom-width: 0;
+  border-radius: 10px 10px 0 0;
+  background: rgb(0 0 0 / 22%);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 35%);
+}
+
+.level {
+  position: relative;
+}
+
+.level-menu {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+}
+
+.add-row {
+  margin-top: 16px;
+}
+</style>

@@ -11,6 +11,7 @@ import type {
   ReturnRequest,
 } from '@/types/loan'
 import type { RemovalReason, RemovalRequest, RemovalSearch, RemovalSort } from '@/types/removal'
+import type { ShelfRequest } from '@/types/shelf'
 import { SUGGESTION_FIELDS, type SuggestionField } from '@/types/suggestion'
 import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } from '@/types/wish'
 
@@ -54,7 +55,8 @@ export function listing(value: unknown): Listing | undefined {
   if (value === undefined) {
     return undefined
   }
-  const { sort, size, collectionId, excludedCollectionId, searchAuthors, lent } = record(value)
+  const { sort, size, collectionId, excludedCollectionId, searchAuthors, lent, unplaced } =
+    record(value)
   if (!SORTS.includes(sort)) {
     return reject()
   }
@@ -67,6 +69,7 @@ export function listing(value: unknown): Listing | undefined {
     }),
     ...(searchAuthors !== undefined && { searchAuthors: searchAuthors === true }),
     ...(lent !== undefined && { lent: lent === true }),
+    ...(unplaced !== undefined && { unplaced: unplaced === true }),
   }
 }
 
@@ -81,6 +84,10 @@ export function collectionSort(value: unknown): CollectionSort {
 export function collectionRequest(value: unknown): CollectionRequest {
   const request = record(value)
   return { name: text(request.name), description: optionalText(request.description) }
+}
+
+export function shelfRequest(value: unknown): ShelfRequest {
+  return { name: text(record(value).name) }
 }
 
 export function text(value: unknown): string {
