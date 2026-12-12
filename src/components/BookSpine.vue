@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { CopySummary } from '@/types/copy'
 
-/** A book standing, drawn with its color and title; its height tells the kind of work. */
-defineProps<{ copy: CopySummary }>()
+/** The spine of a book, drawn with its color and title; its length tells the kind of work. */
+defineProps<{ copy: CopySummary; lying?: boolean }>()
 </script>
 
 <template>
   <span
     class="spine"
-    :class="`kind-${(copy.type ?? 'BOOK').toLowerCase()}`"
+    :class="[`kind-${(copy.type ?? 'BOOK').toLowerCase()}`, { lying }]"
     :style="{ backgroundColor: copy.fallbackCoverColor }"
   >
     <span v-if="copy.lent" class="ribbon" />
@@ -65,6 +65,45 @@ defineProps<{ copy: CopySummary }>()
   flex: none;
   margin-top: auto;
   font-weight: 700;
+}
+
+/* Lying in a pile, the length of the spine goes sideways */
+.spine.lying {
+  flex-direction: row;
+  height: var(--lying-height);
+  padding: 0 12px;
+  border-width: 0 3px;
+  border-style: solid;
+  border-color: #d9b45c;
+  box-shadow:
+    inset 0 5px 8px rgb(255 255 255 / 8%),
+    inset 0 -7px 10px rgb(0 0 0 / 35%);
+}
+
+.spine.lying.kind-comic {
+  width: var(--height);
+}
+
+.spine.lying.kind-book {
+  width: calc(var(--height) * 0.9);
+}
+
+.spine.lying.kind-manga {
+  width: calc(var(--height) * 0.8);
+}
+
+.lying .title {
+  writing-mode: horizontal-tb;
+}
+
+.lying .volume {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.lying .ribbon {
+  right: 34px;
+  height: 18px;
 }
 
 /* A bookmark hanging from the top marks a lent book */

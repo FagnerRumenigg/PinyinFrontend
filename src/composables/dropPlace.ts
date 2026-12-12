@@ -1,0 +1,46 @@
+/** Reading, from what is on the screen, where a dragged book was let go. */
+
+import type { Destination } from './shelfLayout'
+
+/** The books of the element, without the one being dragged. */
+function booksIn(element: Element, draggedId: number) {
+  return [...element.querySelectorAll<HTMLElement>('[data-copy-id]')].filter(
+    (book) => Number(book.dataset.copyId) !== draggedId,
+  )
+}
+
+/** Standing side by side: before the first one whose middle is to the right of the pointer. */
+export function placeInLine(tray: HTMLElement, x: number, draggedId: number): Destination {
+  const books = booksIn(tray, draggedId)
+  const index = books.findIndex((book) => {
+    const { left, width } = book.getBoundingClientRect()
+    return x < left + width / 2
+  })
+  return { index: index < 0 ? books.length : index }
+}
+
+/** Over a pile the book goes into it; between piles, or past the last, it starts its own. */
+export function placeInPiles(
+  tray: HTMLElement,
+  x: number,
+  y: number,
+  draggedId: number,
+): Destination {
+  const piles = [...tray.querySelectorAll<HTMLElement>('[data-pile]')]
+  const over = piles.findIndex((pile) => {
+    const { left, right } = pile.getBoundingClientRect()
+    return x >= left && x <= right
+  })
+  if (over < 0) {
+    const before = piles.filter((pile) => {
+      const { left, width } = pile.getBoundingClientRect()
+      return left + width / 2 < x
+    })
+    return { newPile: before.length }
+  }
+  const above = booksIn(piles[over]!, draggedId).filter((book) => {
+    const { top, height } = book.getBoundingClientRect()
+    return top + height / 2 < y
+  })
+  return { pile: over, index: above.length }
+}

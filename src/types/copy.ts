@@ -33,8 +33,10 @@ export interface CopySummary {
   fallbackCoverColor: string
   /** null without a picture; it changes whenever the picture changes */
   coverId: string | null
-  /** Informed only where copies are listed */
+  /** Informed only where copies are listed and on shelves */
   lent?: boolean
+  /** Informed only on shelves: a new pile of its level begins at this copy */
+  startsPile?: boolean
 }
 
 /** A copy as the library lists it. */

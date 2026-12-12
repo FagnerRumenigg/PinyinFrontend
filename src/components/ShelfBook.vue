@@ -27,7 +27,7 @@ onMounted(() => {
   <li
     ref="book"
     class="book"
-    :class="{ arriving: isArriving, standing: face === 'spine', removable }"
+    :class="{ arriving: isArriving, standing: face === 'spine', lying: face === 'pile', removable }"
     :title="copy.lent ? `${copy.title} (emprestado)` : copy.title"
   >
     <RouterLink
@@ -36,8 +36,9 @@ onMounted(() => {
       :draggable="removable ? 'false' : undefined"
     >
       <BookSpine
-        v-if="face === 'spine'"
+        v-if="face === 'spine' || face === 'pile'"
         :copy="copy"
+        :lying="face === 'pile'"
         :style="{ viewTransitionName: bookTransitionName(copy.id) }"
       />
       <CopyCover
@@ -47,7 +48,7 @@ onMounted(() => {
         :volume="copy.volume"
         :style="{ viewTransitionName: bookTransitionName(copy.id) }"
       />
-      <span v-if="copy.lent && face !== 'spine'" class="lent">Emprestado</span>
+      <span v-if="copy.lent && (face ?? 'cover') === 'cover'" class="lent">Emprestado</span>
     </RouterLink>
     <button
       v-if="removable"
@@ -56,7 +57,7 @@ onMounted(() => {
       :aria-label="`Tirar ${copy.title} da estante`"
       @click="$emit('remove')"
     >
-      {{ face === 'spine' ? '×' : 'Tirar' }}
+      {{ (face ?? 'cover') === 'cover' ? 'Tirar' : '×' }}
     </button>
   </li>
 </template>
@@ -115,6 +116,28 @@ onMounted(() => {
   font-size: 1rem;
 }
 
+/* In a pile the book is only as tall as its spine is thick */
+.book.lying {
+  width: fit-content;
+  margin: 0 auto;
+  height: var(--lying-height);
+  padding: 0;
+}
+
+.lying a {
+  display: flex;
+  justify-content: center;
+}
+
+/* Under the book there is another: the button goes beside it */
+.lying .take-out {
+  top: 50%;
+  right: -26px;
+  left: auto;
+  padding: 0 8px;
+  transform: translateY(-50%);
+}
+
 a {
   position: relative;
   display: block;
@@ -129,6 +152,13 @@ a:focus-visible,
 .removable:hover a {
   filter: drop-shadow(0 10px 8px rgb(0 0 0 / 30%));
   transform: translateY(-10px) rotate(-1.5deg);
+}
+
+/* A lying book slides out of the pile instead of lifting into the one above */
+.lying a:hover,
+.lying a:focus-visible,
+.removable.lying:hover a {
+  transform: translateX(-10px);
 }
 
 @media (prefers-reduced-motion: no-preference) {

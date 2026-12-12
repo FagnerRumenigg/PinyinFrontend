@@ -208,12 +208,16 @@ describe('desktop handlers', () => {
     const backend = fakeBackend()
     const handlers = createHandlers(backend)
 
-    await handlers.arrangeShelf(2, { rows: [{ rowId: 5, copyIds: [7], extra: 'x' }] })
-    const refused = await handlers.arrangeShelf(2, { rows: [{ rowId: 5, copyIds: ['7'] }] })
+    await handlers.arrangeShelf(2, {
+      rows: [{ rowId: 5, copyIds: [7], pileStarts: [7], extra: 'x' }],
+    })
+    const refused = await handlers.arrangeShelf(2, {
+      rows: [{ rowId: 5, copyIds: ['7'], pileStarts: [] }],
+    })
     const noRows = await handlers.arrangeShelf(2, {})
 
     expect(backend.arrangeShelf).toHaveBeenCalledExactlyOnceWith(2, {
-      rows: [{ rowId: 5, copyIds: [7] }],
+      rows: [{ rowId: 5, copyIds: [7], pileStarts: [7] }],
     })
     expect(refused).toMatchObject({ ok: false })
     expect(noRows).toMatchObject({ ok: false })

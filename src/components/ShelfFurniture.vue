@@ -5,12 +5,13 @@ import { useRouter } from 'vue-router'
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
 import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
 import type { BookFace } from '@/composables/useBookFace'
+import { useEdgeScroll } from '@/composables/useEdgeScroll'
 import { useNotice } from '@/composables/useNotice'
 import { useShelfArrangement } from '@/composables/useShelfArrangement'
 import { copyCountLabel } from '@/composables/collectionLabels'
 import { useSubmission } from '@/composables/useSubmission'
 import type { CopySummary } from '@/types/copy'
-import type { ShelfDetail } from '@/types/shelf'
+import type { ShelfDetail, ShelfRow } from '@/types/shelf'
 
 import ActionMenu from './ActionMenu.vue'
 import AppIcon from './AppIcon.vue'
@@ -52,7 +53,15 @@ async function arrange(action: () => Promise<ShelfDetail>) {
   }
 }
 
-const { draggedId, dropAt, step } = useShelfArrangement(() => props.shelf, arrange)
+const { draggedId, dropAt, step, setPileStart } = useShelfArrangement(() => props.shelf, arrange)
+
+useEdgeScroll(() => draggedId.value !== null)
+
+/** The first book of a level already begins a pile, with nothing to join on its left. */
+function openMenu(row: ShelfRow, copy: CopySummary, x: number, y: number) {
+  const canPile = props.face === 'pile' && row.copies[0]?.id !== copy.id
+  bookActions.value?.open(copy, x, y, canPile ? (copy.startsPile ? 'join' : 'split') : undefined)
+}
 
 function finishOrganize(organized: ShelfDetail) {
   isOrganizing.value = false
@@ -135,7 +144,7 @@ function finishDelete() {
           @drag-end="draggedId = null"
           @drop-at="dropAt(row, $event)"
           @step="(copy, delta) => step(row, copy, delta, cabinet)"
-          @menu="(copy, x, y) => bookActions?.open(copy, x, y)"
+          @menu="(copy, x, y) => openMenu(row, copy, x, y)"
           @take-out="takeOut"
         />
       </div>
@@ -157,6 +166,7 @@ function finishDelete() {
       :shelf-id="shelf.id"
       @take-out="takeOut"
       @changed="emit('reload')"
+      @pile="setPileStart"
     />
     <OrganizeShelfDialog
       v-if="isOrganizing"

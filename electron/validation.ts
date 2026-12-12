@@ -97,8 +97,8 @@ export function shelfLayout(value: unknown): ShelfLayout {
   }
   return {
     rows: rows.map((row) => {
-      const { rowId, copyIds } = record(row)
-      return { rowId: id(rowId), copyIds: ids(copyIds) }
+      const { rowId, copyIds, pileStarts } = record(row)
+      return { rowId: id(rowId), copyIds: ids(copyIds), pileStarts: ids(pileStarts) }
     }),
   }
 }

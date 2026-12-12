@@ -206,8 +206,8 @@ describe('Estante da biblioteca', () => {
       path: '/api/shelves/2/layout',
       body: {
         rows: [
-          { rowId: 20, copyIds: [2, 1] },
-          { rowId: 21, copyIds: [] },
+          { rowId: 20, copyIds: [2, 1], pileStarts: [2] },
+          { rowId: 21, copyIds: [], pileStarts: [] },
         ],
       },
     })
@@ -233,10 +233,30 @@ describe('Estante da biblioteca', () => {
 
     expect(sentLayout(fetchMock)?.body).toEqual({
       rows: [
-        { rowId: 20, copyIds: [2] },
-        { rowId: 21, copyIds: [1] },
+        { rowId: 20, copyIds: [2], pileStarts: [2] },
+        { rowId: 21, copyIds: [1], pileStarts: [1] },
       ],
     })
+  })
+
+  it('scrolls the page along with a book dragged to the border of the window', async () => {
+    stubLibrary([LIVING_ROOM])
+    const scrollBy = vi.fn<(x: number, y: number) => void>()
+    vi.stubGlobal('scrollBy', scrollBy)
+    const { wrapper } = await open('/')
+    const dragOver = (clientY: number) =>
+      window.dispatchEvent(new MouseEvent('dragover', { clientY }))
+
+    dragOver(window.innerHeight)
+    expect(scrollBy).not.toHaveBeenCalled()
+
+    await wrapper.get('[data-copy-id="1"]').trigger('dragstart')
+    dragOver(window.innerHeight / 2)
+    expect(scrollBy).not.toHaveBeenCalled()
+    dragOver(window.innerHeight)
+    expect(scrollBy.mock.lastCall![1]).toBeGreaterThan(0)
+    dragOver(0)
+    expect(scrollBy.mock.lastCall![1]).toBeLessThan(0)
   })
 
   it('organizes the shelf only after the confirmation', async () => {
@@ -269,6 +289,105 @@ describe('Estante da biblioteca', () => {
     await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
 
     expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+  })
+})
+
+describe('Modo pilha', () => {
+  /** Level 20 has two piles: Uzumaki and Gideon Falls, then Akira alone. */
+  const PILED: ShelfDetail = {
+    ...LIVING_ROOM,
+    rows: [
+      {
+        id: 20,
+        position: 1,
+        copies: [
+          summary(1, 'Uzumaki'),
+          summary(2, 'Gideon Falls'),
+          { ...summary(3, 'Akira'), startsPile: true },
+        ],
+      },
+      LIVING_ROOM.rows[1]!,
+    ],
+  }
+
+  async function openPiles() {
+    const fetchMock = stubLibrary([PILED])
+    const page = await open('/')
+    await page.click('Pilha')
+    const level = () => page.wrapper.get('[aria-label="Livros da prateleira 1"]')
+    const press = async (copyId: number, key: string) => {
+      await page.wrapper.get(`[data-copy-id="${copyId}"]`).trigger('keydown', { key, altKey: true })
+      await flushPromises()
+    }
+    const menuOf = async (copyId: number) => {
+      await page.wrapper.get(`[data-copy-id="${copyId}"]`).trigger('contextmenu', { clientX: 50 })
+      return page.wrapper.findAll('[role="menuitem"]').map((item) => item.text())
+    }
+    const firstRow = () => (sentLayout(fetchMock)?.body as { rows: object[] } | undefined)?.rows[0]
+    return { ...page, level, press, menuOf, firstRow }
+  }
+
+  it('lays the books down in their piles and remembers the choice', async () => {
+    const { level, wrapper } = await openPiles()
+
+    const piles = level().findAll('[data-pile]')
+    expect(piles.map((pile) => pile.findAll('.spine.lying').length)).toEqual([2, 1])
+    expect(wrapper.get('[aria-label="Tirar Uzumaki da estante"]').text()).toBe('×')
+    expect(localStorage.getItem('shelfBookFace')).toBe('pile')
+  })
+
+  it('starts a pile at a book, from the menu', async () => {
+    const { menuOf, click, firstRow } = await openPiles()
+
+    expect(await menuOf(2)).toContain('Começar uma pilha aqui')
+    await click('Começar uma pilha aqui')
+
+    expect(firstRow()).toEqual({ rowId: 20, copyIds: [1, 2, 3], pileStarts: [1, 2, 3] })
+  })
+
+  it('joins a pile to the one on its left, from the menu', async () => {
+    const { menuOf, click, firstRow } = await openPiles()
+
+    expect(await menuOf(3)).toContain('Juntar com a pilha da esquerda')
+    await click('Juntar com a pilha da esquerda')
+
+    expect(firstRow()).toEqual({ rowId: 20, copyIds: [1, 2, 3], pileStarts: [1] })
+  })
+
+  it('offers nothing about piles for the first book of the level', async () => {
+    const { menuOf } = await openPiles()
+
+    const options = await menuOf(1)
+
+    expect(options).not.toContain('Começar uma pilha aqui')
+    expect(options).not.toContain('Juntar com a pilha da esquerda')
+  })
+
+  it('moves a book down its pile with the keyboard', async () => {
+    const { press, firstRow } = await openPiles()
+
+    await press(1, 'ArrowDown')
+
+    expect(firstRow()).toEqual({ rowId: 20, copyIds: [2, 1, 3], pileStarts: [2, 3] })
+  })
+
+  it('takes a book to the next pile with the keyboard', async () => {
+    const { press, firstRow } = await openPiles()
+
+    await press(2, 'ArrowDown')
+
+    expect(firstRow()).toEqual({ rowId: 20, copyIds: [1, 3, 2], pileStarts: [1, 3] })
+  })
+
+  it('puts a book dropped beside the piles in a pile of its own', async () => {
+    const { wrapper, level, firstRow } = await openPiles()
+
+    await wrapper.get('[data-copy-id="2"]').trigger('dragstart')
+    // jsdom gives no sizes: a pointer past them all is beside every pile
+    await level().trigger('drop', { clientX: 500 })
+    await flushPromises()
+
+    expect(firstRow()).toEqual({ rowId: 20, copyIds: [1, 3, 2], pileStarts: [1, 3, 2] })
   })
 })
 
