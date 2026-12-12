@@ -364,6 +364,56 @@ describe('Colocar na estante', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
+  async function openPlacing() {
+    const volume = (id: number, title: string, series: string, number: number) => ({
+      ...listed(id, title),
+      series,
+      volume: number,
+      authors: ['Sara Shepard'],
+    })
+    const books = [
+      volume(5, 'Impecáveis', 'Pretty Little Liars', 2),
+      volume(6, 'Maldosas', 'Pretty Little Liars', 1),
+      listed(7, 'Akira'),
+    ]
+    const fetchMock = stubBackend((path, method) => {
+      if (path.startsWith('/api/copies')) return page(books)
+      if (path === '/api/shelves') return [{ id: 2, name: 'Sala', rowCount: 2, copyCount: 2 }]
+      return method === 'POST' ? LIVING_ROOM : LIVING_ROOM
+    })
+    const opened = await open('/estantes/colocar?estante=2&prateleira=21')
+    const placed = async () => {
+      await opened.submit()
+      return JSON.parse(String(posts(fetchMock)[0]![1]?.body)) as { copyIds: number[] }
+    }
+    return { ...opened, placed }
+  }
+
+  it('marks every copy of the search, series by series and in volume order', async () => {
+    const { click, placed } = await openPlacing()
+
+    await click('Selecionar todos (3)')
+
+    expect(await placed()).toEqual({ copyIds: [6, 5, 7] })
+  })
+
+  it('marks a whole series', async () => {
+    const { wrapper, placed } = await openPlacing()
+
+    await wrapper.get('#mark-series').setValue('Pretty Little Liars')
+
+    expect(wrapper.text()).toContain('2 selecionados')
+    expect(await placed()).toEqual({ copyIds: [6, 5] })
+  })
+
+  it('marks every book of an author', async () => {
+    const { wrapper, placed } = await openPlacing()
+
+    await wrapper.get('#mark-author').setValue('Sara Shepard')
+
+    expect(await placed()).toEqual({ copyIds: [6, 5] })
+  })
+
   it('asks to create a shelf first when there is none', async () => {
     stubBackend((path) => (path.startsWith('/api/copies') ? page([]) : []))
 

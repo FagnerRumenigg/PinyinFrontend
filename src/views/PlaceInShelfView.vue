@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { placeInShelf } from '@/api/shelvesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BulkSelection from '@/components/BulkSelection.vue'
 import CopyPicker from '@/components/CopyPicker.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import FormStatus from '@/components/FormStatus.vue'
@@ -38,6 +39,9 @@ const { term, searchAfterPause } = useTypedTerm((typed) => {
   reload()
 })
 const selected = ref<number[]>([])
+const filter = computed<Pick<Listing, 'unplaced'>>(() =>
+  onlyUnplaced.value ? { unplaced: true } : {},
+)
 
 const {
   isSaving,
@@ -55,7 +59,7 @@ function reload() {
     sort: 'TITLE',
     size: PAGE_SIZE,
     searchAuthors: true,
-    ...(onlyUnplaced.value ? { unplaced: true } : {}),
+    ...filter.value,
   }
   return loadCopies(searched.value, { listing })
 }
@@ -117,6 +121,7 @@ reload()
     </div>
 
     <FormStatus :message="sendError" />
+    <BulkSelection v-model="selected" :query="searched" :filter="filter" />
     <CopyPicker v-model="selected" :copies="copies" />
 
     <div class="status">
