@@ -3,8 +3,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { createCopy } from '@/api/copiesApi'
-import BatchRegistration from '@/components/BatchRegistration.vue'
-import BookPhotos from '@/components/BookPhotos.vue'
+import BarcodePhotos from '@/components/BarcodePhotos.vue'
 import CatalogSearch from '@/components/CatalogSearch.vue'
 import CopyForm from '@/components/CopyForm.vue'
 import CopyReviewForm from '@/components/CopyReviewForm.vue'
@@ -13,7 +12,7 @@ import FormStatus from '@/components/FormStatus.vue'
 import { draftFromEdition, initialDraft, nextDraft, splitAuthors } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, PREVIEW_COLOR, withCover } from '@/composables/coverImage'
 import { rememberMoment } from '@/composables/copyMoments'
-import { usePhotoQueue, type PhotoReading } from '@/composables/usePhotoQueue'
+import { useBarcodeQueue, type PhotoReading } from '@/composables/useBarcodeQueue'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 import { useNotice } from '@/composables/useNotice'
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
@@ -34,8 +33,7 @@ const reviewCover = shallowRef<CoverImage | null>(null)
 // The search stays alive behind the review, to go back to its results
 const hasOpenedCatalog = ref(false)
 const searchNumber = ref(0)
-const photos = usePhotoQueue()
-const isBatchOpen = ref(false)
+const photos = useBarcodeQueue()
 
 const draft = computed(() => (edition.value ? reviewDraft.value : manualDraft.value))
 const cover = computed(() => (edition.value ? reviewCover.value : manualCover.value))
@@ -84,15 +82,10 @@ function reviewFromPhoto(reading: PhotoReading) {
   review(reading.edition!)
 }
 
-function pickFromPhoto(reading: PhotoReading, selected: CatalogEdition) {
-  photos.pick(reading.key, selected)
-  review(selected)
-}
-
 function typeFromPhoto(reading: PhotoReading) {
   photos.choose(reading.key)
   savedTitle.value = null
-  typeInstead({ isbn: reading.isbn, title: reading.title })
+  typeInstead({ isbn: reading.isbn })
 }
 
 /** Back to the list of photos, for the next book of the pile. */
@@ -104,11 +97,6 @@ function showPhotos(addedTitle: string) {
   openCatalog()
   edition.value = null
   savedTitle.value = addedTitle
-}
-
-function registerBatch(keys: number[]) {
-  photos.markAddedAll(keys)
-  notify(keys.length === 1 ? '1 livro cadastrado.' : `${keys.length} livros cadastrados.`)
 }
 
 function backToResults() {
@@ -214,28 +202,19 @@ async function addAndStartAnother() {
 
   <p v-if="savedTitle" class="card saved" role="status">“{{ savedTitle }}” foi adicionado.</p>
 
-  <BatchRegistration
-    v-if="isBatchOpen"
-    :readings="photos.readings.value"
-    @registered="registerBatch"
-    @back="isBatchOpen = false"
-  />
-
-  <BookPhotos
+  <BarcodePhotos
     v-if="hasOpenedCatalog"
-    v-show="tab === 'catalog' && !edition && !isBatchOpen"
+    v-show="tab === 'catalog' && !edition"
     :readings="photos.readings.value"
     @choose="photos.read"
     @review="reviewFromPhoto"
-    @pick="pickFromPhoto"
     @manual="typeFromPhoto"
-    @retry="(reading) => photos.retry(reading.key)"
-    @batch="isBatchOpen = true"
+    @retry="(reading) => photos.retry(reading.key, reading.isbn!)"
   />
 
   <CatalogSearch
     v-if="hasOpenedCatalog"
-    v-show="tab === 'catalog' && !edition && !isBatchOpen"
+    v-show="tab === 'catalog' && !edition"
     :key="searchNumber"
     @select="reviewFromSearch"
     @manual="typeInstead"

@@ -12,7 +12,7 @@ vi.mock('zxing-wasm/reader/zxing_reader.wasm?url&inline', () => ({
   default: 'data:application/wasm;base64,AA==',
 }))
 
-const photo = document.createElement('canvas')
+const photo = new File(['abc'], 'codigo.jpg', { type: 'image/jpeg' })
 
 describe('barcode', () => {
   afterEach(() => {

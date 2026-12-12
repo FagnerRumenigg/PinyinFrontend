@@ -1,3 +1,5 @@
+import { drawPhoto } from './photo'
+
 // Books print their ISBN as an EAN-13 that starts with 978 or 979
 const ISBN_BARCODE = /^97[89]\d{10}$/
 
@@ -15,7 +17,8 @@ async function loadReader() {
 }
 
 /** The ISBN of the barcode in a photo, or null when none could be read. */
-export async function readIsbn(canvas: HTMLCanvasElement): Promise<string | null> {
+export async function readIsbn(file: File): Promise<string | null> {
+  const canvas = await drawPhoto(file)
   const image = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
   const readBarcodes = await (reader ??= loadReader())
   const codes = await readBarcodes(image, { formats: ['EAN13'] })

@@ -37,8 +37,7 @@ function draw(source: CanvasImageSource, width: number, height: number): HTMLCan
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(width)
   canvas.height = Math.round(height)
-  // The photo is read back by the barcode and text readers
-  const context = canvas.getContext('2d', { willReadFrequently: true })!
+  const context = canvas.getContext('2d')!
   // JPEG has no transparency
   context.fillStyle = '#fff'
   context.fillRect(0, 0, canvas.width, canvas.height)
