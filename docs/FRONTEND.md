@@ -64,9 +64,10 @@ O cliente da interface deve lidar com inicialização, serviço local indisponí
 | Área | Comportamento |
 |---|---|
 | Minha biblioteca | Tela inicial. Alternar **Estante** (capas de frente sobre prateleiras, com divisores para séries) e **Lista** (filtros por coleção e situação, ordenação e paginação). Estado vazio convida ao primeiro cadastro. |
-| Navegação | Minha biblioteca, Coleções, Quero comprar, Emprestados, Histórico do acervo e Configurações. Busca por título ou ISBN e ação Adicionar no topo. |
+| Navegação | Minha biblioteca, Coleções, Estantes, Quero comprar, Emprestados, Histórico do acervo e Configurações. Busca por título ou ISBN e ação Adicionar no topo. |
 | Cadastro | Cadastro manual ou busca no catálogo, com revisão antes de adicionar. Só título obrigatório; detalhes opcionais recolhidos. “Adicionar e cadastrar outro” para cadastros em sequência. |
 | Detalhes | Ficha em forma de livro aberto: capa à esquerda; dados da edição, série, coleções e observações à direita. Ações: Emprestar, Editar e Remover do acervo. |
+| Estantes | Uma estante é um móvel com prateleiras, cada uma em uma aba. Criar, renomear e excluir estantes; acrescentar e remover prateleiras (a última não pode ser removida). A prateleira não tem limite de livros: ao passar da largura, rola para o lado. Um livro fica em uma única estante; quem sai ou perde a estante vai para “Sem estante”. Colocar livros escolhe estante e prateleira e entra no fim dela. |
 | Coleções | Criar, editar, pesquisar, adicionar e retirar exemplares. Um exemplar pode estar em várias. O seletor segue a [especificação](Especificacao-seletor-de-colecoes.md). |
 | Emprestados | Abas Em aberto e Histórico. “Para quem” tem autocomplete e aceita um nome novo. |
 | Quero comprar | Abas **Pendentes**, Realizados e Desistidos. “Já adquiri” cria o exemplar e atualiza o desejo. |
