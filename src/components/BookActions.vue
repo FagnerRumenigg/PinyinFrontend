@@ -17,6 +17,8 @@ defineProps<{ shelfId: number }>()
 const emit = defineEmits<{
   takeOut: [copy: CopySummary]
   changed: []
+  /** The book is no longer in the library, though it is still on the screen */
+  removed: [copy: CopySummary]
   /** A pile begins, or stops beginning, at the book */
   pile: [copy: CopySummary, startsPile: boolean]
 }>()
@@ -88,6 +90,15 @@ async function setPileStart(startsPile: boolean) {
   emit('pile', await choose(), startsPile)
 }
 
+async function finishRemoval() {
+  const copy = removing.value!
+  removing.value = null
+  notify(`“${copy.title}” foi removido do acervo.`)
+  // The dialog is gone before the book starts to leave
+  await nextTick()
+  emit('removed', copy)
+}
+
 async function takeOut() {
   emit('takeOut', await choose())
 }
@@ -146,6 +157,6 @@ defineExpose({ open })
     v-if="removing"
     :copy="removing"
     @close="removing = null"
-    @removed="finish(`“${removing.title}” foi removido do acervo.`)"
+    @removed="finishRemoval"
   />
 </template>

@@ -1,6 +1,6 @@
 /** Which animations the user keeps on. Turning them off in Windows turns off all of them. */
 
-export type Animation = 'screens' | 'arrival' | 'opening' | 'lending' | 'removal'
+export type Animation = 'screens' | 'arrival' | 'opening' | 'lending' | 'takeout' | 'removal'
 
 const STORAGE_KEY = 'stillAnimations'
 

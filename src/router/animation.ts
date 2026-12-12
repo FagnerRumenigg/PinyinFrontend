@@ -27,8 +27,7 @@ export function animateNavigation(router: Router) {
     featureBook(opening?.copyId ?? null)
     // The book is marked on the screen being left before its picture is taken
     await nextTick()
-    const isRemoval = !!document.querySelector('[data-leaving]')
-    if (!isAnimated('screens') && !opening && !isRemoval) {
+    if (!isAnimated('screens') && !opening) {
       return
     }
     document.documentElement.toggleAttribute('data-still-screens', !isAnimated('screens'))

@@ -11,7 +11,12 @@ const OPTIONS: { value: Animation; label: string; description: string }[] = [
   { value: 'arrival', label: 'Livro novo', description: 'O livro que entra na estante.' },
   { value: 'opening', label: 'Abrir o livro', description: 'O livro que sai do lugar e se abre.' },
   { value: 'lending', label: 'Carimbo de empréstimo', description: 'O carimbo que bate na capa.' },
-  { value: 'removal', label: 'Saída do acervo', description: 'O livro removido que vai embora.' },
+  { value: 'takeout', label: 'Tirar da estante', description: 'O livro que sai da prateleira.' },
+  {
+    value: 'removal',
+    label: 'Saída do acervo',
+    description: 'O livro removido que cai e vai embora.',
+  },
 ]
 
 const isStill = isStillBySystem()

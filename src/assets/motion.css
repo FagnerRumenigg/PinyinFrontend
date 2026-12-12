@@ -114,15 +114,3 @@
 :root[data-still-screens]::view-transition-new(root) {
   animation: none;
 }
-
-/* A removed copy has no place on the next screen: it is taken away */
-::view-transition-old(leaving-book) {
-  animation: leave-shelf 300ms ease-in both;
-}
-
-@keyframes leave-shelf {
-  to {
-    opacity: 0;
-    transform: translateY(-90px) rotate(6deg);
-  }
-}

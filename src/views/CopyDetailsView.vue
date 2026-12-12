@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
@@ -9,6 +9,7 @@ import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
 import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { isAnimated } from '@/composables/animations'
+import { sendAway } from '@/composables/bookExit'
 import { takeMoment } from '@/composables/copyMoments'
 import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
 import { bookTransitionName } from '@/composables/featuredBook'
@@ -43,8 +44,7 @@ const originName = history
 const { notify } = useNotice()
 const { isRestoring, restoreError, restore } = useRestore()
 const isRemoving = ref(false)
-// The removed book is taken away while the screen changes
-const isLeaving = ref(false)
+const coverFrame = useTemplateRef('coverFrame')
 // The page with the details turns from the fold of the book
 const opensAsBook = isAnimated('opening')
 const animatesLending = isAnimated('lending')
@@ -53,8 +53,9 @@ const isJustLent = takeMoment(id, 'lent') && animatesLending
 async function leaveAfterRemoval() {
   const title = copy.value?.title
   isRemoving.value = false
-  isLeaving.value = isAnimated('removal')
+  // The dialog is gone before the book starts to leave
   await nextTick()
+  await sendAway(coverFrame.value, 'removal')
   await router.push(libraryLocation())
   notify(`“${title}” foi removido do acervo.`)
 }
@@ -94,14 +95,13 @@ load()
 
   <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
   <p v-else-if="!copy" role="status">Carregando…</p>
-  <div v-else class="open-book" :data-leaving="isLeaving || undefined">
+  <div v-else class="open-book">
     <div class="page cover-page">
       <div
+        ref="coverFrame"
         class="cover-frame"
         :class="{ struck: isJustLent }"
-        :style="{
-          viewTransitionName: isLeaving ? 'leaving-book' : bookTransitionName(id),
-        }"
+        :style="{ viewTransitionName: bookTransitionName(id) }"
       >
         <CopyCover
           :copy="copy"
