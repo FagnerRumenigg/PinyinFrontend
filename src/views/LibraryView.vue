@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BookShelf from '@/components/BookShelf.vue'
@@ -43,6 +43,13 @@ const hasCopies = computed(() => copies.value.length > 0)
 const isEmpty = computed(
   () => !hasCopies.value && total.value === 0 && !isLoading.value && !errorMessage.value,
 )
+
+// The furniture stays on screen while the total of the library is asked again
+const hasBooks = ref(false)
+watch([hasCopies, isEmpty], () => {
+  if (hasCopies.value) hasBooks.value = true
+  if (isEmpty.value) hasBooks.value = false
+})
 
 const summary = computed(() => {
   if (!hasCopies.value && !isEmpty.value) {
@@ -124,7 +131,8 @@ reload()
       </div>
     </div>
 
-    <template v-if="hasCopies && isList">
+    <ShelvesBoard v-if="hasBooks && isFurniture" @library-changed="reload" />
+    <template v-else-if="hasCopies && isList">
       <div class="card list">
         <CopyList :copies="copies" />
         <ListPagination
@@ -136,8 +144,7 @@ reload()
         />
       </div>
     </template>
-    <ShelvesBoard v-else-if="hasCopies && isFurniture" />
-    <BookShelf v-else-if="hasCopies" :copies="copies" />
+    <BookShelf v-else-if="hasCopies && !isFurniture" :copies="copies" />
     <div v-else-if="isEmpty && hasFilters" class="card nothing" role="status">
       <p>Nenhum exemplar com esses filtros.</p>
       <RouterLink :to="libraryLocation(term)" class="button">Limpar filtros</RouterLink>

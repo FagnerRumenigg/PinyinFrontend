@@ -7,12 +7,14 @@ import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
 import type { BookFace } from '@/composables/useBookFace'
 import { useNotice } from '@/composables/useNotice'
 import { useShelfArrangement } from '@/composables/useShelfArrangement'
+import { copyCountLabel } from '@/composables/collectionLabels'
 import { useSubmission } from '@/composables/useSubmission'
 import type { CopySummary } from '@/types/copy'
 import type { ShelfDetail } from '@/types/shelf'
 
 import ActionMenu from './ActionMenu.vue'
 import AppIcon from './AppIcon.vue'
+import BookActions from './BookActions.vue'
 import DeleteShelfDialog from './DeleteShelfDialog.vue'
 import DeleteShelfRowDialog from './DeleteShelfRowDialog.vue'
 import FormStatus from './FormStatus.vue'
@@ -31,6 +33,7 @@ const isDeleting = ref(false)
 const removedRowId = ref<number | null>(null)
 const isOrganizing = ref(false)
 const cabinet = useTemplateRef('cabinet')
+const bookActions = useTemplateRef('bookActions')
 
 const { errorMessage, submit } = useSubmission((action: () => Promise<ShelfDetail>) => action())
 
@@ -114,12 +117,15 @@ function finishDelete() {
 
     <div ref="cabinet" class="cabinet">
       <div v-for="row in shelf.rows" :key="row.id" class="level">
-        <ActionMenu class="level-menu" :label="`Ações da ${rowLabel(row.position).toLowerCase()}`">
-          <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
-          <button v-if="shelf.rows.length > 1" type="button" @click="removedRowId = row.id">
-            Remover prateleira
-          </button>
-        </ActionMenu>
+        <div class="level-bar">
+          <h3>{{ rowLabel(row.position) }} · {{ copyCountLabel(row.copies.length) }}</h3>
+          <ActionMenu :label="`Ações da ${rowLabel(row.position).toLowerCase()}`">
+            <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
+            <button v-if="shelf.rows.length > 1" type="button" @click="removedRowId = row.id">
+              Remover prateleira
+            </button>
+          </ActionMenu>
+        </div>
         <ShelfRowBooks
           :copies="row.copies"
           :face="face"
@@ -129,6 +135,7 @@ function finishDelete() {
           @drag-end="draggedId = null"
           @drop-at="dropAt(row, $event)"
           @step="(copy, delta) => step(row, copy, delta, cabinet)"
+          @menu="(copy, x, y) => bookActions?.open(copy, x, y)"
           @take-out="takeOut"
         />
       </div>
@@ -144,6 +151,12 @@ function finishDelete() {
       :shelf="shelf"
       @close="isRenaming = false"
       @saved="finishRename"
+    />
+    <BookActions
+      ref="bookActions"
+      :shelf-id="shelf.id"
+      @take-out="takeOut"
+      @changed="emit('reload')"
     />
     <OrganizeShelfDialog
       v-if="isOrganizing"
@@ -196,15 +209,17 @@ h2 {
   box-shadow: inset 0 0 24px rgb(0 0 0 / 35%);
 }
 
-.level {
-  position: relative;
+/* The name of the level and its menu stay above the books, never over them */
+.level-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
-.level-menu {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 1;
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .add-row {

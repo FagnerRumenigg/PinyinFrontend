@@ -26,6 +26,8 @@ const emit = defineEmits<{
   dropAt: [index: number]
   /** A book asked to go one place to the left (-1) or to the right (1) */
   step: [copy: CopySummary, delta: number]
+  /** The right button asked for what can be done with a book */
+  menu: [copy: CopySummary, x: number, y: number]
 }>()
 
 /** Where the dragged book would go; null while nothing is over this level. */
@@ -89,6 +91,16 @@ function end() {
   emit('dragEnd')
 }
 
+/** A menu asked for by the keyboard may come without a place: it opens on the book. */
+function askMenu(event: MouseEvent, copy: CopySummary) {
+  if (event.clientX || event.clientY) {
+    emit('menu', copy, event.clientX, event.clientY)
+    return
+  }
+  const { left, top, width } = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  emit('menu', copy, left + width / 2, top + 60)
+}
+
 /** Which side of a book shows where the dragged one would go. */
 function marker(copy: CopySummary) {
   if (dropIndex.value === null || props.draggedId === null) {
@@ -128,6 +140,7 @@ function marker(copy: CopySummary) {
         @remove="$emit('takeOut', copy)"
         @dragstart="start($event, copy)"
         @dragend="end"
+        @contextmenu.prevent="askMenu($event, copy)"
         @keydown.alt.left.prevent="$emit('step', copy, -1)"
         @keydown.alt.right.prevent="$emit('step', copy, 1)"
       />

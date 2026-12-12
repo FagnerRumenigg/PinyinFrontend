@@ -20,6 +20,7 @@ import ShelfDialog from './ShelfDialog.vue'
 import ShelfFurniture from './ShelfFurniture.vue'
 
 /** The library as furniture: one slide per shelf, then the books that are on none. */
+const emit = defineEmits<{ libraryChanged: [] }>()
 const { notify } = useNotice()
 const {
   value: shelves,
@@ -72,6 +73,7 @@ function reloadLoose() {
 }
 
 async function reloadAll() {
+  emit('libraryChanged')
   await Promise.all([load(), reloadLoose()])
 }
 
@@ -89,7 +91,7 @@ async function created(shelf: ShelfDetail) {
 }
 
 onMounted(async () => {
-  await reloadAll()
+  await Promise.all([load(), reloadLoose()])
   const index = shelves.value?.findIndex(({ id }) => id === focusedShelfId.value) ?? -1
   if (index > 0) {
     const element = track.value
@@ -174,8 +176,8 @@ onMounted(async () => {
         </div>
       </div>
       <p class="tip">
-        Arraste um livro para mudá-lo de lugar (ou use Alt + ← / →). Arraste fora das prateleiras
-        para passar de uma estante para outra.
+        Botão direito num livro mostra as opções. Arraste um livro para mudá-lo de lugar (ou use Alt
+        + ← / →). Arraste fora das prateleiras para passar de uma estante para outra.
       </p>
     </template>
 
