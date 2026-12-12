@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import { getShelf, listShelves, placeInShelf } from '@/api/shelvesApi'
+import { placeInShelf } from '@/api/shelvesApi'
 import AppIcon from '@/components/AppIcon.vue'
 import CopyPicker from '@/components/CopyPicker.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import ShelfDestinationFields from '@/components/ShelfDestinationFields.vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
-import { rowLabel } from '@/composables/shelfLabels'
 import { focusedShelfId } from '@/composables/shelvesFocus'
 import { useCopies } from '@/composables/useCopies'
 import { useEscapeKey } from '@/composables/useEscapeKey'
-import { useLoaded } from '@/composables/useLoaded'
 import { useNotice } from '@/composables/useNotice'
+import { useShelfDestination } from '@/composables/useShelfDestination'
 import { useSubmission } from '@/composables/useSubmission'
 import { useTypedTerm } from '@/composables/useTypedTerm'
 import type { Listing } from '@/types/copy'
@@ -25,10 +25,10 @@ const route = useRoute()
 const router = useRouter()
 const { notify } = useNotice()
 
-const { value: shelves, errorMessage: loadError, load } = useLoaded(listShelves)
-const shelfId = ref<number | null>(Number(route.query.estante) || null)
-const rowId = ref<number | null>(Number(route.query.prateleira) || null)
-const { value: shelf, load: loadShelf } = useLoaded(() => getShelf(shelfId.value!))
+const { shelves, shelf, shelfId, rowId, loadError, start } = useShelfDestination(
+  Number(route.query.estante) || null,
+  Number(route.query.prateleira) || null,
+)
 
 const { copies, hasMore, isLoading, errorMessage, load: loadCopies, loadMore } = useCopies()
 const onlyUnplaced = ref(true)
@@ -60,19 +60,6 @@ function reload() {
   return loadCopies(searched.value, { listing })
 }
 
-/** Rows of the chosen shelf: the first one is chosen while the previous choice does not exist. */
-async function chooseShelf() {
-  if (!shelfId.value) {
-    rowId.value = null
-    return
-  }
-  await loadShelf()
-  const rows = shelf.value?.rows ?? []
-  if (!rows.some((row) => row.id === rowId.value)) {
-    rowId.value = rows[0]?.id ?? null
-  }
-}
-
 async function place() {
   const count = selected.value.length
   const placed = await submit(selected.value)
@@ -82,19 +69,6 @@ async function place() {
     notify(`${copyCountLabel(count)} na estante “${placed.name}”.`)
   }
 }
-
-async function start() {
-  await load()
-  if (!shelfId.value) {
-    shelfId.value = shelves.value?.[0]?.id ?? null
-  }
-  await chooseShelf()
-}
-
-watch(shelfId, () => {
-  rowId.value = null
-  chooseShelf()
-})
 
 useEscapeKey(() => router.push(back))
 start()
@@ -114,24 +88,12 @@ reload()
     <h1 class="with-icon"><AppIcon name="shelf" /> Colocar livros na estante</h1>
     <p class="subtitle">Os livros entram no fim da prateleira escolhida.</p>
 
-    <div class="destination">
-      <div class="field">
-        <label for="place-shelf">Estante</label>
-        <select id="place-shelf" v-model="shelfId">
-          <option v-for="option in shelves" :key="option.id" :value="option.id">
-            {{ option.name }}
-          </option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="place-row">Prateleira</label>
-        <select id="place-row" v-model="rowId">
-          <option v-for="row in shelf?.rows ?? []" :key="row.id" :value="row.id">
-            {{ rowLabel(row.position) }}
-          </option>
-        </select>
-      </div>
-    </div>
+    <ShelfDestinationFields
+      v-model:shelf-id="shelfId"
+      v-model:row-id="rowId"
+      :shelves="shelves"
+      :rows="shelf?.rows ?? []"
+    />
 
     <div class="filters">
       <div class="field search">
@@ -188,7 +150,6 @@ reload()
 </template>
 
 <style scoped>
-.destination,
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -196,7 +157,6 @@ reload()
   margin-top: 20px;
 }
 
-.destination .field,
 .search {
   flex: 1 1 260px;
 }
