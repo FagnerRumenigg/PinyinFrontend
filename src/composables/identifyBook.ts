@@ -3,27 +3,29 @@ import { findIsbnInText } from './isbn'
 import { drawPhoto } from './photo'
 import { readLines } from './photoText'
 import { readSpines } from './spines'
+import { SAME_TITLE_SIMILARITY, similarity } from './titleSimilarity'
 
 /** What a photo told about one of its books, and where it was found. */
 export type Identification =
   | { by: 'barcode' | 'text'; isbn: string }
   | { by: 'title'; title: string; volume: number | null; spines: number }
 
-const normalized = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
-
-/** The same title on several spines is a series: it is one entry, with the count of spines. */
+/**
+ * The same title on several spines is a series: it is one entry, with the count of spines.
+ * Readings that differ by a misread letter are the same title.
+ */
 function bookTitles(titles: { title: string; volume: number | null }[]): Identification[] {
-  const entries = new Map<string, Identification & { by: 'title' }>()
+  const entries: (Identification & { by: 'title' })[] = []
   for (const { title, volume } of titles) {
-    const known = entries.get(normalized(title))
+    const known = entries.find((entry) => similarity(entry.title, title) >= SAME_TITLE_SIMILARITY)
     if (known) {
       known.spines++
       known.volume = null
     } else {
-      entries.set(normalized(title), { by: 'title', title, volume, spines: 1 })
+      entries.push({ by: 'title', title, volume, spines: 1 })
     }
   }
-  return [...entries.values()]
+  return entries
 }
 
 /**

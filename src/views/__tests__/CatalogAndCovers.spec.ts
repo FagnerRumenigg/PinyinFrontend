@@ -322,6 +322,27 @@ describe('catalog and covers', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
+  it('does not take as the title what the catalog says about another book', async () => {
+    stubService({ 'GET /catalog/search?title=Livro+sumido': json([EDITION]) })
+    const { wrapper } = await open(AddCopyView, '/adicionar')
+
+    await readPhotos(wrapper, [{ by: 'title', title: 'Livro sumido', volume: null, spines: 1 }])
+
+    expect(wrapper.text()).toContain('li «Livro sumido», mas não achei')
+  })
+
+  it('asks the catalog again with fewer words when the whole title finds nothing', async () => {
+    stubService({
+      'GET /catalog/search?title=O+iluminado+lixo': json([]),
+      'GET /catalog/search?title=O+iluminado': json([EDITION]),
+    })
+    const { wrapper } = await open(AddCopyView, '/adicionar')
+
+    await readPhotos(wrapper, [{ by: 'title', title: 'O iluminado lixo', volume: null, spines: 1 }])
+
+    expect(wrapper.text()).toContain('Revisar')
+  })
+
   it('says when no book has the title that was read', async () => {
     stubService({ 'GET /catalog/search?title=Livro+sumido': json([]) })
     const { wrapper } = await open(AddCopyView, '/adicionar')

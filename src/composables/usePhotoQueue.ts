@@ -5,6 +5,7 @@ import { findInCatalog, searchCatalog } from '@/api/catalogApi'
 import type { CatalogEdition } from '@/types/catalog'
 
 import { identifyBook, type Identification } from './identifyBook'
+import { SAME_TITLE_SIMILARITY, searchWordings, titleSimilarity } from './titleSimilarity'
 
 /** One photo of a book, from its reading to the copy it became. */
 export interface PhotoReading {
@@ -35,6 +36,16 @@ const WAITING: readonly PhotoReading['status'][] = [
   'unavailable',
 ]
 const MAXIMUM_CANDIDATES = 5
+
+/** Only what is as good as the same title, the closest first: the rest is another book. */
+function sameTitle(title: string, editions: CatalogEdition[]): CatalogEdition[] {
+  return editions
+    .map((edition) => ({ edition, score: titleSimilarity(title, edition.title) }))
+    .filter(({ score }) => score >= SAME_TITLE_SIMILARITY)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAXIMUM_CANDIDATES)
+    .map(({ edition }) => edition)
+}
 
 /** The books being registered from photos of them, one review at a time. */
 export function usePhotoQueue() {
@@ -72,8 +83,13 @@ export function usePhotoQueue() {
   function lookUpTitle(key: number, title: string, volume: number | null, spines: number) {
     change(key, { status: 'reading', title, volume, spines, by: 'title' })
     return ofCatalog(key, async () => {
-      const candidates = (await searchCatalog(title)).slice(0, MAXIMUM_CANDIDATES)
-      change(key, candidates.length ? { status: 'choosing', candidates } : { status: 'missing' })
+      for (const wording of searchWordings(title)) {
+        const candidates = sameTitle(wording, await searchCatalog(wording))
+        if (candidates.length) {
+          return change(key, { status: 'choosing', candidates })
+        }
+      }
+      change(key, { status: 'missing' })
     })
   }
 

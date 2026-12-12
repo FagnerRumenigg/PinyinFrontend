@@ -52,6 +52,15 @@ describe('identifyBook', () => {
     ])
   })
 
+  it('takes a title read with a wrong letter as the same one', async () => {
+    readIsbn.mockResolvedValue(null)
+    readLines.mockResolvedValue([line('TERRA FORMARS', 100), line('TERKA FORMARS', 200)])
+
+    await expect(identifyBook(photo)).resolves.toEqual([
+      { by: 'title', title: 'TERRA FORMARS', volume: null, spines: 2 },
+    ])
+  })
+
   it('says nothing when the photo has no code, no ISBN and no title', async () => {
     readIsbn.mockResolvedValue(null)
     readLines.mockResolvedValue([])
