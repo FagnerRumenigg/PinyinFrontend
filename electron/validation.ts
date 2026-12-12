@@ -18,6 +18,8 @@ import type { DesiredEdition, WishRequest, WishSearch, WishSort, WishStatus } fr
 // Shape and type of what arrives from the window; the business rules stay in the back-end
 
 const MAXIMUM_QUERY_LENGTH = 500
+const MAXIMUM_TONES = 100
+const COLOR = /^#[0-9A-F]{6}$/i
 const COVER_TYPES: readonly unknown[] = ['image/jpeg', 'image/png', 'image/webp']
 // 5 MB written in Base64
 const MAXIMUM_COVER_LENGTH = Math.ceil((5 * 1024 * 1024) / 3) * 4
@@ -32,6 +34,14 @@ const LOAN_OUTCOMES: readonly unknown[] = ['RETURNED', 'NOT_RETURNED']
 const WISH_STATUSES: readonly unknown[] = ['PENDING', 'FULFILLED', 'ABANDONED']
 const WISH_SORTS: readonly unknown[] = ['NEWEST', 'OLDEST', 'TITLE']
 const DESIRED_EDITIONS: readonly unknown[] = ['ANY', 'ILLUSTRATED']
+
+export function colors(value: unknown): string[] {
+  const isList =
+    Array.isArray(value) &&
+    value.length <= MAXIMUM_TONES &&
+    value.every((color) => typeof color === 'string' && COLOR.test(color))
+  return isList ? (value as string[]) : reject()
+}
 
 export function coverImage(value: unknown): CoverImage {
   const { contentType, data } = record(value)

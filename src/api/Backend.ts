@@ -1,4 +1,5 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
+import type { CoverTones } from '@/types/coverTones'
 import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
 import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
 import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
@@ -53,6 +54,10 @@ export interface Backend {
   takeOutOfShelf(id: number, copyIds: number[]): Promise<ShelfDetail>
   arrangeShelf(id: number, layout: ShelfLayout): Promise<ShelfDetail>
   organizeShelf(id: number): Promise<ShelfDetail>
+  getCoverTones(): Promise<CoverTones>
+  chooseCoverTones(selected: string[]): Promise<CoverTones>
+  /** Every registered book and wish gets a color of the chosen tones again. */
+  applyCoverTones(): Promise<void>
   listWishes(search: WishSearch): Promise<WishPage>
   countWishes(): Promise<WishCounts>
   getWish(id: number): Promise<Wish>

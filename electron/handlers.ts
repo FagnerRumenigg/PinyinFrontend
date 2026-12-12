@@ -5,6 +5,7 @@ import type { Reply } from '@/types/desktop'
 import {
   collectionRequest,
   collectionSort,
+  colors,
   copyRequest,
   coverImage,
   id,
@@ -15,14 +16,14 @@ import {
   openLoanSearch,
   pageNumber,
   removalRequest,
-  suggestionField,
-  wishRequest,
-  wishSearch,
   removalSearch,
   returnRequest,
   shelfLayout,
   shelfRequest,
+  suggestionField,
   text,
+  wishRequest,
+  wishSearch,
 } from './validation'
 
 export type Handlers = {
@@ -87,6 +88,9 @@ export function createHandlers(backend: Backend): Handlers {
       backend.arrangeShelf(id(shelfId), shelfLayout(layout)),
     ),
     organizeShelf: replying(([shelfId]) => backend.organizeShelf(id(shelfId))),
+    getCoverTones: replying(() => backend.getCoverTones()),
+    chooseCoverTones: replying(([selected]) => backend.chooseCoverTones(colors(selected))),
+    applyCoverTones: replying(() => backend.applyCoverTones()),
     takeOutOfShelf: replying(([shelfId, copyIds]) =>
       backend.takeOutOfShelf(id(shelfId), ids(copyIds)),
     ),

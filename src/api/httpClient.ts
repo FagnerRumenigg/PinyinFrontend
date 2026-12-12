@@ -8,6 +8,8 @@ export interface HttpClient {
   getJson<T>(path: string, options?: { timeoutMs?: number }): Promise<T>
   postJson<T>(path: string, body: unknown): Promise<T>
   putJson<T>(path: string, body: unknown): Promise<T>
+  /** For an order that answers without a body. */
+  post(path: string): Promise<void>
   /** For files, which cross in Base64. */
   getFile(path: string): Promise<{ contentType: string; data: string }>
   putFile(path: string, contentType: string, data: string): Promise<void>
@@ -56,6 +58,9 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
     },
     postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
     putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
+    async post(path) {
+      await request(path, { method: 'POST' })
+    },
     async getFile(path) {
       const response = await request(path, { method: 'GET' })
       return {

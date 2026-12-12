@@ -4,6 +4,7 @@ import type { Shelf, ShelfDetail } from '@/types/shelf'
 import type { Copy, CopyPage } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
+import type { CoverTones } from '@/types/coverTones'
 import type { Series } from '@/types/series'
 import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
@@ -110,6 +111,9 @@ export function createHttpBackend(http: HttpClient): Backend {
       http.postJson<ShelfDetail>(`/shelves/${id}/copies/removal`, { copyIds }),
     arrangeShelf: (id, layout) => http.putJson<ShelfDetail>(`/shelves/${id}/layout`, layout),
     organizeShelf: (id) => http.postJson<ShelfDetail>(`/shelves/${id}/organization`, {}),
+    getCoverTones: () => http.getJson<CoverTones>('/cover-tones'),
+    chooseCoverTones: (selected) => http.putJson<CoverTones>('/cover-tones', { selected }),
+    applyCoverTones: () => http.post('/cover-tones/application'),
     listWishes({ page, query, status, sort, size }) {
       const params = new URLSearchParams({ page: String(page), status, sort, size: String(size) })
       if (query.trim()) {
