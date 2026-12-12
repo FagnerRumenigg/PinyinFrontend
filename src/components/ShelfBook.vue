@@ -8,7 +8,8 @@ import type { CopySummary } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
 
-const props = defineProps<{ copy: CopySummary }>()
+const props = defineProps<{ copy: CopySummary; removable?: boolean }>()
+defineEmits<{ remove: [] }>()
 
 const isArriving = takeMoment(props.copy.id, 'arrived')
 const book = useTemplateRef('book')
@@ -34,14 +35,39 @@ onMounted(() => {
       />
       <span v-if="copy.lent" class="lent">Emprestado</span>
     </RouterLink>
+    <button
+      v-if="removable"
+      type="button"
+      class="button take-out"
+      :aria-label="`Tirar ${copy.title} da estante`"
+      @click="$emit('remove')"
+    >
+      Tirar
+    </button>
   </li>
 </template>
 
 <style scoped>
 /* One shelf row tall, so that every book rests on a plank */
 .book {
+  position: relative;
   height: var(--shelf-row);
   padding: var(--shelf-headroom) 10px 0;
+}
+
+.take-out {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  padding: 2px 12px;
+  transform: translateX(-50%);
+  font-size: 0.9rem;
+  opacity: 0;
+}
+
+.book:hover .take-out,
+.take-out:focus-visible {
+  opacity: 1;
 }
 
 a {

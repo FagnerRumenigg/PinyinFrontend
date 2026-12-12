@@ -15,7 +15,10 @@ import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
 import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
+import PlaceInShelfView from '@/views/PlaceInShelfView.vue'
 import SettingsView from '@/views/SettingsView.vue'
+import ShelfView from '@/views/ShelfView.vue'
+import ShelvesView from '@/views/ShelvesView.vue'
 import WishesView from '@/views/WishesView.vue'
 
 import { animateNavigation } from './animation'
@@ -24,6 +27,7 @@ import { MENU_ITEMS } from './menu'
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
   collections: CollectionsView,
+  shelves: ShelvesView,
   wishes: WishesView,
   loans: LoansView,
   history: HistoryView,
@@ -57,6 +61,18 @@ export const routes: RouteRecordRaw[] = [
     path: '/colecoes/:id/organizar',
     component: OrganizeCollectionView,
     meta: { menu: 'collections' },
+  },
+  {
+    name: 'shelf-place',
+    path: '/estantes/colocar',
+    component: PlaceInShelfView,
+    meta: { menu: 'shelves' },
+  },
+  {
+    name: 'shelf',
+    path: '/estantes/:id(\\d+)',
+    component: ShelfView,
+    meta: { menu: 'shelves' },
   },
   {
     name: 'wish-add',
