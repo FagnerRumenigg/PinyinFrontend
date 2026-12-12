@@ -14,7 +14,7 @@ step('Compilando e testando o back-end')
 for (const jar of listJars()) {
   rmSync(join(BACKEND, 'target', jar))
 }
-execSync(`"${join(BACKEND, 'mvnw.cmd')}" -q package`, {
+execSync(`"${join(BACKEND, 'mvnw.cmd')}" -q package -Pdesktop`, {
   cwd: BACKEND,
   env: { ...process.env, JAVA_HOME: jdk },
   stdio: 'inherit',
@@ -33,7 +33,8 @@ execFileSync(
     '--strip-debug',
     '--no-header-files',
     '--no-man-pages',
-    '--compress=zip-6',
+    // Left as it is: the installer compresses it much better, so the download gets smaller
+    '--compress=zip-0',
     `--output=${join(BUILD, 'runtime')}`,
   ],
   { stdio: 'inherit' },
