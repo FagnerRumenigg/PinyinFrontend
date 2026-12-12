@@ -352,6 +352,13 @@ describe('catalog and covers', () => {
 
     expect(wrapper.text()).toContain('Já há «O Iluminado» na biblioteca.')
     expect(wrapper.get<HTMLInputElement>('input[type="checkbox"]').element.checked).toBe(false)
+
+    // A name that nothing confirmed is kept out of sight until asked for
+    expect(wrapper.findAll('input[aria-label^="Título do livro"]')).toHaveLength(1)
+    await press(wrapper, 'Mostrar 1 leitura sem confirmação')
+    expect(wrapper.findAll('input[aria-label^="Título do livro"]')).toHaveLength(2)
+    await press(wrapper, 'Esconder as leituras sem confirmação')
+    expect(wrapper.findAll('input[aria-label^="Título do livro"]')).toHaveLength(1)
   })
 
   it('takes the ISBN of a photo to the manual form when the catalog has no edition', async () => {

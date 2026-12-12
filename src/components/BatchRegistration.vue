@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { applyEdition, volumeProblem, type BatchRow } from '@/composables/batchRows'
 import { useBatchRegistration } from '@/composables/useBatchRegistration'
@@ -20,6 +20,17 @@ const { rows, selected, canRegister, isSaving, warnAboutRepeated, register } = u
 )
 
 onMounted(warnAboutRepeated)
+
+// What the catalog confirmed, or what several spines agreed on, is likely to be a book; the rest
+// is often a stretch of a spine, an author or a publisher
+const showsDoubtful = ref(false)
+const isLikely = (row: BatchRow) => row.isInCatalog || row.volumeTo !== '' || row.selected
+const doubtful = computed(() => rows.filter((row) => !isLikely(row)).length)
+const shown = computed(() =>
+  rows
+    .map((row, index) => ({ row, number: index + 1 }))
+    .filter(({ row }) => showsDoubtful.value || isLikely(row)),
+)
 
 const NOTHING = ''
 
@@ -47,26 +58,27 @@ async function registerSelected() {
   <section class="card" aria-labelledby="batch-title">
     <h2 id="batch-title">Cadastro em lote</h2>
     <p class="hint">
-      Confira os livros lidos das fotos. Só o que o catálogo confirmou vem marcado; os outros trazem
-      apenas o nome lido. Para uma série, informe do primeiro ao último volume.
+      Confira os livros lidos das fotos. Só o que o catálogo confirmou vem marcado. Leituras soltas,
+      sem confirmação, ficam escondidas, porque costumam ser pedaços de lombada, autores ou
+      editoras. Para uma série, informe do primeiro ao último volume.
     </p>
 
     <p v-if="!rows.length" role="status">Nenhum livro para cadastrar.</p>
 
     <ul v-else aria-label="Livros lidos">
-      <li v-for="(row, index) in rows" :key="row.key" :class="{ saved: row.state === 'saved' }">
+      <li v-for="{ row, number } in shown" :key="row.key" :class="{ saved: row.state === 'saved' }">
         <input
           v-model="row.selected"
           type="checkbox"
           :disabled="isSaving || row.state === 'saved'"
-          :aria-label="`Cadastrar o livro ${index + 1}`"
+          :aria-label="`Cadastrar o livro ${number}`"
         />
         <div class="about">
           <input
             v-model="row.title"
             :disabled="isSaving || row.state === 'saved'"
             placeholder="Título"
-            :aria-label="`Título do livro ${index + 1}`"
+            :aria-label="`Título do livro ${number}`"
             :aria-invalid="row.selected && !row.title.trim()"
           />
           <p class="hint">{{ origin(row) }}</p>
@@ -75,7 +87,7 @@ async function registerSelected() {
             v-if="row.candidates.length > 1 && row.state !== 'saved'"
             :value="row.isInCatalog ? row.isbn : NOTHING"
             :disabled="isSaving"
-            :aria-label="`Edição do livro ${index + 1}`"
+            :aria-label="`Edição do livro ${number}`"
             @change="chooseEdition(row, $event)"
           >
             <option
@@ -95,7 +107,7 @@ async function registerSelected() {
                 v-model="row.volumeFrom"
                 inputmode="numeric"
                 :disabled="isSaving || row.state === 'saved'"
-                :aria-label="`Primeiro volume do livro ${index + 1}`"
+                :aria-label="`Primeiro volume do livro ${number}`"
               />
             </label>
             <label>
@@ -104,7 +116,7 @@ async function registerSelected() {
                 v-model="row.volumeTo"
                 inputmode="numeric"
                 :disabled="isSaving || row.state === 'saved'"
-                :aria-label="`Último volume do livro ${index + 1}`"
+                :aria-label="`Último volume do livro ${number}`"
               />
             </label>
           </div>
@@ -116,6 +128,14 @@ async function registerSelected() {
         </div>
       </li>
     </ul>
+
+    <button v-if="doubtful" type="button" class="button" @click="showsDoubtful = !showsDoubtful">
+      {{
+        showsDoubtful
+          ? 'Esconder as leituras sem confirmação'
+          : `Mostrar ${doubtful} ${doubtful === 1 ? 'leitura' : 'leituras'} sem confirmação`
+      }}
+    </button>
 
     <div class="form-actions">
       <button type="button" class="button" :disabled="isSaving" @click="emit('back')">
