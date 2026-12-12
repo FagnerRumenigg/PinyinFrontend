@@ -51,6 +51,10 @@ export function createLocalService(launch: () => ServiceProcess): LocalService {
     backend: {
       listCopies: async (page, query, listing) =>
         (await connect()).listCopies(page, query, listing),
+      summarizeSelection: async (query, filter) =>
+        (await connect()).summarizeSelection(query, filter),
+      listSelectionIds: async (query, filter, group) =>
+        (await connect()).listSelectionIds(query, filter, group),
       getCopy: async (id) => (await connect()).getCopy(id),
       createCopy: async (request) => (await connect()).createCopy(request),
       updateCopy: async (id, request) => (await connect()).updateCopy(id, request),

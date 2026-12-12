@@ -8,6 +8,10 @@ export function createDesktopBackend(bridge: DesktopBridge): Backend {
   return {
     listCopies: async (page, query, listing) =>
       unwrap(await bridge.listCopies(page, query, plain(listing))),
+    summarizeSelection: async (query, filter) =>
+      unwrap(await bridge.summarizeSelection(query, plain(filter))),
+    listSelectionIds: async (query, filter, group) =>
+      unwrap(await bridge.listSelectionIds(query, plain(filter), plain(group))),
     getCopy: async (id) => unwrap(await bridge.getCopy(id)),
     createCopy: async (request) => unwrap(await bridge.createCopy(plain(request))),
     updateCopy: async (id, request) => unwrap(await bridge.updateCopy(id, plain(request))),

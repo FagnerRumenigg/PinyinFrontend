@@ -1,7 +1,14 @@
 import { ApiError } from '@/api/ApiError'
 import type { CoverImage, CoverType } from '@/types/catalog'
 import type { CollectionRequest, CollectionSort } from '@/types/collection'
-import type { CopyRequest, CopySort, Listing, WorkType } from '@/types/copy'
+import type {
+  ChosenGroup,
+  CopyRequest,
+  CopySort,
+  Listing,
+  SelectionFilter,
+  WorkType,
+} from '@/types/copy'
 import type {
   LoanHistorySearch,
   LoanOutcome,
@@ -81,6 +88,25 @@ export function listing(value: unknown): Listing | undefined {
     ...(lent !== undefined && { lent: lent === true }),
     ...(unplaced !== undefined && { unplaced: unplaced === true }),
   }
+}
+
+export function selectionFilter(value: unknown): SelectionFilter {
+  const { collectionId, excludedCollectionId, unplaced } = record(value)
+  return {
+    ...(collectionId !== undefined && { collectionId: id(collectionId) }),
+    ...(excludedCollectionId !== undefined && {
+      excludedCollectionId: id(excludedCollectionId),
+    }),
+    ...(unplaced !== undefined && { unplaced: unplaced === true }),
+  }
+}
+
+export function chosenGroup(value: unknown): ChosenGroup | null {
+  if (value === null) {
+    return null
+  }
+  const { series, author } = record(value)
+  return series === undefined ? { author: text(author) } : { series: text(series) }
 }
 
 export function ids(value: unknown): number[] {

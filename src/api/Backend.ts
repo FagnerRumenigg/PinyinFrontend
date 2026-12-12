@@ -2,7 +2,15 @@ import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { CoverTones } from '@/types/coverTones'
 import type { Collection, CollectionRequest, CollectionSort } from '@/types/collection'
 import type { Shelf, ShelfDetail, ShelfLayout, ShelfRequest } from '@/types/shelf'
-import type { Copy, CopyPage, CopyRequest, Listing } from '@/types/copy'
+import type {
+  ChosenGroup,
+  Copy,
+  CopyPage,
+  CopyRequest,
+  Listing,
+  SelectionFilter,
+  SelectionSummary,
+} from '@/types/copy'
 import type {
   Loan,
   LoanedCopyPage,
@@ -19,6 +27,14 @@ import type { Wish, WishCounts, WishPage, WishRequest, WishSearch } from '@/type
 /** What the screens need from the local service, however it is reached. */
 export interface Backend {
   listCopies(page: number, query: string, listing?: Listing): Promise<CopyPage>
+  /** How many copies can be marked, at once and by series or author. */
+  summarizeSelection(query: string, filter: SelectionFilter): Promise<SelectionSummary>
+  /** The ids of the copies to mark, in the order of the shelf; all of them without a group. */
+  listSelectionIds(
+    query: string,
+    filter: SelectionFilter,
+    group: ChosenGroup | null,
+  ): Promise<number[]>
   getCopy(id: number): Promise<Copy>
   createCopy(request: CopyRequest): Promise<Copy>
   updateCopy(id: number, request: CopyRequest): Promise<Copy>

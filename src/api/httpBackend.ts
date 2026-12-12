@@ -1,7 +1,7 @@
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection } from '@/types/collection'
 import type { Shelf, ShelfDetail } from '@/types/shelf'
-import type { Copy, CopyPage } from '@/types/copy'
+import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { CoverTones } from '@/types/coverTones'
@@ -41,6 +41,10 @@ export function createHttpBackend(http: HttpClient): Backend {
       }
       return http.getJson<CopyPage>(`/copies?${params}`)
     },
+    summarizeSelection: (query, filter) =>
+      http.getJson<SelectionSummary>(`/copies/selection?${selectionParams(query, filter)}`),
+    listSelectionIds: (query, filter, group) =>
+      http.getJson<number[]>(`/copies/selection/ids?${selectionParams(query, filter, group)}`),
     getCopy: (id) => http.getJson<Copy>(`/copies/${id}`),
     searchCatalog: (title) =>
       http.getJson<CatalogEdition[]>(`/catalog/search?${new URLSearchParams({ title })}`),
@@ -134,6 +138,21 @@ export function createHttpBackend(http: HttpClient): Backend {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
     },
   }
+}
+
+/** The search of the screens that mark copies, which also looks at the names of the authors. */
+function selectionParams(
+  query: string,
+  filter: SelectionFilter,
+  group?: ChosenGroup | null,
+): URLSearchParams {
+  const params = new URLSearchParams({ searchAuthors: 'true' })
+  for (const [name, value] of Object.entries({ query: query.trim(), ...filter, ...group })) {
+    if (value) {
+      params.set(name, String(value))
+    }
+  }
+  return params
 }
 
 /** Leaves out what is not being filtered. */

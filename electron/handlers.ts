@@ -24,6 +24,8 @@ import {
   text,
   wishRequest,
   wishSearch,
+  selectionFilter,
+  chosenGroup,
 } from './validation'
 
 export type Handlers = {
@@ -35,6 +37,12 @@ export function createHandlers(backend: Backend): Handlers {
   return {
     listCopies: replying(([page, query, options]) =>
       backend.listCopies(pageNumber(page), text(query), listing(options)),
+    ),
+    summarizeSelection: replying(([query, filter]) =>
+      backend.summarizeSelection(text(query), selectionFilter(filter)),
+    ),
+    listSelectionIds: replying(([query, filter, group]) =>
+      backend.listSelectionIds(text(query), selectionFilter(filter), chosenGroup(group)),
     ),
     getCopy: replying(([copyId]) => backend.getCopy(id(copyId))),
     createCopy: replying(([request]) => backend.createCopy(copyRequest(request))),

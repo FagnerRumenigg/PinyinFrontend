@@ -25,6 +25,8 @@ const REQUEST: CopyRequest = {
 function fakeBackend() {
   return {
     listCopies: vi.fn<Backend['listCopies']>(),
+    summarizeSelection: vi.fn<Backend['summarizeSelection']>(),
+    listSelectionIds: vi.fn<Backend['listSelectionIds']>(),
     getCopy: vi.fn<Backend['getCopy']>(),
     createCopy: vi.fn<Backend['createCopy']>(),
     updateCopy: vi.fn<Backend['updateCopy']>(),
@@ -92,6 +94,8 @@ describe('desktop handlers', () => {
     ['listCopies', [0.5, '']],
     ['listCopies', [0, '', { sort: 'PRICE', size: 10 }]],
     ['listCopies', [0, '', { sort: 'TITLE', size: '10' }]],
+    ['summarizeSelection', ['', { collectionId: '3' }]],
+    ['listSelectionIds', ['', {}, { series: 3 }]],
     ['searchSeries', [{}]],
     ['chooseCoverTones', [['red']]],
     ['chooseCoverTones', ['#1F4260']],

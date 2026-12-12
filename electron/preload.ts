@@ -25,6 +25,8 @@ const updates: UpdatesBridge = {
 // Only these named operations are exposed, never ipcRenderer itself
 const bridge: DesktopBridge = {
   listCopies: invoke('listCopies'),
+  summarizeSelection: invoke('summarizeSelection'),
+  listSelectionIds: invoke('listSelectionIds'),
   getCopy: invoke('getCopy'),
   createCopy: invoke('createCopy'),
   updateCopy: invoke('updateCopy'),
