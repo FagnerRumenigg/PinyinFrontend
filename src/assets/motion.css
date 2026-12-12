@@ -36,6 +36,8 @@
 :root[data-book$='pile']::view-transition-old(book),
 :root[data-book$='pile']::view-transition-new(book) {
   height: 100%;
+  /* Neither face is stretched while the book grows from one size to the other */
+  object-fit: contain;
   mix-blend-mode: normal;
 }
 

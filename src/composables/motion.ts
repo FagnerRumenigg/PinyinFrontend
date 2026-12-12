@@ -42,8 +42,16 @@ async function screenSettled() {
   // The new screen is mounted and asks for what it shows
   await nextTick()
   await Promise.race([
-    Promise.allSettled(loadings),
+    everythingLoaded(),
     new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MS)),
   ])
   await nextTick()
+}
+
+/** What arrives may mount parts that ask for more, as the shelves of the library do. */
+async function everythingLoaded() {
+  while (loadings.size) {
+    await Promise.allSettled(loadings)
+    await nextTick()
+  }
 }

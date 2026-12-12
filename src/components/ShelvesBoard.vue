@@ -43,17 +43,23 @@ const { isDragging, begin } = useSlideDrag(track, goTo)
 
 const slideCount = () => (shelves.value?.length ?? 0) + 1
 
+/** Which slide is up; its shelf is the one to show when coming back to the library. */
+function setCurrent(index: number) {
+  current.value = index
+  focusedShelfId.value = shelves.value?.[index]?.id ?? null
+}
+
 function goTo(index: number) {
   const element = track.value
   const target = Math.min(Math.max(index, 0), slideCount() - 1)
-  current.value = target
+  setCurrent(target)
   element?.scrollTo?.({ left: target * element.clientWidth, behavior: 'smooth' })
 }
 
 function follow() {
   const element = track.value
   if (element?.clientWidth) {
-    current.value = Math.round(element.scrollLeft / element.clientWidth)
+    setCurrent(Math.round(element.scrollLeft / element.clientWidth))
   }
 }
 
