@@ -4,7 +4,13 @@ import type { Backend } from '@/api/Backend'
 import type { DesktopBridge } from '@/types/desktop'
 import type { UpdatesBridge, UpdateState } from '@/types/updates'
 
-import { backendChannel, CLOSE_CHANNEL, OPEN_LINK_CHANNEL, UPDATE_CHANNELS } from './channels'
+import {
+  backendChannel,
+  CLOSE_CHANNEL,
+  OPEN_LINK_CHANNEL,
+  READ_PHOTO_TEXT_CHANNEL,
+  UPDATE_CHANNELS,
+} from './channels'
 
 function invoke(operation: keyof Backend) {
   return (...args: unknown[]) => ipcRenderer.invoke(backendChannel(operation), ...args)
@@ -60,6 +66,7 @@ const bridge: DesktopBridge = {
   saveCover: invoke('saveCover'),
   removeCover: invoke('removeCover'),
   checkService: invoke('checkService'),
+  readPhotoText: (photo) => ipcRenderer.invoke(READ_PHOTO_TEXT_CHANNEL, photo),
   close: () => ipcRenderer.send(CLOSE_CHANNEL),
   openLink: (url) => ipcRenderer.send(OPEN_LINK_CHANNEL, url),
   updates,

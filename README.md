@@ -79,3 +79,5 @@ No Windows, rode os testes a partir de um caminho com a letra do disco em maiús
 As fotos HEIC e HEIF são convertidas pelo [heic-to](https://github.com/hoppergee/heic-to), que usa a libheif, sob a licença [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html).
 
 Os códigos de barras são lidos pelo [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), que usa o [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0).
+
+O texto das fotos é lido pelo [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) com os modelos de OCR do [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) (Apache-2.0), na versão convertida pelo [RapidOCR](https://github.com/RapidAI/RapidOCR) (Apache-2.0). Os modelos ficam dentro do aplicativo: a leitura funciona sem internet.

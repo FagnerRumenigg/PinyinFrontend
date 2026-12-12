@@ -18,8 +18,9 @@
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/ electron/ config/ vite.config.ts vite.electron.config.ts scripts/",
-    "build:desktop": "vite build && vite build -c vite.electron.config.ts --mode main && vite build -c vite.electron.config.ts --mode preload",
+    "build:desktop": "vite build && vite build -c vite.electron.config.ts --mode main && vite build -c vite.electron.config.ts --mode preload && vite build -c vite.electron.config.ts --mode photoWorker",
     "desktop": "npm run build:desktop && electron .",
+    "ocr": "node scripts/prepare-ocr.mjs",
     "dist": "node scripts/dist.mjs"
   },
   "dependencies": {
@@ -49,6 +50,7 @@
     "jiti": "^2.7.0",
     "jsdom": "^30.0.1",
     "npm-run-all2": "^9.0.3",
+    "onnxruntime-node": "1.31.1",
     "oxlint": "~1.82.0",
     "prettier": "3.9.6",
     "typescript": "~6.0.0",
