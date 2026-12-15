@@ -6,6 +6,7 @@ electronLanguages:
   - en-US
 # There are no native Node modules to rebuild
 npmRebuild: false
+afterPack: scripts/removeUnusedElectronFiles.mjs
 
 directories:
   output: release
