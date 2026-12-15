@@ -1,0 +1,8 @@
+{
+  "bundle": {
+    "resources": {
+      "../build/backend/pinyin.jar": "backend/pinyin.jar",
+      "../build/runtime/": "runtime/"
+    }
+  }
+}

@@ -8,15 +8,13 @@ Complementa o [BACKEND.md](https://github.com/FagnerRumenigg/PinyinBackend/blob/
 
 | Área | Escolha | Motivo |
 |---|---|---|
-| Desktop | Electron | Usa Chromium para a interface e tem um processo principal que pode supervisionar os processos locais. Permite usar a stack web na interface. O custo de distribuição e memória será medido no Windows. [1] |
+| Desktop | Tauri | A interface roda no WebView2, que o Windows já traz. O Rust inicia o back-end e atende as chamadas da tela. Substituiu o Electron pelo tamanho ([avaliação](TAURI.md)). [1] |
 | Interface | Vue 3 + TypeScript | Componentes reutilizáveis (Composition API) e tipagem para formulários, estados de tela e respostas da API. |
 | Build da interface | Vite + npm com lockfile | Desenvolvimento no navegador e build estático do renderer. Fixar a versão do Node usada no desenvolvimento e na CI de acordo com os requisitos das ferramentas. [2] |
 | Estilo | CSS com escopo por componente e variáveis CSS | Os temas trocam apenas as variáveis. |
 | Navegação e dados | Vue Router, fetch tipado e estado local | Rotas para as áreas principais, cliente HTTP centralizado e estado de formulário próximo dos componentes. Avaliar Pinia ou TanStack Query quando houver necessidade concreta. |
-| Testes | Vitest, Vue Test Utils e Playwright | Testar componentes e fluxos no navegador. A automação específica do Electron pelo Playwright é experimental. Usá-la para smoke tests se for estável e verificar o instalador no Windows. [3] |
-| Empacotamento | Avaliar Electron Forge na prova de distribuição | Começar com Vite para compilar a interface separadamente. A integração via plugin Vite do Forge está documentada como experimental. [4] |
-
-Electron é o ponto de partida. Tauri entra na comparação caso tamanho do instalador ou consumo de memória se torne um problema medido. No Windows, Tauri usa WebView2 e adiciona requisitos de ferramentas nativas ao desenvolvimento. [5]
+| Testes | Vitest, Vue Test Utils e `cargo test` | Testar componentes e fluxos da interface, e a parte em Rust. O instalador é verificado no Windows. |
+| Empacotamento | Instalador NSIS do Tauri | Instala só para o usuário atual e leva o jar do back-end e um Java reduzido. |
 
 ## Arquitetura
 
@@ -46,16 +44,16 @@ Regras:
 - Sem estado global (Pinia) até haver necessidade.
 - Testes com Vitest e Vue Test Utils; ESLint e Prettier padronizam o código.
 
-O navegador não conhece o token da API. No desenvolvimento, o proxy do Vite o acrescenta, lendo um `.env` sem valores padrão. No app instalado, o processo principal do Electron faz esse papel, e só a pasta `api` muda.
+O navegador não conhece o token da API. No desenvolvimento, o proxy do Vite o acrescenta, lendo um `.env` sem valores padrão. No app instalado, o Rust faz esse papel: a tela chama `http://api.localhost`, e só o endereço muda.
 
 ## Integração local e ordem de trabalho
 
 1. **IntelliJ primeiro.** Subir Spring Boot no IntelliJ com perfil dev e um banco SQLite local. Rodar o front com Vite no navegador. Um proxy exclusivo de desenvolvimento encaminha a API ao Spring Boot em loopback. Validar o fluxo real de cadastrar só com título, listar, buscar e abrir o exemplar.
-2. **Janela desktop.** Carregar o mesmo renderer em Electron e testar seleção de arquivo, teclado e temas. Enquanto o empacotamento estiver em prova, o back-end pode continuar iniciado pelo IntelliJ.
-3. **Instalação Windows.** Com o primeiro fluxo integrado funcionando, validar cedo o pacote em Windows limpo. Em produção, o processo principal do Electron inicia o Java, espera a confirmação de prontidão após as migrações e gerencia o encerramento. A instalação precisa funcionar offline e preservar o diretório de dados em atualizações.
+2. **Janela desktop.** Carregar a mesma interface na janela Tauri e testar seleção de arquivo, teclado e temas. Enquanto o empacotamento estiver em prova, o back-end pode continuar iniciado pelo IntelliJ.
+3. **Instalação Windows.** Com o primeiro fluxo integrado funcionando, validar cedo o pacote em Windows limpo. Em produção, o Rust inicia o Java, espera a confirmação de prontidão após as migrações e gerencia o encerramento. A instalação precisa funcionar offline e preservar o diretório de dados em atualizações.
 4. **Demais fluxos.** Integrar coleções, empréstimos, desejos e histórico do acervo.
 
-No pacote, o renderer carrega recursos locais. O processo principal conhece a porta e o token de sessão da API e faz as chamadas autenticadas ao Spring Boot. O preload expõe operações de domínio restritas e valida as entradas no IPC. Manter isolamento de contexto, sandbox e integração Node desativada no renderer. Evitar expor IPC genérico, acesso arbitrário ao disco ou credenciais do banco. O banco SQLite é acessado somente pelo Spring Boot. [1][6]
+No pacote, a interface carrega recursos locais. O Rust conhece a porta e o token de sessão da API, que só valem enquanto o app está aberto, e repassa as chamadas ao Spring Boot colocando o token; só a página do próprio aplicativo é atendida, e ela não sai de si mesma. As entradas são validadas pelo back-end. As permissões da janela ficam em `src-tauri/capabilities`. O banco SQLite é acessado somente pelo Spring Boot. [1]
 
 O cliente da interface deve lidar com inicialização, serviço local indisponível e falha do catálogo como estados distintos. Manter dados do formulário em falhas recuperáveis. Bloquear o botão durante o envio e aguardar a resposta da API antes de confirmar empréstimo, aquisição, remoção ou movimentação. O back-end garante as transações e a proteção contra reenvios.
 
@@ -100,11 +98,11 @@ A tecnologia do instalador e a integração com o processo Java são decisões a
 
 ## Referências
 
-1. [Electron — modelo de processos](https://www.electronjs.org/docs/latest/tutorial/process-model)
+1. [Tauri — arquitetura](https://v2.tauri.app/concept/architecture/)
 2. [Vite — guia](https://vite.dev/guide/)
-3. [Playwright — suporte a Electron](https://playwright.dev/docs/api/class-electron)
-4. [Electron Forge — plugin Vite](https://www.electronforge.io/config/plugins/vite)
-5. [Tauri — pré-requisitos](https://tauri.app/start/prerequisites/)
-6. [Electron — isolamento de contexto](https://www.electronjs.org/docs/latest/tutorial/context-isolation/)
+3. [Tauri — atualização](https://v2.tauri.app/plugin/updater/)
+4. [Tauri — instalador para Windows](https://v2.tauri.app/distribute/windows-installer/)
+5. [Tauri — pré-requisitos](https://v2.tauri.app/start/prerequisites/)
+6. [Tauri — permissões](https://v2.tauri.app/security/capabilities/)
 7. [MDN — preferência de movimento reduzido](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion)
 

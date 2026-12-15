@@ -1,4 +1,4 @@
-// Builds the Windows installer: back-end, a reduced Java runtime, interface and Electron.
+// Builds the Windows installer: back-end, a reduced Java runtime, interface and desktop window.
 import { execFileSync, execSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -7,6 +7,8 @@ import { join, resolve } from 'node:path'
 const JAVA_VERSION = '25'
 const BACKEND = resolve('../PinyinBackend')
 const BUILD = resolve('build')
+const BUNDLE = resolve('src-tauri/target/release/bundle/nsis')
+const RELEASE = resolve('release')
 
 const jdk = findJdk()
 step('Compilando e testando o back-end')
@@ -40,11 +42,22 @@ execFileSync(
   { stdio: 'inherit' },
 )
 
-step('Compilando a interface')
-execSync('npm run build:desktop', { stdio: 'inherit' })
-
+// Tauri compiles the interface first, then the window around it
 step('Gerando o instalador')
-execSync('npx electron-builder --win --publish never', { stdio: 'inherit' })
+rmSync(BUNDLE, { recursive: true, force: true })
+execSync('npx tauri build --config src-tauri/tauri.bundle.conf.json', { stdio: 'inherit' })
+
+// A fixed name, so that the download page can always point to the newest one
+mkdirSync(RELEASE, { recursive: true })
+copyFileSync(join(BUNDLE, findInstaller()), join(RELEASE, 'Biblioteca-Setup.exe'))
+
+function findInstaller() {
+  const installer = readdirSync(BUNDLE).find((name) => name.endsWith('-setup.exe'))
+  if (!installer) {
+    throw new Error('O Tauri não gerou o instalador.')
+  }
+  return installer
+}
 
 function step(message) {
   console.log(`\n== ${message}`)
