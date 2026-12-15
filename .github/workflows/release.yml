@@ -64,6 +64,8 @@ jobs:
           distribution: microsoft
           java-version: '25'
       - run: npm ci
+      # The desktop window is written in Rust
+      - run: rustup default stable
       - name: Lint
         run: |
           npx oxlint .
@@ -72,6 +74,8 @@ jobs:
         run: npm run test:unit -- --run
       - name: Conferência de tipos
         run: npm run type-check
+      - name: Testes do desktop
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - name: Testes do back-end e instalador
         run: npm run dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -80,13 +84,33 @@ jobs:
           if-no-files-found: error
           # Already compressed
           compression-level: 0
-          path: |
-            PinyinFrontend/release/Biblioteca-Setup.exe
-            PinyinFrontend/release/Biblioteca-Setup.exe.blockmap
-            PinyinFrontend/release/latest.yml
+          path: PinyinFrontend/release/Biblioteca-Setup.exe
+
+  # Apart from the build, so that the signing key is never within reach of the dependencies
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: installer
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Assinar o instalador
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx --yes @tauri-apps/cli@2.13.1 signer sign Biblioteca-Setup.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signature
+          if-no-files-found: error
+          path: Biblioteca-Setup.exe.sig
 
   draft:
-    needs: [version, build]
+    needs: [version, build, sign]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -94,6 +118,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: installer
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signature
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.number }}
@@ -110,6 +137,12 @@ jobs:
           $hash
           \`\`\`
           NOTES
-          gh release create "v$VERSION" Biblioteca-Setup.exe Biblioteca-Setup.exe.blockmap latest.yml \
+          # Where the installed applications learn about a new version
+          jq -n --arg version "$VERSION" --arg signature "$(cat Biblioteca-Setup.exe.sig)" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Biblioteca-Setup.exe" \
+            '{version: $version, pub_date: $date,
+              platforms: {"windows-x86_64": {signature: $signature, url: $url}}}' > latest.json
+          gh release create "v$VERSION" Biblioteca-Setup.exe latest.json \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "Biblioteca $VERSION" --notes-file notes.md --generate-notes
