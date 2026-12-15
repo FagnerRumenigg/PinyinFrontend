@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiKeySettings from '@/components/AiKeySettings.vue'
 import AnimationSettings from '@/components/AnimationSettings.vue'
 import CoverToneSettings from '@/components/CoverToneSettings.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
@@ -41,6 +42,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
   </section>
 
   <CoverToneSettings />
+
+  <AiKeySettings />
 
   <AnimationSettings />
 

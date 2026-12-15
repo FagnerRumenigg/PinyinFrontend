@@ -1,4 +1,4 @@
-import type { CatalogEdition } from '@/types/catalog'
+import type { BookPhotoReading, CatalogEdition } from '@/types/catalog'
 import type { Copy, CopyRequest, WorkType } from '@/types/copy'
 import type { Series } from '@/types/series'
 
@@ -148,6 +148,28 @@ export function toRequest(draft: CopyDraft): CopyRequest {
 
 function optional(value: string): string | null {
   return value.trim() || null
+}
+
+/** Only what the photo gave: the rest of the form stays as it was. */
+export function draftFromReading(reading: BookPhotoReading): Partial<CopyDraft> {
+  const draft: Partial<CopyDraft> = {}
+  if (reading.title) {
+    draft.title = reading.title
+  }
+  if (reading.authors.length) {
+    draft.authors = joinAuthors(reading.authors)
+  }
+  if (reading.publisher) {
+    draft.publisher = reading.publisher
+  }
+  if (reading.isbn) {
+    draft.isbn = reading.isbn
+  }
+  if (reading.volume) {
+    draft.volumeKind = 'numbered'
+    draft.volumeNumber = String(reading.volume)
+  }
+  return draft
 }
 
 /** What the catalog knows, ready to be reviewed. */
