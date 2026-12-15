@@ -14,8 +14,14 @@ import type { HttpClient } from './httpClient'
 
 const STARTUP_TIMEOUT_MS = 10_000
 
-/** The REST contract of the back-end, used by the browser and by the desktop main process. */
-export function createHttpBackend(http: HttpClient): Backend {
+/**
+ * The REST contract of the back-end. The startup timeout is how long the check made on opening
+ * waits for an answer.
+ */
+export function createHttpBackend(
+  http: HttpClient,
+  startupTimeoutMs = STARTUP_TIMEOUT_MS,
+): Backend {
   return {
     listCopies(page, query, listing) {
       const params = new URLSearchParams({ page: String(page) })
@@ -141,7 +147,7 @@ export function createHttpBackend(http: HttpClient): Backend {
     acquireWish: (id, copy) => http.postJson<Copy>(`/wishes/${id}/acquisition`, copy),
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
-      await http.getJson('/copies?page=0&size=1', { timeoutMs: STARTUP_TIMEOUT_MS })
+      await http.getJson('/copies?page=0&size=1', { timeoutMs: startupTimeoutMs })
     },
   }
 }
