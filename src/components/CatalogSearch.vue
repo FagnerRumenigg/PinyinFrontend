@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 
-import { dataUrl, PREVIEW_COLOR } from '@/composables/coverImage'
 import { isIsbn, useCatalogSearch } from '@/composables/useCatalogSearch'
 import type { CatalogEdition } from '@/types/catalog'
 
 import AppIcon from './AppIcon.vue'
-import BookCover from './BookCover.vue'
+import CatalogEditionList from './CatalogEditionList.vue'
 
 const emit = defineEmits<{
   select: [edition: CatalogEdition]
@@ -90,31 +89,7 @@ function searchOther() {
       </h2>
       <p class="hint">Dados do catálogo online · Confira a edição antes de continuar</p>
 
-      <ul class="results">
-        <li v-for="edition in results" :key="edition.isbn">
-          <BookCover
-            :image="edition.cover && dataUrl(edition.cover)"
-            :title="edition.title"
-            :color="PREVIEW_COLOR"
-            aria-hidden="true"
-          />
-          <div class="about">
-            <p class="title">{{ edition.title }}</p>
-            <p v-if="edition.authors.length">{{ edition.authors.join(' · ') }}</p>
-            <p class="hint">
-              {{ [edition.publisher, `ISBN ${edition.isbn}`].filter(Boolean).join(' · ') }}
-            </p>
-          </div>
-          <button
-            type="button"
-            class="button"
-            :aria-label="`Selecionar a edição ${edition.title}, ISBN ${edition.isbn}`"
-            @click="emit('select', edition)"
-          >
-            Selecionar edição
-          </button>
-        </li>
-      </ul>
+      <CatalogEditionList :editions="results" @select="emit('select', $event)" />
 
       <p class="missing">
         Não encontrou a edição que procura?
@@ -170,32 +145,6 @@ input {
 .count {
   margin-top: 20px;
   font-size: 1.3rem;
-}
-
-.results {
-  margin-top: 12px;
-  list-style: none;
-}
-
-.results li {
-  --cover-width: 80px;
-
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 14px 0;
-  border-top: 1px solid var(--color-accent);
-}
-
-.about {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.title {
-  font-size: 1.3rem;
-  font-weight: 700;
 }
 
 .missing {

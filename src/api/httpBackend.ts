@@ -1,4 +1,5 @@
-import type { CatalogEdition, CoverImage } from '@/types/catalog'
+import type { AiKeyStatus } from '@/types/aiKey'
+import type { BookPhotoReading, CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionPage } from '@/types/collection'
 import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
@@ -64,6 +65,11 @@ export function createHttpBackend(
         throw error
       }
     },
+    readBookPhoto: (photo) =>
+      http.postFile<BookPhotoReading>('/catalog/image', photo.contentType, photo.data),
+    getAiKeyStatus: () => http.getJson<AiKeyStatus>('/settings/ai-key'),
+    saveAiKey: (apiKey) => http.putJson<AiKeyStatus>('/settings/ai-key', { apiKey }),
+    removeAiKey: () => http.delete('/settings/ai-key'),
     getCover: async (id) => (await http.getFile(`/copies/${id}/cover`)) as CoverImage,
     saveCover: (id, image) => http.putFile(`/copies/${id}/cover`, image.contentType, image.data),
     removeCover: (id) => http.delete(`/copies/${id}/cover`),

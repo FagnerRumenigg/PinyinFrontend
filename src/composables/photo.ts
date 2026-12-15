@@ -11,6 +11,8 @@ const MAXIMUM_BYTES = 20 * 1024 * 1024
 
 // Enough to choose a framing without keeping a whole photo in memory
 const WORKING_SIDE = 2000
+// The AI service shrinks what is larger than this anyway, so sending more only costs time
+const READING_SIDE = 1568
 const COVER_WIDTH = 600
 export const COVER_ASPECT = 2 / 3
 
@@ -47,6 +49,16 @@ function draw(source: CanvasImageSource, width: number, height: number): HTMLCan
 
 /** The photo of a file, upright and not too large, as an address the page can show. */
 export async function openPhoto(file: File): Promise<string> {
+  return openScaled(file, WORKING_SIDE, 0.92)
+}
+
+/** The photo of a book, in the size the AI service reads: it travels to the back-end as JPEG. */
+export async function openPhotoForReading(file: File): Promise<CoverImage> {
+  const address = await openScaled(file, READING_SIDE, 0.85)
+  return { contentType: 'image/jpeg', data: address.split(',')[1]! }
+}
+
+async function openScaled(file: File, largestSide: number, quality: number): Promise<string> {
   check(file)
   let bitmap: ImageBitmap
   try {
@@ -54,10 +66,10 @@ export async function openPhoto(file: File): Promise<string> {
   } catch {
     throw new Error('Não foi possível abrir essa foto. Tente escolher outra.')
   }
-  const scale = Math.min(1, WORKING_SIDE / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, largestSide / Math.max(bitmap.width, bitmap.height))
   const canvas = draw(bitmap, bitmap.width * scale, bitmap.height * scale)
   bitmap.close()
-  return canvas.toDataURL('image/jpeg', 0.92)
+  return canvas.toDataURL('image/jpeg', quality)
 }
 
 /** What was framed, in the size a cover is kept: small on disk and still sharp. */

@@ -13,6 +13,8 @@ export interface HttpClient {
   /** For files, which cross in Base64. */
   getFile(path: string): Promise<{ contentType: string; data: string }>
   putFile(path: string, contentType: string, data: string): Promise<void>
+  /** For a file that is read and answered with JSON. */
+  postFile<T>(path: string, contentType: string, data: string): Promise<T>
   /** For what answers without a body. */
   delete(path: string): Promise<void>
 }
@@ -75,6 +77,12 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
         body: fromBase64(data),
       })
     },
+    postFile: <T>(path: string, contentType: string, data: string) =>
+      requestJson<T>(path, {
+        method: 'POST',
+        headers: { 'Content-Type': contentType },
+        body: fromBase64(data),
+      }),
     async delete(path) {
       await request(path, { method: 'DELETE' })
     },

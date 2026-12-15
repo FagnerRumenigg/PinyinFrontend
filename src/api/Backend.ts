@@ -1,4 +1,5 @@
-import type { CatalogEdition, CoverImage } from '@/types/catalog'
+import type { AiKeyStatus } from '@/types/aiKey'
+import type { BookPhotoReading, CatalogEdition, CoverImage } from '@/types/catalog'
 import type { CoverTones } from '@/types/coverTones'
 import type {
   Collection,
@@ -94,6 +95,11 @@ export interface Backend {
   searchCatalog(title: string): Promise<CatalogEdition[]>
   /** null when the catalog does not know the ISBN. */
   findInCatalog(isbn: string): Promise<CatalogEdition | null>
+  /** Reads the book in a photo, with the AI key of the user. Nothing is saved. */
+  readBookPhoto(photo: CoverImage): Promise<BookPhotoReading>
+  getAiKeyStatus(): Promise<AiKeyStatus>
+  saveAiKey(apiKey: string): Promise<AiKeyStatus>
+  removeAiKey(): Promise<void>
   getCover(copyId: number): Promise<CoverImage>
   saveCover(copyId: number, image: CoverImage): Promise<void>
   removeCover(copyId: number): Promise<void>
