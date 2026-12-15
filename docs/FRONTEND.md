@@ -77,11 +77,17 @@ As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fall
 
 ## Cadastro por foto
 
-A aba “Cadastrar por foto” reduz a foto (HEIC incluso) a até 1568 px em JPEG e a envia ao back-end, que a lê com o Claude (Anthropic) e consulta o catálogo. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo.
+A aba “Cadastrar por foto” lê um livro por vez. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo. A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
 
-- A chave da API é do usuário, colada em **Configurações > Cadastro por foto**. Fica no banco local e nunca é mostrada de novo. Uma chave dentro do instalador seria pública, porque o repositório é aberto.
-- Só a foto sai do computador. Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo continuam.
-- A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
+**Pelo chat da pessoa (padrão).** O app não tem IA nem chave: a pessoa usa o chat que já tem (Claude, ChatGPT…).
+
+1. “Copiar prompt” (`composables/readingPrompt.ts`) pede ao chat só um JSON com título, autores, editora, ISBN e volume, lendo apenas o que está escrito na foto.
+2. A pessoa anexa a foto no chat e cola o prompt (“Abrir o Claude” e “Abrir o ChatGPT” abrem o site no navegador).
+3. Cola a resposta e “Ler resposta”. `parseReading` aceita cercas de código, texto em volta, aspas tipográficas, autores em texto e volume como número ou texto; recusa o que não for um JSON com título, autor ou ISBN. O back-end (`POST /catalog/reading`) procura a edição no catálogo e a tela segue como a busca por catálogo.
+
+**Atalho com chave (opcional).** Com uma chave da API em **Configurações > Cadastro por foto**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.
+
+Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo continuam.
 
 ## Acessibilidade
 
@@ -91,7 +97,6 @@ Fechar diálogos com Escape e devolver o foco à origem. Validar janelas menores
 
 - Gestão de estantes, itens “Sem estante”, lombadas e arraste na prateleira.
 - Animação do livro saindo da estante e abrindo a ficha, respeitando a preferência de movimento reduzido.
-- Cadastro assistido por foto.
 - Campos Estado, Localização e Preço, e ordenação manual de coleções.
 
 ## Critérios do primeiro fluxo integrado

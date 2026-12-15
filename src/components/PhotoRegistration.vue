@@ -2,10 +2,13 @@
 import { ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { getAiKeyStatus } from '@/api/aiKeyApi'
 import { ApiError } from '@/api/ApiError'
-import { readBookPhoto } from '@/api/bookPhotoApi'
+import { lookUpReading, readBookPhoto } from '@/api/bookPhotoApi'
 import { draftFromReading, type CopyDraft } from '@/composables/copyDraft'
+import { openLink } from '@/composables/openLink'
 import { openPhotoForReading, PHOTO_ACCEPT } from '@/composables/photo'
+import { parseReading, READING_PROMPT } from '@/composables/readingPrompt'
 import type { BookPhotoReading, CatalogEdition } from '@/types/catalog'
 
 import AppIcon from './AppIcon.vue'
@@ -19,12 +22,52 @@ const emit = defineEmits<{
 
 // The service refuses a missing or rejected key with this status
 const KEY_PROBLEM = 409
+const CHATS = [
+  { name: 'Claude', address: 'https://claude.ai/new' },
+  { name: 'ChatGPT', address: 'https://chatgpt.com/' },
+]
 
 const input = useTemplateRef('input')
 const isReading = ref(false)
 const reading = ref<BookPhotoReading | null>(null)
 const errorMessage = ref<string | null>(null)
 const needsKey = ref(false)
+
+// The way that costs nothing: the person asks the AI chat they already use
+const answer = ref('')
+const answerError = ref<string | null>(null)
+const copyMessage = ref<string | null>(null)
+
+// The shortcut: the program reads the photo itself, with the key of the person
+const hasKey = ref(false)
+getAiKeyStatus()
+  .then((status) => (hasKey.value = status.configured === true))
+  .catch(() => (hasKey.value = false))
+
+async function copyPrompt() {
+  try {
+    await navigator.clipboard.writeText(READING_PROMPT)
+    copyMessage.value = 'Prompt copiado. Cole no chat, junto com a foto do livro.'
+  } catch {
+    copyMessage.value = 'Não foi possível copiar. Selecione o texto do prompt e copie.'
+  }
+}
+
+async function readAnswer() {
+  if (isReading.value) {
+    return
+  }
+  answerError.value = null
+  isReading.value = true
+  try {
+    reading.value = await lookUpReading(parseReading(answer.value))
+    answer.value = ''
+  } catch (error) {
+    answerError.value = (error as Error).message
+  } finally {
+    isReading.value = false
+  }
+}
 
 async function choose(event: Event) {
   const field = event.target as HTMLInputElement
@@ -53,9 +96,13 @@ async function choose(event: Event) {
 }
 
 function pickAnother() {
-  reading.value = null
   errorMessage.value = null
   input.value?.click()
+}
+
+function readAnother() {
+  reading.value = null
+  errorMessage.value = null
 }
 
 function readSummary(read: BookPhotoReading): string {
@@ -77,7 +124,7 @@ function readSummary(read: BookPhotoReading): string {
       @change="choose"
     />
 
-    <p v-if="isReading" class="state" role="status">Lendo a foto…</p>
+    <p v-if="isReading" class="state" role="status">Lendo…</p>
 
     <div v-else-if="errorMessage" class="state" role="alert">
       <h2>Não foi possível ler a foto</h2>
@@ -117,27 +164,129 @@ function readSummary(read: BookPhotoReading): string {
         >
           Usar só o que foi lido
         </button>
-        <button type="button" class="button" @click="pickAnother">Escolher outra foto</button>
+        <button type="button" class="button" @click="readAnother">Ler outro livro</button>
       </div>
     </template>
 
-    <div v-else class="state">
-      <AppIcon name="book" />
-      <h2>Cadastrar por foto</h2>
-      <p>
-        Fotografe a capa do livro, ou o código de barras da contracapa. O programa lê o título e
-        procura a edição no catálogo.
-      </p>
-      <button type="button" class="button primary" @click="input?.click()">Escolher foto</button>
-      <p class="hint">
-        A foto é enviada ao Claude, da Anthropic, para ser lida: precisa de internet e da chave da
-        IA, que você cola em Configurações.
-      </p>
-    </div>
+    <template v-else>
+      <div class="intro">
+        <AppIcon name="book" />
+        <h2>Cadastrar por foto</h2>
+        <p>
+          Use o chat de IA que você já tem, como o Claude ou o ChatGPT: ele lê a foto, e o programa
+          procura a edição no catálogo. Não precisa de chave nem de custo extra.
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <p>Copie o prompt.</p>
+          <button type="button" class="button" @click="copyPrompt">Copiar prompt</button>
+          <p v-if="copyMessage" class="hint" role="status">{{ copyMessage }}</p>
+          <details>
+            <summary>Ver o prompt</summary>
+            <textarea :value="READING_PROMPT" readonly rows="10" aria-label="Prompt" />
+          </details>
+        </li>
+        <li>
+          <p>Abra o seu chat, cole o prompt e anexe a foto da capa ou do código de barras.</p>
+          <div class="actions start">
+            <button
+              v-for="chat in CHATS"
+              :key="chat.name"
+              type="button"
+              class="button"
+              @click="openLink(chat.address)"
+            >
+              Abrir o {{ chat.name }}
+            </button>
+          </div>
+        </li>
+        <li>
+          <label for="reading-answer">Cole aqui a resposta da IA.</label>
+          <textarea
+            id="reading-answer"
+            v-model="answer"
+            rows="5"
+            spellcheck="false"
+            :aria-invalid="!!answerError"
+          />
+          <p v-if="answerError" class="error" role="alert">{{ answerError }}</p>
+          <button
+            type="button"
+            class="button primary"
+            :disabled="!answer.trim()"
+            @click="readAnswer"
+          >
+            Ler resposta
+          </button>
+        </li>
+      </ol>
+
+      <div class="shortcut">
+        <template v-if="hasKey">
+          <p>Prefere um clique só? O programa lê a foto com a sua chave de IA.</p>
+          <button type="button" class="button" @click="input?.click()">
+            Escolher foto e ler agora
+          </button>
+          <p class="hint">
+            A foto é enviada ao Claude, da Anthropic, e a leitura é cobrada na sua chave.
+          </p>
+        </template>
+        <p v-else class="hint">
+          Quer um clique só, sem copiar e colar? Guarde uma chave de IA em
+          <RouterLink :to="{ name: 'settings' }">Configurações</RouterLink>.
+        </p>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
+.intro {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  text-align: center;
+}
+
+.steps {
+  display: grid;
+  gap: 18px;
+  padding-left: 22px;
+}
+
+.steps li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.shortcut {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-accent);
+}
+
 .state {
   display: grid;
   justify-items: center;
@@ -152,6 +301,11 @@ function readSummary(read: BookPhotoReading): string {
   justify-content: center;
   gap: 14px;
   margin-top: 16px;
+}
+
+.actions.start {
+  justify-content: flex-start;
+  margin-top: 0;
 }
 
 .count {

@@ -78,7 +78,117 @@ async function sendPhoto(wrapper: VueWrapper) {
   await flushPromises()
 }
 
-describe('registration by photo', () => {
+function pasteAnswer(wrapper: VueWrapper, answer: string) {
+  return wrapper.get('#reading-answer').setValue(answer)
+}
+
+describe('registration by photo with the chat of the person', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    useNotice().dismiss()
+    document.body.innerHTML = ''
+  })
+
+  it('copies the prompt', async () => {
+    stubService({})
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+
+    await press(wrapper, 'Copiar prompt')
+
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('{"title": ""'))
+    expect(wrapper.text()).toContain('Prompt copiado')
+  })
+
+  it('opens the chat outside of the program', async () => {
+    stubService({})
+    const open_ = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+
+    await press(wrapper, 'Abrir o Claude')
+
+    expect(open_).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
+  })
+
+  it('reads the answer, shows the editions and saves the one chosen', async () => {
+    const calls = stubService({
+      'POST /catalog/reading': json(READING),
+      'POST /copies': json(COPY, 201),
+    })
+    const { wrapper, router } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+
+    await pasteAnswer(
+      wrapper,
+      'Aqui está:\n```json\n{"title": "O iluminado", "authors": ["Stephen King"], "publisher": "Suma", "isbn": "9788581050485", "volume": ""}\n```',
+    )
+    await press(wrapper, 'Ler resposta')
+
+    const lookup = calls.find(({ request }) => request === 'POST /catalog/reading')
+    expect(JSON.parse(String(lookup?.init?.body))).toEqual({
+      title: 'O iluminado',
+      authors: ['Stephen King'],
+      publisher: 'Suma',
+      isbn: '9788581050485',
+      volume: null,
+    })
+    expect(wrapper.text()).toContain('O iluminado · Stephen King · Suma · ISBN 9788581050485')
+
+    await press(wrapper, 'Selecionar edição')
+    await wrapper.get('form.card').trigger('submit')
+    await flushPromises()
+
+    expect(calls.some(({ request }) => request === 'POST /copies')).toBe(true)
+    expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('explains an answer that is not JSON without asking the service', async () => {
+    const calls = stubService({})
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+
+    await pasteAnswer(wrapper, 'Desculpe, não consigo ler a imagem.')
+    await press(wrapper, 'Ler resposta')
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Não consegui entender a resposta')
+    expect(calls.some(({ request }) => request === 'POST /catalog/reading')).toBe(false)
+  })
+
+  it('goes back to the start to read another book', async () => {
+    stubService({ 'POST /catalog/reading': json({ ...READING, editions: [] }) })
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+    await pasteAnswer(wrapper, '{"title": "O iluminado"}')
+    await press(wrapper, 'Ler resposta')
+
+    await press(wrapper, 'Ler outro livro')
+
+    expect(wrapper.find('#reading-answer').exists()).toBe(true)
+    expect(wrapper.get<HTMLTextAreaElement>('#reading-answer').element.value).toBe('')
+  })
+
+  it('offers the one-click reading only to who has a key', async () => {
+    stubService({ 'GET /settings/ai-key': json({ configured: true }) })
+    const withKey = await open()
+    await press(withKey.wrapper, 'Cadastrar por foto')
+    expect(withKey.wrapper.text()).toContain('Escolher foto e ler agora')
+    withKey.wrapper.unmount()
+    document.body.innerHTML = ''
+
+    stubService({ 'GET /settings/ai-key': json({ configured: false }) })
+    const withoutKey = await open()
+    await press(withoutKey.wrapper, 'Cadastrar por foto')
+
+    expect(withoutKey.wrapper.text()).not.toContain('Escolher foto e ler agora')
+    expect(withoutKey.wrapper.get('a[href="/configuracoes"]').text()).toBe('Configurações')
+  })
+})
+
+describe('registration by photo with the key of the person', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
