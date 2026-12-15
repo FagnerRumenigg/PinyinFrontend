@@ -67,6 +67,7 @@ export function createHttpBackend(
     },
     readBookPhoto: (photo) =>
       http.postFile<BookPhotoReading>('/catalog/image', photo.contentType, photo.data),
+    lookUpReading: (reading) => http.postJson<BookPhotoReading>('/catalog/reading', reading),
     getAiKeyStatus: () => http.getJson<AiKeyStatus>('/settings/ai-key'),
     saveAiKey: (apiKey) => http.putJson<AiKeyStatus>('/settings/ai-key', { apiKey }),
     removeAiKey: () => http.delete('/settings/ai-key'),
