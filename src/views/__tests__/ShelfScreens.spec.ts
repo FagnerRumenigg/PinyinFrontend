@@ -123,6 +123,31 @@ const posts = (fetchMock: ReturnType<typeof stubBackend>) =>
   fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
 
 describe('Estante da biblioteca', () => {
+  it('boxes the volumes of a series that stand together, with its name and edition', async () => {
+    const volume = (id: number, series: string, editionName: string | null = null) => ({
+      ...summary(id, series),
+      series,
+      editionName,
+    })
+    const copies = [
+      volume(1, 'Soul Eater', 'Perfect Edition'),
+      volume(2, 'Soul Eater', 'Perfect Edition'),
+      volume(3, 'Soul Eater'),
+      summary(4, 'Duna'),
+    ]
+    stubLibrary([{ ...LIVING_ROOM, rows: [{ id: 20, position: 1, name: null, copies }] }])
+
+    const { wrapper } = await open('/')
+
+    // A volume alone in its edition stands loose, as a book without a series
+    const boxes = wrapper.findAll('.box')
+    expect(boxes).toHaveLength(1)
+    expect(boxes[0]!.findAll('[data-copy-id]')).toHaveLength(2)
+    expect(boxes[0]!.get('.series-name').text()).toBe('Soul Eater')
+    expect(boxes[0]!.get('.edition-name').text()).toBe('Perfect Edition')
+    expect(wrapper.findAll('[data-copy-id]')).toHaveLength(4)
+  })
+
   it('shows every level of the shelf at once, and the copies on none', async () => {
     stubLibrary([LIVING_ROOM], [listed(7, 'Akira')])
 

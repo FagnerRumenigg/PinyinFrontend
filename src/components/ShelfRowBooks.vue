@@ -2,15 +2,19 @@
 import { computed, ref } from 'vue'
 
 import { placeInLine, placeInPiles } from '@/composables/dropPlace'
+import { groupBySeries, isCollection } from '@/composables/groupBySeries'
 import { pilesOf, type Destination } from '@/composables/shelfLayout'
 import type { BookFace } from '@/composables/useBookFace'
 import type { CopySummary } from '@/types/copy'
 
+import SeriesBox from './SeriesBox.vue'
 import ShelfBook from './ShelfBook.vue'
 
 /** How close to a side of the shelf a dragged book makes it scroll, and how fast. */
 const EDGE = 60
 const SCROLL_STEP = 16
+/** What a box adds to the height of a pile, counted in lying books. */
+const BOX_IN_BOOKS = 1.5
 
 /** The books of one shelf level, in the order the user put them, with no limit: the plank scrolls. */
 const props = defineProps<{
@@ -34,7 +38,11 @@ const emit = defineEmits<{
 const isPiled = computed(() => props.face === 'pile')
 /** Lying books make piles; standing ones are all in a single line. */
 const groups = computed(() => (isPiled.value ? pilesOf(props.copies) : [props.copies]))
-const tallestPile = computed(() => Math.max(1, ...groups.value.map((group) => group.length)))
+const tallestPile = computed(() => Math.max(1, ...groups.value.map(heightInBooks)))
+
+function heightInBooks(pile: CopySummary[]): number {
+  return pile.length + BOX_IN_BOOKS * groupBySeries(pile).filter(isCollection).length
+}
 
 /** Where the dragged book would go; null while nothing is over this level. */
 const target = ref<Destination | null>(null)
@@ -154,24 +162,31 @@ function pileMarker(pile: number) {
         :data-pile="isPiled ? pile : undefined"
       >
         <ul class="books">
-          <ShelfBook
-            v-for="copy in group"
-            :key="copy.id"
-            :copy="copy"
-            :face="face"
-            removable
-            draggable="true"
-            :data-copy-id="copy.id"
-            :class="[marker(copy, group, pile), { dragged: copy.id === draggedId }]"
-            @remove="$emit('takeOut', copy)"
-            @dragstart="start($event, copy)"
-            @dragend="end"
-            @contextmenu.prevent="askMenu($event, copy)"
-            @keydown.alt.left.prevent="$emit('step', copy, -1)"
-            @keydown.alt.right.prevent="$emit('step', copy, 1)"
-            @keydown.alt.up.prevent="stepInPile(copy, -1)"
-            @keydown.alt.down.prevent="stepInPile(copy, 1)"
-          />
+          <SeriesBox
+            v-for="entry in groupBySeries(group)"
+            :key="entry.copies[0]!.id"
+            :copies="entry.copies"
+            :is-boxed="isCollection(entry)"
+          >
+            <ShelfBook
+              v-for="copy in entry.copies"
+              :key="copy.id"
+              :copy="copy"
+              :face="face"
+              removable
+              draggable="true"
+              :data-copy-id="copy.id"
+              :class="[marker(copy, group, pile), { dragged: copy.id === draggedId }]"
+              @remove="$emit('takeOut', copy)"
+              @dragstart="start($event, copy)"
+              @dragend="end"
+              @contextmenu.prevent="askMenu($event, copy)"
+              @keydown.alt.left.prevent="$emit('step', copy, -1)"
+              @keydown.alt.right.prevent="$emit('step', copy, 1)"
+              @keydown.alt.up.prevent="stepInPile(copy, -1)"
+              @keydown.alt.down.prevent="stepInPile(copy, 1)"
+            />
+          </SeriesBox>
         </ul>
       </li>
     </ul>
@@ -182,7 +197,7 @@ function pileMarker(pile: number) {
 <style scoped>
 .tray {
   --cover-width: 150px;
-  --shelf-headroom: 60px;
+  --shelf-headroom: 74px;
   --books-height: calc(var(--cover-width) * 1.5);
   --plank-top: calc(var(--shelf-headroom) + var(--books-height));
   /* The plank goes below the books, with its front and its shadow */
@@ -216,6 +231,9 @@ function pileMarker(pile: number) {
 
 /* The level grows to hold its tallest pile, however tall */
 .tray.piles {
+  /* Lying books go one above the other, inside a box too */
+  --box-direction: column;
+  --box-align: stretch;
   --books-height: max(
     calc(var(--cover-width) * 1.5),
     calc(var(--pile-books) * var(--lying-height))
@@ -248,40 +266,49 @@ function pileMarker(pile: number) {
   display: contents;
 }
 
-.books :deep(> li) {
+.tray:not(.piles) .books > .box {
+  align-self: flex-end;
+  margin-bottom: calc(var(--shelf-row) - var(--plank-top));
+}
+
+.pile .books > .box {
+  margin: 0 auto;
+}
+
+.books :deep(li[data-copy-id]) {
   flex: none;
 }
 
-.books :deep(> li.dragged) {
+.books :deep(li.dragged) {
   opacity: 0.4;
 }
 
 /* The line that shows where the dragged book goes, between books side by side */
-.books :deep(> li.drop-before::before),
-.books :deep(> li.drop-after::after) {
+.books :deep(li.drop-before::before),
+.books :deep(li.drop-after::after) {
   content: '';
   position: absolute;
   top: var(--shelf-headroom);
   width: 4px;
-  height: calc(var(--cover-width) * 1.5);
+  height: var(--marker-height, calc(var(--cover-width) * 1.5));
   box-shadow: 0 0 4px rgb(0 0 0 / 70%);
   border-radius: 2px;
   background: var(--color-accent);
 }
 
-.books :deep(> li.drop-before::before) {
+.books :deep(li.drop-before::before) {
   left: 3px;
 }
 
-.books :deep(> li.drop-after::after) {
+.books :deep(li.drop-after::after) {
   right: 3px;
 }
 
-.spines .books :deep(> li.drop-before::before) {
+.spines .books :deep(li.drop-before::before) {
   left: -2px;
 }
 
-.spines .books :deep(> li.drop-after::after) {
+.spines .books :deep(li.drop-after::after) {
   right: -2px;
 }
 
@@ -303,8 +330,8 @@ function pileMarker(pile: number) {
 }
 
 /* Between lying books the line is lying too */
-.pile .books :deep(> li.drop-before::before),
-.pile .books :deep(> li.drop-after::after) {
+.pile .books :deep(li.drop-before::before),
+.pile .books :deep(li.drop-after::after) {
   content: '';
   position: absolute;
   left: 0;
@@ -314,11 +341,11 @@ function pileMarker(pile: number) {
   background: var(--color-accent);
 }
 
-.pile .books :deep(> li.drop-before::before) {
+.pile .books :deep(li.drop-before::before) {
   top: -2px;
 }
 
-.pile .books :deep(> li.drop-after::after) {
+.pile .books :deep(li.drop-after::after) {
   top: auto;
   bottom: -2px;
 }

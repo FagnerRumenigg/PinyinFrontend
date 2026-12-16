@@ -87,7 +87,8 @@ onMounted(() => {
 /* Under the book, over the plank, shown while the book is lifted */
 .take-out {
   position: absolute;
-  top: calc(var(--plank-top) - 3px);
+  /* A box sets its own place, having its name where the plank would be */
+  top: var(--take-out-top, calc(var(--plank-top) - 3px));
   left: 50%;
   justify-content: center;
   min-height: 0;
@@ -112,7 +113,7 @@ onMounted(() => {
 .standing a {
   display: flex;
   align-items: flex-end;
-  height: calc(var(--cover-width) * 1.5);
+  height: var(--spine-room, calc(var(--cover-width) * 1.5));
 }
 
 /* The link is as tall as the tallest spine: the focus goes around the book itself */

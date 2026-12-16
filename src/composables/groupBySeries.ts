@@ -7,6 +7,11 @@ export interface ShelfEntry {
   copies: CopySummary[]
 }
 
+/** Two volumes or more of a series, to be shown as one collection. */
+export function isCollection({ series, copies }: ShelfEntry): boolean {
+  return !!series && copies.length > 1
+}
+
 /** Joins neighbours of the same series; the back-end already sends them together and in order. */
 export function groupBySeries(copies: CopySummary[]): ShelfEntry[] {
   const entries: ShelfEntry[] = []
