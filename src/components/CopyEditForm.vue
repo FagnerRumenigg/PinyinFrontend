@@ -49,7 +49,7 @@ section {
 }
 
 h2 {
-  border-bottom: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line);
   font-size: var(--text-large);
 }
 </style>

@@ -31,8 +31,12 @@ defineProps<{
   font-size: calc(var(--cover-width, 200px) / 12);
   aspect-ratio: 2 / 3;
   padding: 0.7em;
-  border-radius: 6px;
-  box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
+  /* Bound on the left side, where the spine shades and catches the light */
+  border-radius: 3px 8px 8px 3px;
+  box-shadow:
+    inset 6px 0 8px rgb(0 0 0 / 26%),
+    inset 8px 0 1px rgb(255 255 255 / 12%),
+    0 8px 14px rgb(0 0 0 / 32%);
   color: #fdf6e3;
   text-align: center;
 }

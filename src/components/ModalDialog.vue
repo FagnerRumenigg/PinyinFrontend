@@ -36,9 +36,10 @@ dialog {
   max-height: 92vh;
   margin: auto;
   padding: 28px;
-  border: 1px solid var(--color-accent);
-  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
   background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
@@ -55,10 +56,17 @@ header {
 }
 
 .close {
+  width: 44px;
+  height: 44px;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   font-size: var(--text-display);
   line-height: 1;
   cursor: pointer;
+}
+
+.close:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 </style>

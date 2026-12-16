@@ -185,7 +185,7 @@ ul {
   align-items: center;
   gap: 8px;
   padding: 2px 6px 2px 14px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
 }
 
@@ -200,7 +200,7 @@ ul {
   display: flex;
   justify-content: space-between;
   padding: 11px 14px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
   cursor: pointer;
@@ -210,14 +210,14 @@ ul {
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
 }
 
 .panel input[type='search'] {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
 }

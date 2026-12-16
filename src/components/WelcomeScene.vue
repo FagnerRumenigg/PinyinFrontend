@@ -144,7 +144,7 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
 
 .tags span {
   padding: 4px 14px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
 }

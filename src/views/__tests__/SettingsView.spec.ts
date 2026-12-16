@@ -41,6 +41,16 @@ describe('SettingsView', () => {
     expect(wrapper.get<HTMLInputElement>('input[value="dark"]').element.checked).toBe(true)
   })
 
+  it('uses wood and paper until the painted bookcase is chosen', async () => {
+    const wrapper = mount(SettingsView)
+    expect(wrapper.get<HTMLInputElement>('input[value="wood"]').element.checked).toBe(true)
+
+    await wrapper.get('input[value="painted"]').setValue()
+
+    expect(document.documentElement.dataset.look).toBe('painted')
+    expect(localStorage.getItem('look')).toBe('painted')
+  })
+
   it('shows the buttons by their names until the drawings are chosen', async () => {
     const wrapper = mount(SettingsView)
     expect(wrapper.get<HTMLInputElement>('input[value="text"]').element.checked).toBe(true)

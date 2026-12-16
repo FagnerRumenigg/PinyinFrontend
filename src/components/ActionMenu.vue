@@ -46,7 +46,6 @@ function closeWhenLeft(event: FocusEvent) {
 
 .toggle {
   padding: 8px 16px;
-  background: var(--color-surface);
   font-weight: 700;
 }
 
@@ -58,22 +57,31 @@ function closeWhenLeft(event: FocusEvent) {
   display: grid;
   min-width: 190px;
   padding: 6px;
-  border: 1px solid var(--color-accent);
-  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
   background: var(--color-surface);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 25%);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
+  /* The menu keeps its own color inside a bookcase, where the text is light */
+  color: var(--color-text);
+  transform-origin: top right;
 }
 
 .actions :slotted(button) {
   padding: 10px 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 
 .actions :slotted(button:hover) {
-  background: var(--color-background);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions {
+    animation: menu-in 150ms var(--ease-out);
+  }
 }
 </style>

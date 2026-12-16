@@ -49,7 +49,7 @@ const emit = defineEmits<{ select: [edition: CatalogEdition] }>()
   align-items: center;
   gap: 24px;
   padding: 14px 0;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 .about {

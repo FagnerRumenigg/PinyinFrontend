@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/ApiError'
 import { listLoanHistory, listLoans } from '@/api/loansApi'
+import BlankState from '@/components/BlankState.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import LoanTable from '@/components/LoanTable.vue'
@@ -168,12 +169,12 @@ countOpen()
       Limpar filtros
     </RouterLink>
   </div>
-  <div v-else-if="isEmpty" class="card centered">
+  <BlankState v-else-if="isEmpty">
     <h2>{{ filters.isHistory ? 'Nenhum empréstimo encerrado' : 'Nenhum livro emprestado' }}</h2>
     <p v-if="!filters.isHistory">
       Para emprestar, abra os detalhes de um exemplar e escolha Emprestar.
     </p>
-  </div>
+  </BlankState>
   <p v-else-if="rows.length === 0" role="status">Carregando…</p>
   <div v-else class="card">
     <LoanTable :loans="rows" :is-history="filters.isHistory" @give-back="returning = $event" />
@@ -204,28 +205,6 @@ countOpen()
 </template>
 
 <style scoped>
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 22px;
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.tabs a {
-  padding: 10px 28px;
-  border-bottom: 3px solid transparent;
-  border-radius: 10px 10px 0 0;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.tabs a[aria-current='page'] {
-  border-bottom-color: var(--color-emphasis);
-  background: var(--color-selected);
-  color: var(--color-selected-text);
-  font-weight: 700;
-}
-
 .filters {
   display: grid;
   grid-template-columns: minmax(220px, 2fr) minmax(200px, 1fr);

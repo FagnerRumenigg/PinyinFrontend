@@ -276,21 +276,30 @@ onMounted(() => holdScreen(openBoard()))
 
 .dots {
   display: flex;
+  align-items: center;
   gap: 10px;
 }
 
 .dot {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   padding: 0;
-  border: 2px solid var(--color-accent);
+  border: 0;
   border-radius: 50%;
-  background: transparent;
+  background: color-mix(in srgb, var(--color-text) 28%, transparent);
   cursor: pointer;
 }
 
+/* The current one is also bigger: not told apart by color alone */
 .dot[aria-current='true'] {
-  background: var(--color-accent);
+  background: var(--color-emphasis);
+  scale: 1.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot {
+    transition: scale 160ms var(--ease-out);
+  }
 }
 
 .carousel {
@@ -301,7 +310,7 @@ onMounted(() => holdScreen(openBoard()))
 
 /* The arrows stand in the margin of the page, so that the bookcase keeps its width */
 .carousel.flanked {
-  margin-inline: -36px;
+  margin-inline: -40px;
 }
 
 .track {
@@ -323,7 +332,8 @@ onMounted(() => holdScreen(openBoard()))
   flex: none;
   box-sizing: border-box;
   width: 100%;
-  padding: 0 4px;
+  /* Room for the shadow of the furniture, that the track would cut */
+  padding: 0 8px 30px;
   scroll-snap-align: start;
 }
 
@@ -332,8 +342,8 @@ onMounted(() => holdScreen(openBoard()))
 }
 
 .tip {
-  margin-top: 12px;
-  font-style: italic;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
   text-align: center;
 }
 </style>

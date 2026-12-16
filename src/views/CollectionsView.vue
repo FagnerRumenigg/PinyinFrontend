@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { listCollections } from '@/api/collectionsApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BlankState from '@/components/BlankState.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import CollectionCard from '@/components/CollectionCard.vue'
 import CollectionDialog from '@/components/CollectionDialog.vue'
@@ -106,13 +107,15 @@ show(1)
 
     <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="show(page)" />
     <p v-else-if="isLoading && !collections.length" role="status">Carregando…</p>
-    <p v-else-if="!collections.length" class="card" role="status">
-      {{
-        searched
-          ? `Nenhuma coleção encontrada para “${searched}”.`
-          : 'Você ainda não criou nenhuma coleção.'
-      }}
-    </p>
+    <BlankState v-else-if="!collections.length" role="status">
+      <p>
+        {{
+          searched
+            ? `Nenhuma coleção encontrada para “${searched}”.`
+            : 'Você ainda não criou nenhuma coleção.'
+        }}
+      </p>
+    </BlankState>
     <ul v-else class="collections">
       <CollectionCard
         v-for="collection in collections"

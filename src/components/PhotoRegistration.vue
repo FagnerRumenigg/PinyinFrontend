@@ -360,7 +360,7 @@ function readSummary(read: BookPhotoReading): string {
 textarea {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -395,7 +395,7 @@ details {
   gap: 8px;
   margin-top: 22px;
   padding-top: 16px;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 .state {

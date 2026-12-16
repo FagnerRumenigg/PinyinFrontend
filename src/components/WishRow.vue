@@ -71,7 +71,7 @@ li {
 }
 
 li + li {
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 .about {
@@ -100,7 +100,7 @@ h2 {
 
 .edition {
   padding: 2px 16px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   white-space: nowrap;
 }

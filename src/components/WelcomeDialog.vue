@@ -101,7 +101,7 @@ dialog {
   margin: auto;
   padding: 0;
   overflow-x: hidden;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 18px;
   background: var(--color-surface);
   color: var(--color-text);

@@ -129,7 +129,7 @@ reload()
 
     <ShelvesBoard v-if="hasBooks && isFurniture" :face="face" @library-changed="reload" />
     <template v-else-if="hasCopies && isList">
-      <div class="card list">
+      <div class="list">
         <CopyList :copies="copies" />
         <ListPagination
           :location-for="(number: number) => libraryLocation(term, number, filters)"
@@ -180,8 +180,8 @@ reload()
 
 .filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 280px));
+  gap: 12px;
   margin-top: 20px;
 }
 
@@ -193,8 +193,7 @@ reload()
 }
 
 .list {
-  margin-top: 16px;
-  padding: 16px 20px;
+  margin-top: 8px;
 }
 
 .status {

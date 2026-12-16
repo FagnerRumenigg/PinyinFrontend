@@ -50,7 +50,7 @@ defineProps<{ series: string; copies: CopySummary[] }>()
   padding: 2px 14px;
   overflow: hidden;
   transform: translateX(-50%);
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
   white-space: nowrap;

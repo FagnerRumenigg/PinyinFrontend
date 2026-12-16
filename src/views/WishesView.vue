@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { abandonWish, countWishes, listWishes, resumeWish } from '@/api/wishesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BlankState from '@/components/BlankState.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import DeleteWishDialog from '@/components/DeleteWishDialog.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
@@ -138,9 +139,11 @@ watch(
     </ErrorNotice>
 
     <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="reload" />
-    <p v-else-if="isEmpty" class="card" role="status">
-      {{ filters.term.trim() ? `Nenhum desejo encontrado para “${filters.term}”.` : tab.empty }}
-    </p>
+    <BlankState v-else-if="isEmpty" role="status">
+      <p>
+        {{ filters.term.trim() ? `Nenhum desejo encontrado para “${filters.term}”.` : tab.empty }}
+      </p>
+    </BlankState>
     <p v-else-if="!wishes.length" role="status">Carregando…</p>
     <div v-else class="card list">
       <ul>
@@ -184,27 +187,6 @@ watch(
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-}
-
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 24px;
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.tabs a {
-  padding: 10px 28px;
-  border-bottom: 3px solid transparent;
-  border-radius: 8px 8px 0 0;
-  color: var(--color-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.tabs a.active {
-  border-bottom-color: var(--color-primary);
-  background: var(--color-surface);
 }
 
 .filters {

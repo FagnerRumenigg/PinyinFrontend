@@ -145,15 +145,48 @@ function volume(copy: CopyListItem): string {
 
 table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 8px;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
-th,
+th {
+  padding: 0 14px;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+/* Each book is a card of its own */
 td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-accent);
+  padding: 10px 14px;
+  border-block: 1px solid var(--color-line);
+  background: var(--color-button);
+}
+
+td:first-child {
+  border-left: 1px solid var(--color-line);
+  border-radius: 14px 0 0 14px;
+}
+
+td:last-child {
+  border-right: 1px solid var(--color-line);
+  border-radius: 0 14px 14px 0;
+}
+
+@media (max-width: 1180px) {
+  table.stacking tr {
+    margin-bottom: 8px;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-button);
+  }
+
+  table.stacking td {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
 }
 
 .work {
@@ -167,8 +200,8 @@ td {
   flex: none;
   width: 40px;
   height: 60px;
-  border-radius: 3px;
-  box-shadow: inset 4px 0 0 rgb(255 255 255 / 18%);
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: inset 4px 0 5px rgb(0 0 0 / 28%);
 }
 
 .title {
@@ -197,18 +230,19 @@ td {
 .situation {
   padding: 2px 12px;
   overflow-wrap: normal;
-  border: 1px solid var(--color-accent);
   border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
-/* The lent ones stand out by the stronger border, not by a color alone */
 .situation {
   display: inline-block;
   white-space: nowrap;
 }
 
+/* The lent ones are filled and bold: not told apart by color alone */
 .situation.lent {
-  border-color: var(--color-text);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-weight: 700;
 }
 

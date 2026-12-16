@@ -80,7 +80,7 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
 
 details {
   padding: 16px 20px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
 }
 

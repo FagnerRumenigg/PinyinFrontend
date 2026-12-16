@@ -234,10 +234,11 @@ a:focus-visible,
   right: 6px;
   bottom: 10px;
   padding: 1px 10px;
-  border: 1px solid var(--color-accent);
   border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: #fdf6e3;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+  color: #6d1f14;
   font-size: var(--text-small);
+  font-weight: 700;
 }
 </style>

@@ -64,7 +64,7 @@ watch(
 
 details {
   padding: 16px 0;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 summary {

@@ -43,7 +43,7 @@ const isDisabled = computed(() => props.isBlocked || !selected.value.length)
   z-index: 5;
   margin-top: 20px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line);
   background: var(--color-background);
 }
 

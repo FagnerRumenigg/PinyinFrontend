@@ -156,7 +156,7 @@ async function addAndStartAnother() {
   <p v-else class="subtitle">Comece pelo título. Os detalhes podem ficar para depois.</p>
 
   <p v-if="edition" class="badge">Dados preenchidos pelo catálogo</p>
-  <div v-else class="tabs">
+  <div v-else class="ways">
     <button
       type="button"
       class="button"
@@ -238,7 +238,7 @@ async function addAndStartAnother() {
 </template>
 
 <style scoped>
-.tabs {
+.ways {
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -258,7 +258,7 @@ async function addAndStartAnother() {
   display: inline-block;
   margin-top: 12px;
   padding: 3px 16px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
 }
 
