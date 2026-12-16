@@ -42,6 +42,8 @@ jobs:
     needs: version
     if: needs.version.outputs.is_new == 'true'
     runs-on: windows-latest
+    outputs:
+      backend: ${{ steps.backend.outputs.commit }}
     defaults:
       run:
         working-directory: PinyinFrontend
@@ -56,6 +58,10 @@ jobs:
           repository: FagnerRumenigg/PinyinBackend
           path: PinyinBackend
           persist-credentials: false
+      # Written in the notes of the release, to know which back-end each installer carries
+      - id: backend
+        shell: bash
+        run: echo "commit=$(git -C ../PinyinBackend rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: PinyinFrontend/.node-version
@@ -124,6 +130,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.number }}
+          BACKEND_COMMIT: ${{ needs.build.outputs.backend }}
         run: |
           hash=$(sha256sum Biblioteca-Setup.exe | cut -d' ' -f1)
           cat > notes.md <<NOTES
@@ -136,6 +143,8 @@ jobs:
           \`\`\`
           $hash
           \`\`\`
+
+          Back-end: FagnerRumenigg/PinyinBackend@$BACKEND_COMMIT
           NOTES
           # Where the installed applications learn about a new version
           jq -n --arg version "$VERSION" --arg signature "$(cat Biblioteca-Setup.exe.sig)" \

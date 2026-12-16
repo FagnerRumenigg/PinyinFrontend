@@ -58,6 +58,21 @@ Para gerar de novo a mesma versão, apague o rascunho e rode o fluxo manualmente
 
 O instalador não tem assinatura digital, então o Windows avisa que o editor é desconhecido.
 
+## Versões
+
+A partir da 10.0.0, que fechou o MVP, a versão é `MAIOR.MENOR.CORREÇÃO`:
+
+| Muda | Quando | Exemplo |
+|---|---|---|
+| Correção | Só conserto de erro; sai assim que estiver pronta. | 10.0.1 |
+| Menor | Funcionalidade nova, com a atualização automática de sempre. | 10.1.0 |
+| Maior | Exige algo de quem usa (reinstalar, migrar dados) ou abre uma fase grande, como a sincronização online. | 11.0.0 |
+
+- Cada milestone tem o número da versão que vai sair (por exemplo, `10.1.0`), com poucas issues.
+- A versão fica no `package.json`. Ao chegar à `main` uma versão sem release, o GitHub Actions gera o instalador e deixa um rascunho; publicar é manual, depois de instalar e testar.
+- As notas saem das pull requests e registram o commit do back-end que foi no instalador. Depois de publicar, o mesmo commit recebe no `PinyinBackend` a tag da versão (`v10.0.0`).
+- A contagem não volta para trás: o atualizador só oferece versões maiores que a instalada.
+
 ## Verificações
 
 ```bash
