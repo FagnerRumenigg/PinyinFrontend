@@ -21,6 +21,7 @@ import ListPagination from './ListPagination.vue'
 import LoadFailure from './LoadFailure.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfFurniture from './ShelfFurniture.vue'
+import SlideArrow from './SlideArrow.vue'
 
 const LOOSE_PAGE_SIZE = 24
 
@@ -193,53 +194,69 @@ onMounted(() => holdScreen(openBoard()))
         </button>
       </div>
 
-      <div
-        ref="track"
-        class="track"
-        :class="{ dragging: isDragging }"
-        tabindex="0"
-        aria-label="Estantes. Use as setas para passar de uma para outra."
-        @scroll.passive="follow"
-        @keydown="slideKey"
-        @pointerdown="begin"
-      >
-        <div v-for="(shelf, index) in shelves" :key="shelf?.id ?? `place-${index}`" class="slide">
-          <ShelfFurniture
-            v-if="detailOf(shelf?.id)"
-            :shelf="detailOf(shelf?.id)!"
-            :face="face"
-            @changed="change"
-            @reload="reloadAll"
-            @deleted="deleted"
-          />
-          <p v-else role="status">Carregando…</p>
-        </div>
-        <div class="slide">
-          <section aria-label="Livros sem estante">
-            <h2>Sem estante</h2>
-            <p>{{ copyCountLabel(looseTotal) }}</p>
-            <RouterLink
-              v-if="shelves.length && looseTotal"
-              :to="{ name: 'shelf-place' }"
-              class="button primary place"
-            >
-              Colocar em uma estante
-            </RouterLink>
-            <BookShelf v-if="looseCopies.length" :copies="looseCopies" />
-            <ListPagination
-              v-if="loosePages > 1"
-              :page="loosePage"
-              :total-pages="loosePages"
-              :page-size="LOOSE_PAGE_SIZE"
-              :total="looseTotal"
-              @go="showLoosePage"
+      <div class="carousel" :class="{ flanked: shelves.length }">
+        <SlideArrow
+          v-if="shelves.length"
+          to="previous"
+          label="Estante anterior"
+          :is-at-end="current === 0"
+          @click="goTo(current - 1)"
+        />
+        <div
+          ref="track"
+          class="track"
+          :class="{ dragging: isDragging }"
+          tabindex="0"
+          aria-label="Estantes. Use as setas para passar de uma para outra."
+          @scroll.passive="follow"
+          @keydown="slideKey"
+          @pointerdown="begin"
+        >
+          <div v-for="(shelf, index) in shelves" :key="shelf?.id ?? `place-${index}`" class="slide">
+            <ShelfFurniture
+              v-if="detailOf(shelf?.id)"
+              :shelf="detailOf(shelf?.id)!"
+              :face="face"
+              @changed="change"
+              @reload="reloadAll"
+              @deleted="deleted"
             />
-          </section>
+            <p v-else role="status">Carregando…</p>
+          </div>
+          <div class="slide">
+            <section aria-label="Livros sem estante">
+              <h2>Sem estante</h2>
+              <p>{{ copyCountLabel(looseTotal) }}</p>
+              <RouterLink
+                v-if="shelves.length && looseTotal"
+                :to="{ name: 'shelf-place' }"
+                class="button primary place"
+              >
+                Colocar em uma estante
+              </RouterLink>
+              <BookShelf v-if="looseCopies.length" :copies="looseCopies" />
+              <ListPagination
+                v-if="loosePages > 1"
+                :page="loosePage"
+                :total-pages="loosePages"
+                :page-size="LOOSE_PAGE_SIZE"
+                :total="looseTotal"
+                @go="showLoosePage"
+              />
+            </section>
+          </div>
         </div>
+        <SlideArrow
+          v-if="shelves.length"
+          to="next"
+          label="Próxima estante"
+          :is-at-end="current === shelves.length"
+          @click="goTo(current + 1)"
+        />
       </div>
       <p class="tip">
         Botão direito num livro mostra as opções. Arraste um livro para mudá-lo de lugar (ou use Alt
-        + ← / →). Arraste fora das prateleiras para passar de uma estante para outra.
+        + ← / →). Use as setas dos lados para passar de uma estante para outra.
       </p>
     </template>
 
@@ -276,9 +293,21 @@ onMounted(() => holdScreen(openBoard()))
   background: var(--color-accent);
 }
 
+.carousel {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+/* The arrows stand in the margin of the page, so that the bookcase keeps its width */
+.carousel.flanked {
+  margin-inline: -36px;
+}
+
 .track {
   display: flex;
-  margin-top: 16px;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
