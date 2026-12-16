@@ -3,6 +3,8 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { createCopy } from '@/api/copiesApi'
+import BackLink from '@/components/BackLink.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import CatalogSearch from '@/components/CatalogSearch.vue'
 import CopyForm from '@/components/CopyForm.vue'
 import CopyReviewForm from '@/components/CopyReviewForm.vue'
@@ -131,10 +133,10 @@ async function addAndStartAnother() {
 </script>
 
 <template>
-  <button v-if="edition" type="button" class="back as-link" @click="backToResults">
-    ← Voltar aos resultados
+  <button v-if="edition" type="button" class="back" @click="backToResults">
+    <ButtonContent icon="previous" label="Voltar aos resultados" />
   </button>
-  <RouterLink v-else to="/" class="back">← Voltar à biblioteca</RouterLink>
+  <BackLink v-else to="/" label="Voltar à biblioteca" />
 
   <h1 v-if="tab === 'series'">Adicionar série</h1>
   <h1 v-else>{{ edition ? 'Revisar exemplar' : 'Adicionar exemplar' }}</h1>
@@ -233,15 +235,6 @@ async function addAndStartAnother() {
   justify-content: center;
   gap: 8px;
   margin-top: 20px;
-}
-
-.as-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .badge {

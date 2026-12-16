@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { getWish, updateWish } from '@/api/wishesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BackLink from '@/components/BackLink.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import WishForm from '@/components/WishForm.vue'
 import { useNotice } from '@/composables/useNotice'
@@ -36,7 +37,7 @@ load()
 </script>
 
 <template>
-  <RouterLink :to="{ name: 'wishes' }" class="back">← Voltar ao Quero comprar</RouterLink>
+  <BackLink :to="{ name: 'wishes' }" label="Voltar ao Quero comprar" />
   <h1 class="with-icon"><AppIcon name="cart" /> Editar desejo</h1>
   <p class="subtitle">Apenas o título é obrigatório.</p>
 

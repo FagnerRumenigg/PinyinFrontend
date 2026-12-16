@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import { getCollection } from '@/api/collectionsApi'
 import { useEscapeKey } from '@/composables/useEscapeKey'
@@ -12,6 +12,7 @@ import type { Collection } from '@/types/collection'
 import type { CopyListItem, SelectionFilter } from '@/types/copy'
 
 import AppIcon from './AppIcon.vue'
+import BackLink from './BackLink.vue'
 import CopySelector from './CopySelector.vue'
 import LoadFailure from './LoadFailure.vue'
 import SelectionBar from './SelectionBar.vue'
@@ -63,7 +64,7 @@ load()
 </script>
 
 <template>
-  <RouterLink :to="back" class="back">← Voltar à coleção</RouterLink>
+  <BackLink :to="back" label="Voltar à coleção" />
 
   <LoadFailure v-if="loadError" :message="loadError" @retry="load" />
   <p v-else-if="!collection" role="status">Carregando…</p>

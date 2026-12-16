@@ -3,6 +3,7 @@ import { reactive } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { lendCopy, suggestRecipients } from '@/api/loansApi'
+import BackLink from '@/components/BackLink.vue'
 import CopyCover from '@/components/CopyCover.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import SuggestionInput from '@/components/fields/SuggestionInput.vue'
@@ -58,7 +59,7 @@ open()
 </script>
 
 <template>
-  <RouterLink :to="details" class="back">← Voltar ao exemplar</RouterLink>
+  <BackLink :to="details" label="Voltar ao exemplar" />
   <h1>Registrar empréstimo</h1>
   <p class="subtitle">Anote com quem seu livro vai ficar.</p>
 

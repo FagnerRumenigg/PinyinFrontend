@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { placeInShelf } from '@/api/shelvesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BackLink from '@/components/BackLink.vue'
 import CopySelector from '@/components/CopySelector.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import SelectionBar from '@/components/SelectionBar.vue'
@@ -65,7 +66,7 @@ start()
 </script>
 
 <template>
-  <RouterLink :to="back" class="back">← Voltar</RouterLink>
+  <BackLink :to="back" label="Voltar" />
 
   <LoadFailure v-if="loadError" :message="loadError" @retry="start" />
   <p v-else-if="!shelves" role="status">Carregando…</p>

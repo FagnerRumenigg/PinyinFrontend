@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 
+import BackLink from '@/components/BackLink.vue'
 import CopySelector from '@/components/CopySelector.vue'
 import DeleteCopiesDialog from '@/components/DeleteCopiesDialog.vue'
 import SelectionBar from '@/components/SelectionBar.vue'
@@ -36,7 +37,7 @@ useEscapeKey(() => router.push(back))
 </script>
 
 <template>
-  <RouterLink :to="back" class="back">← Voltar</RouterLink>
+  <BackLink :to="back" label="Voltar" />
 
   <form @submit.prevent="isConfirming = true">
     <h1>Excluir vários</h1>

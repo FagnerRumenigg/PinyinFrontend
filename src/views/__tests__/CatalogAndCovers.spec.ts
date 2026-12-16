@@ -144,7 +144,7 @@ describe('catalog and covers', () => {
 
     await searchFor(wrapper, '978-85-8105-048-5')
     await press(wrapper, 'Selecionar edição')
-    await press(wrapper, '← Voltar aos resultados')
+    await press(wrapper, 'Voltar aos resultados')
 
     expect(wrapper.get('h1').text()).toBe('Adicionar exemplar')
     expect(wrapper.text()).toContain('1 resultado para “978-85-8105-048-5”')

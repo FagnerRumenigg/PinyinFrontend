@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import BackLink from '@/components/BackLink.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import CopyCover from '@/components/CopyCover.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
@@ -92,7 +93,7 @@ load()
 </script>
 
 <template>
-  <RouterLink :to="origin" class="back"> ← Voltar {{ originName }} </RouterLink>
+  <BackLink :to="origin" :label="`Voltar ${originName}`" />
   <h1>Detalhes do exemplar</h1>
 
   <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="load" />
