@@ -12,12 +12,7 @@ import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { isAnimated } from '@/composables/animations'
 import { sendAway } from '@/composables/bookExit'
 import { takeMoment } from '@/composables/copyMoments'
-import {
-  copyOwnershipDetails,
-  editionDetails,
-  formatDate,
-  volumeLabel,
-} from '@/composables/copyDetails'
+import { editionDetails, formatDate, purchaseDetails, volumeLabel } from '@/composables/copyDetails'
 import { bookTransitionName } from '@/composables/featuredBook'
 import { STATUS_LABELS } from '@/composables/loanLabels'
 import { REASON_LABELS } from '@/composables/removalLabels'
@@ -87,7 +82,7 @@ const situation = computed(() => {
 })
 
 const edition = computed(() => (copy.value ? editionDetails(copy.value) : []))
-const ownership = computed(() => (copy.value ? copyOwnershipDetails(copy.value) : []))
+const purchase = computed(() => (copy.value ? purchaseDetails(copy.value) : []))
 const series = computed(() =>
   [copy.value?.series, volumeLabel(copy.value?.volume ?? null)].filter(Boolean).join(' · '),
 )
@@ -131,7 +126,6 @@ load()
           {{ situation.label }}
         </p>
       </Transition>
-      <p v-if="copy.acquiredOn" class="hint">Adquirido em {{ formatDate(copy.acquiredOn) }}</p>
     </div>
 
     <div class="page" :style="{ viewTransitionName: opensAsBook ? 'pages' : undefined }">
@@ -196,10 +190,10 @@ load()
         </dl>
       </section>
 
-      <section v-if="ownership.length">
-        <h3>Meu exemplar</h3>
+      <section v-if="purchase.length">
+        <h3>Dados da compra</h3>
         <dl>
-          <template v-for="detail in ownership" :key="detail.label">
+          <template v-for="detail in purchase" :key="detail.label">
             <dt>{{ detail.label }}</dt>
             <dd>{{ detail.value }}</dd>
           </template>

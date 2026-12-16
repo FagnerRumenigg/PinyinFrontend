@@ -11,15 +11,12 @@ const COPY: Copy = {
   type: 'COMIC',
   authors: ['Joe Hill', 'Gabriel Rodríguez'],
   publisher: 'Panini',
-  language: null,
-  format: null,
   isbn: null,
   series: 'Locke & Key',
   volume: 1,
   acquiredOn: '2026-11-20',
   notes: 'Reler.',
-  condition: null,
-  location: null,
+  purchasePlace: null,
   price: null,
   fallbackCoverColor: '#333333',
   coverId: null,
@@ -83,17 +80,17 @@ describe('CopyDetailsView', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/copies/7', { method: 'GET' })
     expect(wrapper.text()).toContain('Joe Hill · Gabriel Rodríguez')
     expect(wrapper.text()).toContain('Locke & Key · Volume 1')
-    expect(wrapper.text()).toContain('Adquirido em 20/11/2026')
-    expect(wrapper.findAll('dt').map((term) => term.text())).toEqual(['Tipo', 'Editora'])
+    expect(wrapper.findAll('dt').map((term) => term.text())).toEqual(['Tipo', 'Editora', 'Data'])
+    expect(wrapper.text()).toContain('20/11/2026')
   })
 
-  it('shows the state, the place and the price of the copy', async () => {
-    respondWith({ ...COPY, condition: 'VERY_GOOD', location: 'Caixa no armário', price: 39.9 })
+  it('shows where and for how much the copy was bought', async () => {
+    respondWith({ ...COPY, purchasePlace: 'Feira de quadrinhos', price: 39.9 })
 
     const { wrapper } = await open('/exemplar/7')
 
     expect(wrapper.findAll('dd').map((value) => value.text().replace(/\s/g, ' '))).toEqual(
-      expect.arrayContaining(['Muito bom', 'Caixa no armário', 'R$ 39,90']),
+      expect.arrayContaining(['Feira de quadrinhos', 'R$ 39,90']),
     )
   })
 

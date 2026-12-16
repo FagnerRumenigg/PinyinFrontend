@@ -13,9 +13,8 @@ export function parseVolumes(typed: string): number | null {
 
 /** What every volume shares. What is of each copy, as the ISBN or the price, is informed later. */
 export function toSeriesRequest(draft: CopyDraft, volumes: number): SeriesRegistrationRequest {
-  const { title, series, type, authors, publisher, language, format, collectionIds } =
-    toRequest(draft)
-  return { title, series, type, authors, publisher, language, format, collectionIds, volumes }
+  const { title, series, type, authors, publisher, collectionIds } = toRequest(draft)
+  return { title, series, type, authors, publisher, collectionIds, volumes }
 }
 
 /** What to tell the person after registering the volumes of a work. */

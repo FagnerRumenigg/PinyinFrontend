@@ -19,22 +19,20 @@ describe('price', () => {
 })
 
 describe('toRequest', () => {
-  it('sends the state, the place and the price of the copy', () => {
+  it('sends where and for how much the copy was bought', () => {
     const request = toRequest({
       ...emptyDraft(),
       title: 'Duna',
-      condition: 'GOOD',
-      location: ' Caixa ',
+      purchasePlace: ' Feira ',
       price: '25,50',
     })
 
-    expect(request).toMatchObject({ condition: 'GOOD', location: 'Caixa', price: 25.5 })
+    expect(request).toMatchObject({ purchasePlace: 'Feira', price: 25.5 })
   })
 
   it('leaves them out when they were not informed', () => {
     expect(toRequest({ ...emptyDraft(), title: 'Duna' })).toMatchObject({
-      condition: null,
-      location: null,
+      purchasePlace: null,
       price: null,
     })
   })

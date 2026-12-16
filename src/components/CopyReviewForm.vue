@@ -16,7 +16,7 @@ import TitleField from './fields/TitleField.vue'
 const draft = defineModel<CopyDraft>({ required: true })
 const props = defineProps<{ errors: FieldErrors }>()
 
-const OWNERSHIP = ['collectionIds', 'acquiredOn', 'notes']
+const OWNERSHIP = ['collectionIds', 'acquiredOn', 'purchasePlace', 'price', 'notes']
 const isOwnershipOpen = ref(false)
 
 // An error inside the collapsed section must be visible
@@ -43,7 +43,7 @@ watch(
     >
       <summary>
         Informações do meu exemplar
-        <small>Data de aquisição e observações</small>
+        <small>Dados da compra e observações</small>
       </summary>
       <div class="fields inside">
         <!-- Collections are hidden for now

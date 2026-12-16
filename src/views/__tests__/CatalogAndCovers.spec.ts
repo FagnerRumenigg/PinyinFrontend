@@ -32,8 +32,6 @@ const COPY = {
   type: null,
   authors: [],
   publisher: null,
-  language: null,
-  format: null,
   isbn: null,
   series: null,
   volume: null,
