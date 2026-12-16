@@ -3,3 +3,17 @@ export interface CoverTones {
   available: string[]
   selected: string[]
 }
+
+/** A tone the user made and kept. */
+export interface CustomTone {
+  id: number
+  color: string
+}
+
+export interface CustomTonePage {
+  items: CustomTone[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}

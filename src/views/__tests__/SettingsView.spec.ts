@@ -10,7 +10,10 @@ const PALETTE = ['#1F4260', '#214E32', '#1C1C1C']
 /** Answers with the tones in use: the ones of the last choice. */
 function stubTones() {
   let selected = ['#1F4260']
-  const fetchMock = vi.fn<typeof fetch>(async (_path, init) => {
+  const fetchMock = vi.fn<typeof fetch>(async (path, init) => {
+    if (String(path).startsWith('/api/cover-tones/saved')) {
+      return new Response(JSON.stringify({ items: [], totalElements: 0, totalPages: 0 }))
+    }
     if (init?.method === 'POST') return new Response(null, { status: 204 })
     if (init?.method === 'PUT') selected = JSON.parse(String(init.body)).selected
     return new Response(JSON.stringify({ available: PALETTE, selected }))
