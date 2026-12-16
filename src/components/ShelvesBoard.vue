@@ -8,24 +8,24 @@ import { copyCountLabel } from '@/composables/collectionLabels'
 import { pendingCopy } from '@/composables/copyMoments'
 import { holdScreen } from '@/composables/motion'
 import { focusedShelfId } from '@/composables/shelvesFocus'
-import { useBookFace, type BookFace } from '@/composables/useBookFace'
+import type { BookFace } from '@/composables/useBookFace'
 import { useNotice } from '@/composables/useNotice'
 import { useNumberedPages } from '@/composables/useNumberedPages'
 import { useShelfSlides } from '@/composables/useShelfSlides'
 import { useSlideDrag } from '@/composables/useSlideDrag'
 import type { ShelfDetail } from '@/types/shelf'
 
-import AppIcon, { type IconName } from './AppIcon.vue'
+import AppIcon from './AppIcon.vue'
 import BookShelf from './BookShelf.vue'
 import ListPagination from './ListPagination.vue'
 import LoadFailure from './LoadFailure.vue'
-import OptionToggle from './OptionToggle.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfFurniture from './ShelfFurniture.vue'
 
 const LOOSE_PAGE_SIZE = 24
 
 /** The library as furniture: one slide per shelf, then the books that are on none. */
+defineProps<{ face: BookFace }>()
 const emit = defineEmits<{ libraryChanged: [] }>()
 const { notify } = useNotice()
 const { shelves, opened, errorMessage, start, open, find, reload, replace } = useShelfSlides()
@@ -38,13 +38,6 @@ const {
 } = useNumberedPages((index) =>
   listCopies(index, '', { sort: 'TITLE', size: LOOSE_PAGE_SIZE, unplaced: true }),
 )
-const face = useBookFace()
-const FACES = [
-  { value: 'cover', label: 'De frente', icon: 'book' },
-  { value: 'spine', label: 'Lombada', icon: 'shelf' },
-  { value: 'pile', label: 'Pilha', icon: 'layers' },
-] satisfies { value: BookFace; label: string; icon: IconName }[]
-
 const track = useTemplateRef('track')
 const current = ref(0)
 const isCreating = ref(false)
@@ -195,7 +188,6 @@ onMounted(() => holdScreen(openBoard()))
             @click="goTo(shelves.length)"
           />
         </nav>
-        <OptionToggle v-model="face" label="Como os livros ficam" :options="FACES" class="faces" />
         <button type="button" class="button" @click="isCreating = true">
           <AppIcon name="plus" />
           Nova estante
@@ -264,10 +256,6 @@ onMounted(() => holdScreen(openBoard()))
   align-items: center;
   gap: 12px;
   margin-top: 16px;
-}
-
-.faces {
-  margin-left: auto;
 }
 
 .dots {

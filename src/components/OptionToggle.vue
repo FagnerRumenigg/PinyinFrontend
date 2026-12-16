@@ -5,7 +5,7 @@ import { withTransition } from '@/composables/motion'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
 
-/** Buttons side by side, of which one is chosen. */
+/** A named track of choices, of which one is chosen. It does not look like the action buttons. */
 const chosen = defineModel<Value>({ required: true })
 defineProps<{ label: string; options: { value: Value; label: string; icon: IconName }[] }>()
 
@@ -24,25 +24,61 @@ function choose(value: Value) {
 </script>
 
 <template>
-  <div class="options" role="group" :aria-label="label">
-    <button
-      v-for="option in options"
-      :key="option.value"
-      type="button"
-      class="button"
-      :class="{ primary: chosen === option.value }"
-      :aria-pressed="chosen === option.value"
-      @click="choose(option.value)"
-    >
-      <AppIcon :name="option.icon" />
-      {{ option.label }}
-    </button>
+  <div class="options">
+    <span class="name" aria-hidden="true">{{ label }}</span>
+    <div class="choices" role="group" :aria-label="label">
+      <button
+        v-for="option in options"
+        :key="option.value"
+        type="button"
+        class="choice"
+        :aria-pressed="chosen === option.value"
+        @click="choose(option.value)"
+      >
+        <AppIcon :name="option.icon" />
+        {{ option.label }}
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .options {
   display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The chosen one is raised, ringed and bold: not told apart by color alone */
+.choice[aria-pressed='true'] {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-emphasis);
+  font-weight: 700;
 }
 </style>

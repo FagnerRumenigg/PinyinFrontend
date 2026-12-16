@@ -284,6 +284,16 @@ describe('Estante da biblioteca', () => {
     expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/organization')
   })
 
+  it('offers how the books stand only on the furniture', async () => {
+    stubLibrary([LIVING_ROOM])
+    const { wrapper, click } = await open('/')
+
+    expect(wrapper.find('[role="group"][aria-label="Livros"]').exists()).toBe(true)
+    await click('Lista')
+
+    expect(wrapper.find('[role="group"][aria-label="Livros"]').exists()).toBe(false)
+  })
+
   it('stands the books showing their spines, and remembers the choice', async () => {
     stubLibrary([LIVING_ROOM])
     const { wrapper, click } = await open('/')
