@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import BookShelf from '@/components/BookShelf.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import CopyList from '@/components/CopyList.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
@@ -114,7 +115,7 @@ reload()
       <ViewToggle v-model="mode" />
       <FaceToggle v-if="hasBooks && isFurniture" v-model="face" />
       <RouterLink v-if="hasBooks" :to="{ name: 'delete-copies' }" class="button delete-many">
-        Excluir vários
+        <ButtonContent icon="trash" label="Excluir vários" />
       </RouterLink>
     </div>
 

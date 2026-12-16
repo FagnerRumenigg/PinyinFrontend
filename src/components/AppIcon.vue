@@ -10,6 +10,7 @@ const PATHS = {
   help: 'M12 3a9 9 0 110 18 9 9 0 010-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.3M12 17v.2',
   search: 'M10 3a7 7 0 110 14 7 7 0 010-14zM15 15l6 6',
   previous: 'M15 5l-7 7 7 7',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',
   next: 'M9 5l7 7-7 7',
   plus: 'M12 5v14M5 12h14',
   warning: 'M12 4l9 16H3zM12 10v4M12 17v.5',
