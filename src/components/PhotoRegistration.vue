@@ -236,7 +236,7 @@ function readSummary(read: BookPhotoReading): string {
     <template v-else-if="!books">
       <div class="intro">
         <AppIcon name="book" />
-        <h2>Cadastrar por foto</h2>
+        <h2>Cadastrar com chat de IA</h2>
         <p>
           Use o chat de IA que você já tem, como o Claude ou o ChatGPT: ele lê a foto de um livro ou
           de uma estante inteira, e o programa procura a edição no catálogo. Não precisa de chave

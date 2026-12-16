@@ -75,9 +75,9 @@ O cliente da interface deve lidar com inicialização, serviço local indisponí
 
 As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fallback exibe título, autor e editora quando disponíveis, com cor estável entre sessões. Mostrar **Único** para obra avulsa e omitir o volume quando não informado. Distinguir edição e exemplar, inclusive na confirmação de cadastrar outra cópia.
 
-## Cadastro por foto
+## Cadastro com chat de IA
 
-A aba “Cadastrar por foto” lê um livro ou uma estante inteira. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo. A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
+A aba “Cadastrar com chat de IA” lê um livro ou uma estante inteira. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo. A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
 
 **Pelo chat da pessoa (padrão).** O app não tem IA nem chave: a pessoa usa o chat que já tem (Claude, ChatGPT…).
 
@@ -87,7 +87,7 @@ A aba “Cadastrar por foto” lê um livro ou uma estante inteira. O resultado 
    - **Um livro:** o back-end (`POST /catalog/reading`) procura a edição no catálogo e a tela segue como a busca por catálogo.
    - **Vários livros:** abre uma lista em páginas de 10 (`BookReadingList`), onde título, autores e volume se corrigem antes de salvar. “Cadastrar N marcados” cria os exemplares um a um com os dados lidos, sem capa nem edição do catálogo (a capa se escolhe depois, em cada livro); o que falhar continua na lista. “Procurar edição”, em cada linha, abre o fluxo de um livro só (catálogo, capa e ISBN) e “Voltar à lista” mantém o que foi corrigido.
 
-**Atalho com chave (opcional, um livro por foto).** Com uma chave da API em **Configurações > Cadastro por foto**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.
+**Atalho com chave (opcional, um livro por foto).** Com uma chave da API em **Configurações > Chave de IA**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.
 
 Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo continuam.
 

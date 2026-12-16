@@ -151,7 +151,7 @@ async function addAndStartAnother() {
     Encontre uma edição e revise os dados antes de adicionar.
   </p>
   <p v-else-if="tab === 'photo'" class="subtitle">
-    Fotografe um livro e revise os dados lidos antes de adicionar.
+    Mande a foto ao seu chat de IA, cole a resposta e revise antes de adicionar.
   </p>
   <p v-else class="subtitle">Comece pelo título. Os detalhes podem ficar para depois.</p>
 
@@ -182,7 +182,7 @@ async function addAndStartAnother() {
       :aria-pressed="tab === 'photo'"
       @click="openPhoto"
     >
-      Cadastrar por foto
+      Cadastrar com chat de IA
     </button>
   </div>
 

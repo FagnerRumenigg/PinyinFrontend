@@ -69,7 +69,7 @@ async function press(wrapper: VueWrapper, text: string) {
 
 async function sendPhoto(wrapper: VueWrapper) {
   stubCanvas()
-  await press(wrapper, 'Cadastrar por foto')
+  await press(wrapper, 'Cadastrar com chat de IA')
   const input = wrapper.get<HTMLInputElement>('input[type="file"]')
   const file = new File(['abc'], 'capa.jpg', { type: 'image/jpeg' })
   Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
@@ -97,7 +97,7 @@ describe('registration by photo with the chat of the person', () => {
     const writeText = vi.fn<(text: string) => Promise<void>>(async () => {})
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
 
     await press(wrapper, 'Copiar prompt')
 
@@ -109,7 +109,7 @@ describe('registration by photo with the chat of the person', () => {
     stubService({})
     const open_ = vi.spyOn(window, 'open').mockReturnValue(null)
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
 
     await press(wrapper, 'Abrir o Claude')
 
@@ -131,7 +131,7 @@ describe('registration by photo with the chat of the person', () => {
     async function openShelf(answers: Record<string, Answer>, answer = SHELF) {
       const calls = stubService(answers)
       const opened = await open()
-      await press(opened.wrapper, 'Cadastrar por foto')
+      await press(opened.wrapper, 'Cadastrar com chat de IA')
       await pasteAnswer(opened.wrapper, answer)
       await press(opened.wrapper, 'Ler resposta')
       return { ...opened, calls }
@@ -227,7 +227,7 @@ describe('registration by photo with the chat of the person', () => {
     const readClipboard = vi.fn<() => Promise<string>>(async () => 'não é uma resposta')
     window.biblioteca = { readClipboard } as unknown as DesktopBridge
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
     expect(wrapper.text()).not.toContain('Usar a resposta copiada')
 
     readClipboard.mockResolvedValue('{"title": "O iluminado", "authors": ["Stephen King"]}')
@@ -243,7 +243,7 @@ describe('registration by photo with the chat of the person', () => {
   it('shows the prompt without breaking lines, to slide it sideways', async () => {
     stubService({})
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
 
     expect(wrapper.get('textarea[aria-label="Prompt"]').attributes('wrap')).toBe('off')
   })
@@ -254,7 +254,7 @@ describe('registration by photo with the chat of the person', () => {
       'POST /copies': json(COPY, 201),
     })
     const { wrapper, router } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
 
     await pasteAnswer(
       wrapper,
@@ -283,7 +283,7 @@ describe('registration by photo with the chat of the person', () => {
   it('explains an answer that is not JSON without asking the service', async () => {
     const calls = stubService({})
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
 
     await pasteAnswer(wrapper, 'Desculpe, não consigo ler a imagem.')
     await press(wrapper, 'Ler resposta')
@@ -295,7 +295,7 @@ describe('registration by photo with the chat of the person', () => {
   it('goes back to the start to read another book', async () => {
     stubService({ 'POST /catalog/reading': json({ ...READING, editions: [] }) })
     const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
+    await press(wrapper, 'Cadastrar com chat de IA')
     await pasteAnswer(wrapper, '{"title": "O iluminado"}')
     await press(wrapper, 'Ler resposta')
 
@@ -308,14 +308,14 @@ describe('registration by photo with the chat of the person', () => {
   it('offers the one-click reading only to who has a key', async () => {
     stubService({ 'GET /settings/ai-key': json({ configured: true }) })
     const withKey = await open()
-    await press(withKey.wrapper, 'Cadastrar por foto')
+    await press(withKey.wrapper, 'Cadastrar com chat de IA')
     expect(withKey.wrapper.text()).toContain('Escolher foto e ler agora')
     withKey.wrapper.unmount()
     document.body.innerHTML = ''
 
     stubService({ 'GET /settings/ai-key': json({ configured: false }) })
     const withoutKey = await open()
-    await press(withoutKey.wrapper, 'Cadastrar por foto')
+    await press(withoutKey.wrapper, 'Cadastrar com chat de IA')
 
     expect(withoutKey.wrapper.text()).not.toContain('Escolher foto e ler agora')
     expect(withoutKey.wrapper.get('a[href="/configuracoes"]').text()).toBe('Configurações')
@@ -382,7 +382,7 @@ describe('registration by photo with the key of the person', () => {
     stubService({
       'POST /catalog/image': json(
         {
-          message: 'Cadastre a chave da IA nas Configurações para cadastrar por foto.',
+          message: 'Cadastre a chave da IA nas Configurações para o programa ler a foto.',
           fields: [],
         },
         409,

@@ -42,11 +42,11 @@ load()
 <template>
   <section class="card">
     <fieldset>
-      <legend>Cadastro por foto</legend>
+      <legend>Chave de IA</legend>
       <p class="subtitle">
-        A leitura da foto de um livro usa o Claude, da Anthropic, com a sua chave de API. Cole a
-        chave aqui: ela fica só neste computador, nunca é mostrada de novo e a foto é a única coisa
-        enviada.
+        Opcional. Com ela, o programa lê a foto de um livro num clique, sem passar pelo chat, usando
+        o Claude, da Anthropic. A chave fica só neste computador, nunca é mostrada de novo e a foto
+        é a única coisa enviada.
       </p>
       <LoadFailure v-if="loadError" :message="loadError" @retry="load" />
       <p v-else-if="!status" role="status">Carregando…</p>
