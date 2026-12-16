@@ -14,7 +14,6 @@ const SPINES = [
   { color: '#3A3F8F', height: 155 },
   { color: '#214E32', height: 130 },
 ]
-const PHOTOGRAPHED = SPINES.slice(1, 6)
 </script>
 
 <template>
@@ -24,19 +23,8 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
       <BookCover class="cover-drawn" title="Vinland Saga" color="#2F5D5A" />
       <BookCover class="cover-drawn" title="A hora da estrela" color="#7A2E2E" />
     </div>
-    <div v-else-if="step === 1" class="chat">
-      <div class="bubble mine">
-        Que livros são esses?
-        <div class="books small">
-          <span
-            v-for="(spine, index) in PHOTOGRAPHED"
-            :key="index"
-            class="spine"
-            :style="{ backgroundColor: spine.color, height: `${spine.height * 0.4}px` }"
-          />
-        </div>
-      </div>
-      <div class="bubble">Encontrei 5 livros. Aqui está a lista.</div>
+    <div v-else-if="step === 1" class="books close">
+      <span v-for="volume in 7" :key="volume" class="spine volume">{{ volume }}</span>
     </div>
     <div v-else-if="step === 2" class="books close">
       <span
@@ -49,7 +37,9 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
     <template v-else>
       <div class="tags">
         <span>Emprestados</span>
+        <!-- Collections are hidden for now
         <span>Coleções</span>
+        -->
         <span>Quero comprar</span>
       </div>
       <div class="books">
@@ -59,7 +49,7 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
         </div>
       </div>
     </template>
-    <div v-if="step !== 1" class="plank" />
+    <div class="plank" />
   </div>
 </template>
 
@@ -80,14 +70,8 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
   gap: 10px;
 }
 
-.books.close,
-.books.small {
+.books.close {
   gap: 4px;
-}
-
-.books.small {
-  justify-content: flex-end;
-  padding-top: 4px;
 }
 
 .cover-drawn {
@@ -105,33 +89,21 @@ const PHOTOGRAPHED = SPINES.slice(1, 6)
   border-radius: 4px;
 }
 
+.spine.volume {
+  display: grid;
+  height: 150px;
+  place-items: center;
+  background: #2f5d5a;
+  color: #fff;
+  font-weight: 700;
+}
+
 .plank {
   height: 16px;
   border-top: 4px solid var(--color-wood-light);
   border-radius: 3px;
   background: var(--color-wood);
   box-shadow: 0 8px 12px rgb(0 0 0 / 22%);
-}
-
-.chat {
-  display: grid;
-  gap: 8px;
-  align-self: center;
-  width: min(420px, 100%);
-  margin: auto 0;
-}
-
-.bubble {
-  padding: 8px 14px;
-  border-radius: 14px;
-  background: var(--color-surface);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
-}
-
-.bubble.mine {
-  justify-self: end;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 .tags {

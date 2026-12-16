@@ -211,6 +211,7 @@ load()
         <p>{{ series }}</p>
       </section>
 
+      <!-- Collections are hidden for now
       <section v-if="copy.collections.length">
         <h3>Minhas coleções</h3>
         <ul class="collections">
@@ -221,6 +222,7 @@ load()
           </li>
         </ul>
       </section>
+      -->
 
       <section v-if="copy.notes">
         <h3>Minhas observações</h3>

@@ -1,12 +1,11 @@
-import type { AiKeyStatus } from '@/types/aiKey'
-import type { BookPhotoReading, CatalogEdition, CoverImage } from '@/types/catalog'
+import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionPage } from '@/types/collection'
 import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
-import type { Series } from '@/types/series'
+import type { Series, SeriesRegistration } from '@/types/series'
 import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
 import { ApiError } from './ApiError'
@@ -65,17 +64,12 @@ export function createHttpBackend(
         throw error
       }
     },
-    readBookPhoto: (photo) =>
-      http.postFile<BookPhotoReading>('/catalog/image', photo.contentType, photo.data),
-    lookUpReading: (reading) => http.postJson<BookPhotoReading>('/catalog/reading', reading),
-    getAiKeyStatus: () => http.getJson<AiKeyStatus>('/settings/ai-key'),
-    saveAiKey: (apiKey) => http.putJson<AiKeyStatus>('/settings/ai-key', { apiKey }),
-    removeAiKey: () => http.delete('/settings/ai-key'),
     getCover: async (id) => (await http.getFile(`/copies/${id}/cover`)) as CoverImage,
     saveCover: (id, image) => http.putFile(`/copies/${id}/cover`, image.contentType, image.data),
     removeCover: (id) => http.delete(`/copies/${id}/cover`),
     createCopy: (request) => http.postJson<Copy>('/copies', request),
     updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
+    registerSeries: (request) => http.postJson<SeriesRegistration>('/series/copies', request),
     searchSeries: (query) =>
       http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),
     listRemovals({ page, query, reason, sort, size }) {
@@ -129,6 +123,8 @@ export function createHttpBackend(
     updateShelf: (id, request) => http.putJson<ShelfDetail>(`/shelves/${id}`, request),
     deleteShelf: (id) => http.delete(`/shelves/${id}`),
     addShelfRow: (id) => http.postJson<ShelfDetail>(`/shelves/${id}/rows`, {}),
+    renameShelfRow: (id, rowId, name) =>
+      http.putJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}`, { name }),
     removeShelfRow: (id, rowId) => http.delete(`/shelves/${id}/rows/${rowId}`),
     placeInShelf: (id, rowId, copyIds) =>
       http.postJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}/copies`, { copyIds }),

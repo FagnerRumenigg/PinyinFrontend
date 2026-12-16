@@ -23,14 +23,11 @@ const { open } = useWelcome()
       </details>
 
       <details name="topic">
-        <summary><h2>Cadastrar vários com o chat de IA</h2></summary>
+        <summary><h2>Cadastrar uma série inteira</h2></summary>
         <ol>
-          <li>Em <strong>Adicionar</strong>, escolha <strong>Cadastrar com chat de IA</strong>.</li>
-          <li>
-            Clique em <strong>Copiar prompt</strong> e cole no seu chat, junto com a foto dos
-            livros.
-          </li>
-          <li>Copie a resposta, volte ao programa e revise cada livro antes de adicionar.</li>
+          <li>Em <strong>Adicionar</strong>, escolha <strong>Cadastrar série</strong>.</li>
+          <li>Informe o título, até qual volume você tem e o que mais quiser.</li>
+          <li>Os volumes entram numerados a partir do 1; os que você já tinha não se repetem.</li>
         </ol>
       </details>
 
@@ -60,6 +57,7 @@ const { open } = useWelcome()
         </ol>
       </details>
 
+      <!-- Collections are hidden for now
       <details name="topic">
         <summary><h2>Juntar livros numa coleção</h2></summary>
         <ol>
@@ -68,6 +66,7 @@ const { open } = useWelcome()
           <li>Um livro pode estar em várias coleções.</li>
         </ol>
       </details>
+      -->
 
       <details name="topic">
         <summary><h2>Anotar o que quero comprar</h2></summary>

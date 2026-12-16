@@ -5,7 +5,10 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 const draft = defineModel<CopyDraft>({ required: true })
-defineProps<{ errors: FieldErrors; hint?: string }>()
+withDefaults(defineProps<{ errors: FieldErrors; hint?: string; placeholder?: string }>(), {
+  hint: undefined,
+  placeholder: 'Qual livro você quer adicionar?',
+})
 
 const input = useTemplateRef<HTMLInputElement>('input')
 
@@ -19,7 +22,7 @@ defineExpose({ focus: () => input.value?.focus() })
       id="title"
       ref="input"
       v-model="draft.title"
-      placeholder="Qual livro você quer adicionar?"
+      :placeholder="placeholder"
       required
       :aria-invalid="!!errors.title"
     />

@@ -5,7 +5,8 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
-import CollectionSelector from './fields/CollectionSelector.vue'
+// Collections are hidden for now
+// import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
 import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesFields from './fields/SeriesFields.vue'
@@ -42,10 +43,12 @@ watch(
     >
       <summary>
         Informações do meu exemplar
-        <small>Coleções, data de aquisição e observações</small>
+        <small>Data de aquisição e observações</small>
       </summary>
       <div class="fields inside">
+        <!-- Collections are hidden for now
         <CollectionSelector v-model="draft.collectionIds" :error="errors.collectionIds" />
+        -->
         <OwnershipFields v-model="draft" :errors="errors" />
       </div>
     </details>

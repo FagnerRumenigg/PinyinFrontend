@@ -5,8 +5,10 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
-import CollectionSelector from './fields/CollectionSelector.vue'
+// Collections are hidden for now
+// import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
+import MoreFields from './fields/MoreFields.vue'
 import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesFields from './fields/SeriesFields.vue'
 import TitleField from './fields/TitleField.vue'
@@ -47,23 +49,19 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
     <!-- What was filled by the series must be in sight -->
     <SeriesFields v-model="draft" :errors="errors" @filled="isDetailsOpen = true" />
 
-    <details
-      :open="isDetailsOpen"
-      @toggle="isDetailsOpen = ($event.target as HTMLDetailsElement).open"
+    <MoreFields
+      v-model:open="isDetailsOpen"
+      title="Mais informações"
+      hint="Autor, edição e outros detalhes opcionais"
     >
-      <summary>
-        Mais informações
-        <small>Autor, edição e outros detalhes opcionais</small>
-      </summary>
+      <AuthorsAndTypeFields v-model="draft" :errors="errors" />
+      <EditionFields v-model="draft" :errors="errors" />
+      <OwnershipFields v-model="draft" :errors="errors" />
+    </MoreFields>
 
-      <div class="fields inside">
-        <AuthorsAndTypeFields v-model="draft" :errors="errors" />
-        <EditionFields v-model="draft" :errors="errors" />
-        <OwnershipFields v-model="draft" :errors="errors" />
-      </div>
-    </details>
-
+    <!-- Collections are hidden for now
     <CollectionSelector v-model="draft.collectionIds" :error="errors.collectionIds" />
+    -->
   </div>
 </template>
 
@@ -71,29 +69,5 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
 .fields {
   display: grid;
   gap: 24px;
-}
-
-.inside {
-  gap: 18px;
-  margin-top: 20px;
-}
-
-details {
-  padding: 16px 20px;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-}
-
-summary {
-  font-size: var(--text-large);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-summary small {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: var(--text-small);
-  font-weight: 400;
 }
 </style>

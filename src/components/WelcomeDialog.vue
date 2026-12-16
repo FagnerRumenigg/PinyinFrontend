@@ -57,16 +57,22 @@ function advance() {
       </template>
       <ul v-else-if="step === 1">
         <li><strong>Cadastro manual:</strong> só o título já vale.</li>
+        <li><strong>Cadastrar série:</strong> todos os volumes de uma vez.</li>
         <li><strong>Buscar no catálogo:</strong> pelo título ou ISBN.</li>
-        <li><strong>Cadastrar com chat de IA:</strong> uma foto com vários livros.</li>
       </ul>
       <p v-else-if="step === 2">
         Crie uma estante, ponha os livros e arraste para arrumar. Veja de frente, pela lombada ou em
         pilha.
       </p>
-      <p v-else>
+      <!-- Collections are hidden for now
+      <p>
         Anote quem levou cada livro, junte em coleções e guarde o que quer comprar. Se esquecer como
         faz, está tudo em <strong>Como fazer</strong>, no menu.
+      </p>
+      -->
+      <p v-else>
+        Anote quem levou cada livro e guarde o que quer comprar. Se esquecer como faz, está tudo em
+        <strong>Como fazer</strong>, no menu.
       </p>
     </div>
 

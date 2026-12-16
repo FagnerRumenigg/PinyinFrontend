@@ -6,20 +6,6 @@ export interface CoverImage {
   data: string
 }
 
-/** What was read from the photo of a book. */
-export interface BookReadingFields {
-  title: string | null
-  authors: string[]
-  publisher: string | null
-  isbn: string | null
-  volume: number | null
-}
-
-/** What was read from the photo of a book, with the editions the catalog knows for it. */
-export interface BookPhotoReading extends BookReadingFields {
-  editions: CatalogEdition[]
-}
-
 /** An edition as an external catalog knows it, to be reviewed before it is saved. */
 export interface CatalogEdition {
   isbn: string

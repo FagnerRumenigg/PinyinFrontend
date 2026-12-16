@@ -1,10 +1,4 @@
-import type { AiKeyStatus } from '@/types/aiKey'
-import type {
-  BookPhotoReading,
-  BookReadingFields,
-  CatalogEdition,
-  CoverImage,
-} from '@/types/catalog'
+import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
 import type {
   Collection,
@@ -31,7 +25,7 @@ import type {
   ReturnRequest,
 } from '@/types/loan'
 import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
-import type { Series } from '@/types/series'
+import type { Series, SeriesRegistration, SeriesRegistrationRequest } from '@/types/series'
 import type { SuggestionField } from '@/types/suggestion'
 import type { Wish, WishCounts, WishPage, WishRequest, WishSearch } from '@/types/wish'
 
@@ -50,6 +44,8 @@ export interface Backend {
   createCopy(request: CopyRequest): Promise<Copy>
   updateCopy(id: number, request: CopyRequest): Promise<Copy>
   searchSeries(query: string): Promise<Series[]>
+  /** Creates the volumes the person does not have yet, all or nothing. */
+  registerSeries(request: SeriesRegistrationRequest): Promise<SeriesRegistration>
   listRemovals(search: RemovalSearch): Promise<RemovedCopyPage>
   removeCopy(id: number, removal: RemovalRequest): Promise<Removal>
   restoreCopy(id: number): Promise<void>
@@ -76,6 +72,8 @@ export interface Backend {
   deleteShelf(id: number): Promise<void>
   addShelfRow(id: number): Promise<ShelfDetail>
   /** The copies of the level stay in the library, on no shelf. */
+  /** A blank name leaves the level with its number. */
+  renameShelfRow(id: number, rowId: number, name: string): Promise<ShelfDetail>
   removeShelfRow(id: number, rowId: number): Promise<void>
   /** The copies go to the end of the level, wherever they were. */
   placeInShelf(id: number, rowId: number, copyIds: number[]): Promise<ShelfDetail>
@@ -105,13 +103,6 @@ export interface Backend {
   searchCatalog(title: string): Promise<CatalogEdition[]>
   /** null when the catalog does not know the ISBN. */
   findInCatalog(isbn: string): Promise<CatalogEdition | null>
-  /** Reads the book in a photo, with the AI key of the user. Nothing is saved. */
-  readBookPhoto(photo: CoverImage): Promise<BookPhotoReading>
-  /** The editions for what a person read in the photo, as with the chat of an AI. */
-  lookUpReading(reading: BookReadingFields): Promise<BookPhotoReading>
-  getAiKeyStatus(): Promise<AiKeyStatus>
-  saveAiKey(apiKey: string): Promise<AiKeyStatus>
-  removeAiKey(): Promise<void>
   getCover(copyId: number): Promise<CoverImage>
   saveCover(copyId: number, image: CoverImage): Promise<void>
   removeCover(copyId: number): Promise<void>

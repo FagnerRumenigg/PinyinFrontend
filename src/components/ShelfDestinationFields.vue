@@ -29,7 +29,7 @@ const emit = defineEmits<{ moreShelves: [] }>()
       <label for="place-row">Prateleira</label>
       <select id="place-row" v-model="rowId">
         <option v-for="row in rows" :key="row.id" :value="row.id">
-          {{ rowLabel(row.position) }}
+          {{ rowLabel(row) }}
         </option>
       </select>
     </div>

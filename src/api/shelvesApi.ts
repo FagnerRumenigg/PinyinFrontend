@@ -28,6 +28,10 @@ export function addShelfRow(id: number): Promise<ShelfDetail> {
   return backend.addShelfRow(id)
 }
 
+export function renameShelfRow(id: number, rowId: number, name: string): Promise<ShelfDetail> {
+  return backend.renameShelfRow(id, rowId, name)
+}
+
 export function removeShelfRow(id: number, rowId: number): Promise<void> {
   return backend.removeShelfRow(id, rowId)
 }

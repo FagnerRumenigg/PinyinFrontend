@@ -29,5 +29,4 @@ O que sobra é quase todo o back-end: o jar e o Java que vai junto.
 
 - **Chave de assinatura:** toda atualização é assinada, e isso não pode ser desligado. Quem perde a chave privada não consegue mais atualizar os apps já instalados.
 - **Tamanho do texto do Windows:** o WebView2 amplia a página, mas o Tauri não aumenta a janela junto. O app faz essa conta ao abrir.
-- **Área de transferência:** o app lê só texto da área de transferência (plugin `clipboard-manager`, permissão `read-text`) quando a janela ganha o foco, para oferecer a resposta do chat de IA copiada no cadastro com chat de IA. O chat abre no navegador da pessoa.
 - **Arrastar e soltar:** o tratamento de arquivos arrastados do Tauri fica desligado, porque no Windows ele impede arrastar os livros na página.
