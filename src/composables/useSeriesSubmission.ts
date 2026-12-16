@@ -1,7 +1,7 @@
 import { registerSeries } from '@/api/seriesApi'
 import type { SeriesRegistration } from '@/types/series'
 
-import { isInvalidPrice, type CopyDraft } from './copyDraft'
+import type { CopyDraft } from './copyDraft'
 import { MAXIMUM_VOLUMES, parseVolumes, toSeriesRequest } from './seriesRegistration'
 import { useSubmission } from './useSubmission'
 
@@ -13,18 +13,13 @@ export function useSeriesSubmission() {
   async function submit(draft: CopyDraft, typed: string): Promise<SeriesRegistration | null> {
     const volumes = parseVolumes(typed)
     if (volumes === null) {
-      return reject('volumes', `Informe quantos volumes, de 1 a ${MAXIMUM_VOLUMES}.`)
-    }
-    if (isInvalidPrice(draft)) {
-      return reject('price', 'Informe o preço assim: 39,90.')
+      submission.clear()
+      submission.fieldErrors.value = {
+        volumes: `Informe quantos volumes, de 1 a ${MAXIMUM_VOLUMES}.`,
+      }
+      return null
     }
     return submission.submit(toSeriesRequest(draft, volumes))
-  }
-
-  function reject(field: string, message: string): null {
-    submission.clear()
-    submission.fieldErrors.value = { [field]: message }
-    return null
   }
 
   return { ...submission, submit }

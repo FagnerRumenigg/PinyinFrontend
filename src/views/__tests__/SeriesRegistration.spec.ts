@@ -56,7 +56,6 @@ describe('Series registration', () => {
     await fill('title', ' Vinland Saga ')
     await fill('volumes', '12')
     await fill('authors', 'Makoto Yukimura')
-    await fill('price', '34,90')
     await submit()
 
     const body = JSON.parse(registration.mock.calls[0]?.[1]?.body as string)
@@ -65,10 +64,10 @@ describe('Series registration', () => {
       series: null,
       volumes: 12,
       authors: ['Makoto Yukimura'],
-      price: 34.9,
     })
     expect(body).not.toHaveProperty('isbn')
     expect(body).not.toHaveProperty('volume')
+    expect(body).not.toHaveProperty('price')
     expect(router.currentRoute.value.path).toBe('/')
     expect(useNotice().message.value).toBe('12 volumes de Vinland Saga cadastrados.')
   })

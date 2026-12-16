@@ -11,7 +11,10 @@ export interface Series {
 }
 
 /** The data of a work, to create at once the copies of its volumes, numbered from 1. */
-export interface SeriesRegistrationRequest extends Omit<CopyRequest, 'isbn' | 'volume'> {
+export interface SeriesRegistrationRequest extends Pick<
+  CopyRequest,
+  'title' | 'series' | 'type' | 'authors' | 'publisher' | 'language' | 'format' | 'collectionIds'
+> {
   volumes: number
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { emptyDraft } from '@/composables/copyDraft'
@@ -14,8 +14,6 @@ import { useSeriesSubmission } from '@/composables/useSeriesSubmission'
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
 import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
-import MoreFields from './fields/MoreFields.vue'
-import OwnershipFields from './fields/OwnershipFields.vue'
 import SeriesNameField from './fields/SeriesNameField.vue'
 import TitleField from './fields/TitleField.vue'
 import FormStatus from './FormStatus.vue'
@@ -27,10 +25,6 @@ const { isSaving, errorMessage, fieldErrors, submit } = useSeriesSubmission()
 const draft = ref(emptyDraft())
 const volumes = ref('')
 const nothingNew = ref<string | null>(null)
-const isCopyDataOpen = ref(false)
-
-// Shown inside the collapsed section
-const COPY_FIELDS = ['acquiredOn', 'condition', 'location', 'price', 'notes']
 
 const action = computed(() => {
   if (errorMessage.value) {
@@ -38,13 +32,6 @@ const action = computed(() => {
   }
   const count = parseVolumes(volumes.value)
   return count && count > 1 ? `Adicionar ${count} volumes` : 'Adicionar ao acervo'
-})
-
-// An error inside the collapsed section must be visible
-watch(fieldErrors, (errors) => {
-  if (Object.keys(errors).some((field) => COPY_FIELDS.includes(field))) {
-    isCopyDataOpen.value = true
-  }
 })
 
 async function register() {
@@ -97,14 +84,6 @@ async function register() {
 
         <AuthorsAndTypeFields v-model="draft" :errors="fieldErrors" />
         <EditionFields v-model="draft" :errors="fieldErrors" without-isbn />
-
-        <MoreFields
-          v-model:open="isCopyDataOpen"
-          title="Dados dos exemplares"
-          hint="Estado, localização, preço pago e observações. Valem para cada volume."
-        >
-          <OwnershipFields v-model="draft" :errors="fieldErrors" />
-        </MoreFields>
 
         <CollectionSelector v-model="draft.collectionIds" :error="fieldErrors.collectionIds" />
       </div>

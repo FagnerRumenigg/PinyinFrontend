@@ -79,7 +79,7 @@ As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fall
 
 ## Cadastro de série
 
-A aba “Cadastrar série” informa a obra uma vez e cria um exemplar para cada volume, numerados de 1 até o total informado (no máximo 200), iguais e com o mesmo tom de capa. Pede título, série (em branco, vale o título), volumes, autor, tipo, editora, idioma, formato, coleções e os dados do exemplar; ISBN e imagem de capa são de cada volume e se informam depois. Volumes que já estão no acervo não são criados de novo, e o aviso diz quais foram.
+A aba “Cadastrar série” informa a obra uma vez e cria um exemplar para cada volume, numerados de 1 até o total informado (no máximo 200), iguais e com o mesmo tom de capa. Pede título, série (em branco, vale o título), volumes, autor, tipo, editora, idioma, formato e coleções. O que é de cada volume, como ISBN, capa, estado e preço, se informa depois. Volumes que já estão no acervo não são criados de novo, e o aviso diz quais foram.
 
 ## Boas-vindas e Como fazer
 

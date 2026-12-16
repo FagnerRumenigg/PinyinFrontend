@@ -11,10 +11,11 @@ export function parseVolumes(typed: string): number | null {
   return Number.isInteger(volumes) && volumes >= 1 && volumes <= MAXIMUM_VOLUMES ? volumes : null
 }
 
-/** What every volume shares: each one gets its own number, and an ISBN is of a single volume. */
+/** What every volume shares. What is of each copy, as the ISBN or the price, is informed later. */
 export function toSeriesRequest(draft: CopyDraft, volumes: number): SeriesRegistrationRequest {
-  const { isbn: _isbn, volume: _volume, ...shared } = toRequest(draft)
-  return { ...shared, volumes }
+  const { title, series, type, authors, publisher, language, format, collectionIds } =
+    toRequest(draft)
+  return { title, series, type, authors, publisher, language, format, collectionIds, volumes }
 }
 
 /** What to tell the person after registering the volumes of a work. */
