@@ -68,7 +68,7 @@ header {
 .close {
   border: 0;
   background: transparent;
-  font-size: 2rem;
+  font-size: var(--text-display);
   line-height: 1;
   cursor: pointer;
 }

@@ -224,7 +224,7 @@ async function registerMarked() {
 }
 
 .count {
-  font-size: 1.3rem;
+  font-size: var(--text-large);
 }
 
 .books {

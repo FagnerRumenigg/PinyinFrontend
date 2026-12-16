@@ -165,7 +165,7 @@ show(1)
 
 .label small {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-style: italic;
   font-weight: 400;
 }

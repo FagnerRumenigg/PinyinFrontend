@@ -58,7 +58,7 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   writing-mode: vertical-rl;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 .volume {

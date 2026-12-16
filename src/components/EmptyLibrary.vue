@@ -38,7 +38,7 @@ import AppIcon from './AppIcon.vue'
 }
 
 h2 {
-  font-size: 2rem;
+  font-size: var(--text-display);
   line-height: 1.2;
 }
 

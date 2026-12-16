@@ -94,7 +94,7 @@ defineEmits<{ edit: []; delete: [] }>()
 }
 
 h2 {
-  font-size: 1.6rem;
+  font-size: var(--text-title);
   line-height: 1.2;
 }
 

@@ -95,6 +95,8 @@ Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo
 
 Fechar diálogos com Escape e devolver o foco à origem. Validar janelas menores, redimensionamento e escalas de tela do Windows. Os estados de seleção usam indicadores além da cor. Fontes, texturas e ícones devem estar no pacote para uso offline.
 
+**Letras.** Uma fonte só (Source Serif 4) e cinco tamanhos, definidos em `assets/base.css`: `--text-small` (14 px, dicas), `--text-body` (17 px), `--text-large` (20 px, subtítulos e itens de lista), `--text-title` (25 px, títulos de seção) e `--text-display` (36 px, título da tela). A capa desenhada é a exceção: o texto acompanha a largura dela. O teste `assets/__tests__/typeScale.spec.ts` recusa qualquer outro valor.
+
 ## Depois do MVP
 
 - Gestão de estantes, itens “Sem estante”, lombadas e arraste na prateleira.

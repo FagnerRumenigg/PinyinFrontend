@@ -219,7 +219,7 @@ function finishDelete() {
 }
 
 h2 {
-  font-size: 1.6rem;
+  font-size: var(--text-title);
   line-height: 1.2;
 }
 
@@ -243,7 +243,7 @@ h2 {
 }
 
 h3 {
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: 700;
 }
 

@@ -31,7 +31,7 @@ const isBusy = computed(() =>
 
 <style scoped>
 h2 {
-  font-size: 1.4rem;
+  font-size: var(--text-title);
 }
 
 .check {

@@ -50,7 +50,7 @@ const { close } = useDesktopWindow()
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: var(--text-display);
 }
 
 p {

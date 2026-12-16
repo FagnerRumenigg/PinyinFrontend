@@ -111,7 +111,7 @@ td {
 
 .title {
   overflow-wrap: anywhere;
-  font-size: 1.2rem;
+  font-size: var(--text-large);
   font-weight: 700;
 }
 

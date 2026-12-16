@@ -103,7 +103,7 @@ function searchOther() {
 label {
   display: block;
   margin-bottom: 8px;
-  font-size: 1.2rem;
+  font-size: var(--text-large);
   font-weight: 700;
 }
 
@@ -144,7 +144,7 @@ input {
 
 .count {
   margin-top: 20px;
-  font-size: 1.3rem;
+  font-size: var(--text-large);
 }
 
 .missing {

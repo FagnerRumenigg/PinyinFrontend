@@ -59,7 +59,7 @@ const emit = defineEmits<{ select: [edition: CatalogEdition] }>()
 }
 
 .title {
-  font-size: 1.3rem;
+  font-size: var(--text-large);
   font-weight: 700;
 }
 </style>
