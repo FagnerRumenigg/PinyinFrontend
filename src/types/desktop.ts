@@ -5,5 +5,7 @@ export interface DesktopBridge {
   close(): void
   /** Opens a web address in the browser of the person. */
   openLink(url: string): void
+  /** The text the person copied, or an empty text when there is none. */
+  readClipboard(): Promise<string>
   updates: UpdatesBridge
 }

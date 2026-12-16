@@ -1,5 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { readText } from '@tauri-apps/plugin-clipboard-manager'
 import { openUrl } from '@tauri-apps/plugin-opener'
 
 import { openWebLink } from './links'
@@ -14,6 +15,7 @@ export function installDesktop(): void {
   window.biblioteca = {
     close: () => void getCurrentWindow().close(),
     openLink: (url) => void openWebLink(url, openUrl),
+    readClipboard: () => readText().catch(() => ''),
     updates: createUpdatesBridge(isInstalled),
   }
   // An installed application has no browser menu; in development it gives access to the tools
