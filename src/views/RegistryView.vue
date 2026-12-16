@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import { listRegistry } from '@/api/registryApi'
 import AppIcon from '@/components/AppIcon.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import DeleteEntryDialog from '@/components/DeleteEntryDialog.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
@@ -114,7 +115,7 @@ watch([() => tab.value.kind, searched], () => show(1), { immediate: true })
           :aria-label="`Editar ${entry.name}`"
           @click="edited = entry"
         >
-          Editar
+          <ButtonContent icon="edit" label="Editar" />
         </button>
         <button
           type="button"
@@ -122,7 +123,7 @@ watch([() => tab.value.kind, searched], () => show(1), { immediate: true })
           :aria-label="`Excluir ${entry.name}`"
           @click="removed = entry"
         >
-          Excluir
+          <ButtonContent icon="trash" label="Excluir" />
         </button>
       </li>
     </ul>
