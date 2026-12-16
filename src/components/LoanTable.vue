@@ -95,7 +95,7 @@ table {
 
 th,
 td {
-  padding: 12px 10px;
+  padding: 12px 6px;
   border-bottom: 1px solid var(--color-accent);
 }
 
@@ -103,6 +103,11 @@ td {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+/* Keeps the column wide enough for the words of a title */
+.work > div {
+  min-width: 8em;
 }
 
 .spine {
@@ -124,8 +129,7 @@ td {
 }
 
 .date,
-.badge,
-.button {
+.badge {
   white-space: nowrap;
 }
 

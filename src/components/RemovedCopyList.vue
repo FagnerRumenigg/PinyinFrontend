@@ -84,6 +84,11 @@ td {
   gap: 16px;
 }
 
+/* Keeps the column wide enough for the words of a title */
+.work > div {
+  min-width: 9em;
+}
+
 .spine {
   flex: none;
   width: 40px;
@@ -111,6 +116,7 @@ td {
 
 .reason {
   display: inline-block;
+  overflow-wrap: normal;
   padding: 2px 14px;
   border: 1px solid var(--color-accent);
   border-radius: 999px;
