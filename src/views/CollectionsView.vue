@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { listCollections } from '@/api/collectionsApi'
 import AppIcon from '@/components/AppIcon.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import CollectionCard from '@/components/CollectionCard.vue'
 import CollectionDialog from '@/components/CollectionDialog.vue'
 import DeleteCollectionDialog from '@/components/DeleteCollectionDialog.vue'
@@ -78,8 +79,7 @@ show(1)
         <p class="subtitle">Seus exemplares, organizados do seu jeito.</p>
       </div>
       <button type="button" class="button" @click="isCreating = true">
-        <AppIcon name="plus" />
-        Criar coleção
+        <ButtonContent icon="newCollection" label="Criar coleção" />
       </button>
     </div>
 

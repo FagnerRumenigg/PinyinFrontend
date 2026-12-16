@@ -15,7 +15,7 @@ import { useShelfSlides } from '@/composables/useShelfSlides'
 import { useSlideDrag } from '@/composables/useSlideDrag'
 import type { ShelfDetail } from '@/types/shelf'
 
-import AppIcon from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 import BookShelf from './BookShelf.vue'
 import ListPagination from './ListPagination.vue'
 import LoadFailure from './LoadFailure.vue'
@@ -189,8 +189,7 @@ onMounted(() => holdScreen(openBoard()))
           />
         </nav>
         <button type="button" class="button" @click="isCreating = true">
-          <AppIcon name="plus" />
-          Nova estante
+          <ButtonContent icon="newBookcase" label="Nova estante" />
         </button>
       </div>
 

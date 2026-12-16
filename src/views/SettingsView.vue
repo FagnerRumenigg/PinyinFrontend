@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AiKeySettings from '@/components/AiKeySettings.vue'
 import AnimationSettings from '@/components/AnimationSettings.vue'
+import ButtonStyleSettings from '@/components/ButtonStyleSettings.vue'
 import CoverToneSettings from '@/components/CoverToneSettings.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
 import { useTheme } from '@/composables/useTheme'
@@ -40,6 +41,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
       </div>
     </fieldset>
   </section>
+
+  <ButtonStyleSettings />
 
   <CoverToneSettings />
 

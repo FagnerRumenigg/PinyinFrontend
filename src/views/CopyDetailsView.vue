@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import CopyCover from '@/components/CopyCover.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
@@ -180,8 +181,7 @@ load()
           Registrar devolução
         </button>
         <RouterLink v-else :to="{ name: 'lend-copy', params: { id } }" class="button primary">
-          <AppIcon name="people" />
-          Emprestar
+          <ButtonContent icon="people" label="Emprestar" />
         </RouterLink>
         <RouterLink :to="{ name: 'edit-copy', params: { id } }" class="button">Editar</RouterLink>
       </div>

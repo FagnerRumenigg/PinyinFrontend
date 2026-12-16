@@ -15,7 +15,7 @@ import type { CopySummary } from '@/types/copy'
 import type { ShelfDetail, ShelfRow } from '@/types/shelf'
 
 import ActionMenu from './ActionMenu.vue'
-import AppIcon from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 import BookActions from './BookActions.vue'
 import DeleteShelfDialog from './DeleteShelfDialog.vue'
 import DeleteShelfRowDialog from './DeleteShelfRowDialog.vue'
@@ -165,8 +165,7 @@ function finishDelete() {
     </div>
 
     <button type="button" class="button add-row" @click="addRow">
-      <AppIcon name="plus" />
-      Adicionar prateleira
+      <ButtonContent icon="newRow" label="Adicionar prateleira" />
     </button>
 
     <ShelfDialog

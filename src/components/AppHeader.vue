@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useHeaderSearch } from '@/composables/useHeaderSearch'
 
 import AppIcon from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 
 const { text, searchNow, searchAfterPause } = useHeaderSearch()
 </script>
@@ -21,8 +22,7 @@ const { text, searchNow, searchAfterPause } = useHeaderSearch()
       />
     </form>
     <RouterLink to="/adicionar" class="button primary">
-      <AppIcon name="plus" />
-      Adicionar
+      <ButtonContent icon="plus" label="Adicionar" />
     </RouterLink>
   </header>
 </template>

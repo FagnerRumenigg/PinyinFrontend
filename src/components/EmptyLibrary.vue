@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import AppIcon from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 </script>
 
 <template>
@@ -10,8 +11,7 @@ import AppIcon from './AppIcon.vue'
     <h2>Sua biblioteca começa com um livro</h2>
     <p class="subtitle">Cadastre só o título e complete os detalhes quando quiser.</p>
     <RouterLink to="/adicionar" class="button primary">
-      <AppIcon name="plus" />
-      Adicionar seus primeiros livros
+      <ButtonContent icon="plus" label="Adicionar seus primeiros livros" />
     </RouterLink>
     <p class="welcome">Livros, HQs e mangás são bem-vindos.</p>
 

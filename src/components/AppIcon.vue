@@ -14,6 +14,11 @@ const PATHS = {
   list: 'M4 6h16M4 12h16M4 18h16',
   bookcase: 'M4 3v18M20 3v18M4 11h16M4 19h16M8 11V6M11 11V7M13 19v-5M16 19v-4',
   front: 'M5 4h14v16H5zM9 9h6',
+  newBookcase: 'M3 4v16M13 12v8M3 12h10M3 20h10M18 3v8M14 7h8',
+  newRow: 'M3 18h18M5 18v3M19 18v3M12 4v9M7.5 8.5h9',
+  newCollection: 'M9 7l7 4-7 4-7-4zM2 16l7 4 7-4M18 2v8M14 6h8',
+  newWish: 'M2 8h2l3 8h9l2-6H6M9 19v1M15 19v1M18 2v7M14.5 5.5h7',
+  addBooks: 'M4 6v14M8 6v14M11 9l3 11M18 2v8M14 6h8',
 } as const
 
 export type IconName = keyof typeof PATHS
