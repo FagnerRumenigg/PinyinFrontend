@@ -188,6 +188,8 @@ function pileMarker(pile: number) {
   --shelf-row: calc(var(--plank-top) + 52px);
   /* How much of a pile each lying book takes */
   --lying-height: 40px;
+  /* The marks of drag and focus stand on the dark back of the bookcase */
+  --color-accent: var(--color-shelf-accent);
 
   position: relative;
   height: var(--shelf-row);
@@ -199,7 +201,8 @@ function pileMarker(pile: number) {
     to bottom,
     transparent 0 var(--plank-top),
     var(--color-wood-light) var(--plank-top) calc(var(--plank-top) + 4px),
-    var(--color-wood) calc(var(--plank-top) + 4px) calc(var(--plank-top) + 18px),
+    var(--color-wood) calc(var(--plank-top) + 4px) calc(var(--plank-top) + 15px),
+    var(--color-plank-edge) calc(var(--plank-top) + 15px) calc(var(--plank-top) + 18px),
     rgb(0 0 0 / 18%) calc(var(--plank-top) + 18px) calc(var(--plank-top) + 24px),
     transparent calc(var(--plank-top) + 24px)
   );

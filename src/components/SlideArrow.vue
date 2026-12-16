@@ -21,14 +21,23 @@ defineProps<{ to: 'previous' | 'next'; label: string; isAtEnd: boolean }>()
   place-items: center;
   align-self: start;
   flex: none;
-  width: 32px;
-  height: 64px;
+  width: 36px;
+  height: 36px;
   margin-top: 90px;
   padding: 0;
-  border: 1px solid var(--color-text);
-  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
   background: var(--color-surface);
+  box-shadow: var(--shadow);
   cursor: pointer;
+}
+
+.arrow:not([aria-disabled='true']):hover {
+  filter: brightness(1.08);
+}
+
+.arrow:not([aria-disabled='true']):active {
+  scale: 0.95;
 }
 
 .arrow[aria-disabled='true'] {

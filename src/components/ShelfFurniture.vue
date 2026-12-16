@@ -122,6 +122,8 @@ function finishDelete() {
 
 <template>
   <section class="furniture" :aria-label="`Estante ${shelf.name}`">
+    <FormStatus :message="errorMessage" />
+
     <div class="heading">
       <div class="about">
         <h2>{{ shelf.name }}</h2>
@@ -135,8 +137,6 @@ function finishDelete() {
         <button type="button" @click="isDeleting = true">Excluir estante</button>
       </ActionMenu>
     </div>
-
-    <FormStatus :message="errorMessage" />
 
     <div ref="cabinet" class="cabinet">
       <div v-for="row in shelf.rows" :key="row.id" class="level">
@@ -222,15 +222,39 @@ h2 {
   line-height: 1.2;
 }
 
-/* The piece of furniture: two sides, a top and a back, around the levels */
+/* The piece of furniture: two sides and a top, with their grain, around the levels */
 .cabinet {
   margin-top: 14px;
-  padding: 18px 18px 0;
-  border: 16px solid var(--color-wood);
-  border-bottom-width: 0;
-  border-radius: 10px 10px 0 0;
-  background: rgb(0 0 0 / 22%);
-  box-shadow: inset 0 0 24px rgb(0 0 0 / 35%);
+  padding: 16px 16px 0;
+  border-radius: 14px 14px 4px 4px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      transparent 0 13px,
+      rgb(0 0 0 / 7%) 13px 15px,
+      transparent 15px 34px
+    ),
+    linear-gradient(var(--color-wood-light), var(--color-wood) 30%, var(--color-wood-dark));
+  /* Below only: the sides of the track would cut a wider shadow */
+  box-shadow: 0 14px 14px -10px rgb(0 0 0 / 40%);
+}
+
+.level {
+  padding: 12px 16px 0;
+  background:
+    radial-gradient(130% 90% at 50% 0%, rgb(255 210 140 / 18%), transparent 65%),
+    var(--color-shelf-back);
+  box-shadow: inset 0 14px 28px rgb(0 0 0 / 38%);
+  color: var(--color-shelf-text);
+}
+
+.level:first-child {
+  border-radius: 8px 8px 0 0;
+}
+
+/* On the dark back, the focus is marked with a light color */
+.level-bar :deep(.toggle) {
+  --color-accent: var(--color-shelf-accent);
 }
 
 /* The name of the level and its menu stay above the books, never over them */
@@ -248,5 +272,39 @@ h3 {
 
 .add-row {
   margin-top: 16px;
+}
+
+/* Painted: the name is on a brass plate, on the top of the bookcase itself */
+:root[data-look='painted'] .heading {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  padding: 14px 16px 4px;
+  border-top: 12px solid var(--color-wood-light);
+  border-radius: 8px 8px 0 0;
+  background: var(--color-wood);
+  color: var(--color-shelf-text);
+  --color-accent: var(--color-shelf-accent);
+}
+
+:root[data-look='painted'] .about {
+  grid-column: 2;
+  text-align: center;
+}
+
+:root[data-look='painted'] h2 {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 30px;
+  border-radius: 4px;
+  background: linear-gradient(#f3d58a, #d2a03a);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 35%);
+  color: #3a2700;
+}
+
+:root[data-look='painted'] .cabinet {
+  margin-top: 0;
+  padding-bottom: 16px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(var(--color-wood), var(--color-wood-dark));
 }
 </style>

@@ -117,7 +117,7 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   right: 5px;
   width: 9px;
   height: 26px;
-  background: var(--color-accent);
+  background: #e8b84a;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
 }
 </style>

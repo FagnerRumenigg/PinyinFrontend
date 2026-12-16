@@ -27,7 +27,9 @@
   --color-shelf-back: #4a3120;
   --color-shelf-text: #f6ead8;
   --color-shelf-accent: #f0c277;
-  --shadow: 0 1px 2px rgb(70 45 20 / 12%), 0 8px 22px rgb(70 45 20 / 12%);
+  /* The front of each plank */
+  --color-plank-edge: var(--color-wood-dark);
+  --shadow: 0 1px 2px rgb(70 45 20 / 14%), 0 4px 10px rgb(70 45 20 / 12%);
 }
 
 :root[data-theme='dark'] {
@@ -50,7 +52,7 @@
   --color-wood-light: #8c5c36;
   --color-wood-dark: #45291a;
   --color-shelf-back: #140e0a;
-  --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }
 
 /* Painted bookcase */
@@ -75,7 +77,8 @@
   --color-wood-dark: #1f4341;
   --color-shelf-back: #234a48;
   --color-shelf-accent: #f2cd7a;
-  --shadow: 0 2px 0 rgb(30 60 60 / 12%), 0 8px 22px rgb(30 60 60 / 14%);
+  --color-plank-edge: #d9ab55;
+  --shadow: 0 2px 0 rgb(30 60 60 / 12%), 0 4px 10px rgb(30 60 60 / 14%);
 }
 
 :root[data-look='painted'][data-theme='dark'] {
@@ -93,5 +96,5 @@
   --color-wood-light: #3b6e6a;
   --color-wood-dark: #1a3635;
   --color-shelf-back: #122627;
-  --shadow: 0 10px 26px rgb(0 0 0 / 45%);
+  --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }
