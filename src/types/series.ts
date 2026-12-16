@@ -6,14 +6,12 @@ export interface Series {
   authors: string[]
   type: WorkType | null
   publisher: string | null
-  language: string | null
-  format: string | null
 }
 
 /** The data of a work, to create at once the copies of its volumes, numbered from 1. */
 export interface SeriesRegistrationRequest extends Pick<
   CopyRequest,
-  'title' | 'series' | 'type' | 'authors' | 'publisher' | 'language' | 'format' | 'collectionIds'
+  'title' | 'series' | 'type' | 'authors' | 'publisher' | 'collectionIds'
 > {
   volumes: number
 }

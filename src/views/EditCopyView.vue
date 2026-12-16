@@ -3,6 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { onBeforeRouteLeave, RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { updateCopy } from '@/api/copiesApi'
+import BackLink from '@/components/BackLink.vue'
 import CopyEditForm from '@/components/CopyEditForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
@@ -76,7 +77,7 @@ loadDraft()
 </script>
 
 <template>
-  <RouterLink :to="details" class="back">← Voltar ao exemplar</RouterLink>
+  <BackLink :to="details" label="Voltar ao exemplar" />
   <h1>Editar exemplar</h1>
   <p class="subtitle">Apenas o título é obrigatório.</p>
 

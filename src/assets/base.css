@@ -282,6 +282,11 @@ textarea {
   text-decoration: none;
 }
 
+button.back {
+  font: inherit;
+  cursor: pointer;
+}
+
 fieldset.plain {
   min-width: 0;
   border: 0;

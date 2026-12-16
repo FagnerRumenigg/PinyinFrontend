@@ -133,8 +133,6 @@ describe('AddCopyView', () => {
       authors: ['Joe Hill', 'Gabriel Rodríguez'],
       type: 'COMIC',
       publisher: 'Panini',
-      language: 'Português',
-      format: null,
     }
     const valueOf = (form: Awaited<ReturnType<typeof openForm>>, field: string) =>
       form.wrapper.get<HTMLInputElement>(`#${field}`).element.value
@@ -152,9 +150,7 @@ describe('AddCopyView', () => {
       expect(valueOf(form, 'authors')).toBe('Joe Hill; Gabriel Rodríguez')
       expect(valueOf(form, 'type')).toBe('COMIC')
       expect(valueOf(form, 'publisher')).toBe('Devir')
-      expect(form.wrapper.text()).toContain(
-        'Preenchido a partir de Locke & Key: autores, tipo, idioma.',
-      )
+      expect(form.wrapper.text()).toContain('Preenchido a partir de Locke & Key: autores, tipo.')
       expect(form.wrapper.get('details').attributes('open')).toBeDefined()
     })
 

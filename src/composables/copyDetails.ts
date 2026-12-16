@@ -1,31 +1,23 @@
-import type { Copy, CopyCondition, WorkType } from '@/types/copy'
+import type { Copy, WorkType } from '@/types/copy'
 
 export interface Detail {
   label: string
   value: string
 }
 
-const TYPE_LABELS: Record<WorkType, string> = { BOOK: 'Livro', COMIC: 'HQ', MANGA: 'Mangá' }
-
-export const CONDITION_LABELS: Record<CopyCondition, string> = {
-  NEW: 'Novo',
-  VERY_GOOD: 'Muito bom',
-  GOOD: 'Bom',
-  FAIR: 'Regular',
-  DAMAGED: 'Danificado',
-}
+export const TYPE_LABELS: Record<WorkType, string> = { BOOK: 'Livro', COMIC: 'HQ', MANGA: 'Mangá' }
 
 /** 39.9 as it is written here: "R$ 39,90". */
 export function formatPrice(price: number): string {
   return price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-/** Information about this copy, leaving out what was not filled. */
-export function copyOwnershipDetails(copy: Copy): Detail[] {
+/** When, where and for how much the copy was bought, leaving out what was not filled. */
+export function purchaseDetails(copy: Copy): Detail[] {
   return filled([
-    { label: 'Estado', value: copy.condition && CONDITION_LABELS[copy.condition] },
-    { label: 'Localização', value: copy.location },
-    { label: 'Preço pago', value: typeof copy.price === 'number' ? formatPrice(copy.price) : null },
+    { label: 'Data', value: copy.acquiredOn && formatDate(copy.acquiredOn) },
+    { label: 'Local', value: copy.purchasePlace },
+    { label: 'Preço', value: typeof copy.price === 'number' ? formatPrice(copy.price) : null },
   ])
 }
 
@@ -38,8 +30,6 @@ export function editionDetails(copy: Copy): Detail[] {
   return filled([
     { label: 'Tipo', value: copy.type && TYPE_LABELS[copy.type] },
     { label: 'Editora', value: copy.publisher },
-    { label: 'Idioma', value: copy.language },
-    { label: 'Formato', value: copy.format },
     { label: 'ISBN', value: copy.isbn },
   ])
 }

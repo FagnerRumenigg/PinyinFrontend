@@ -12,6 +12,8 @@ const props = defineProps<{
   /** Where cancelling goes */
   back: RouteLocationRaw
   errorMessage: string | null
+  /** true when the action destroys what is marked */
+  isDestructive?: boolean
 }>()
 
 const selected = defineModel<number[]>({ required: true })
@@ -30,7 +32,14 @@ const isDisabled = computed(() => props.isBlocked || !selected.value.length)
         Limpar seleção
       </button>
       <RouterLink :to="back" class="button cancel">Cancelar</RouterLink>
-      <button type="submit" class="button primary" :disabled="isDisabled">{{ actionLabel }}</button>
+      <button
+        type="submit"
+        class="button"
+        :class="isDestructive ? 'danger' : 'primary'"
+        :disabled="isDisabled"
+      >
+        {{ actionLabel }}
+      </button>
     </div>
     <FormStatus :message="errorMessage" />
   </div>

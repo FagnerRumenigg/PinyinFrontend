@@ -1,5 +1,5 @@
 import type { CatalogEdition } from '@/types/catalog'
-import type { Copy, CopyCondition, CopyRequest, WorkType } from '@/types/copy'
+import type { Copy, CopyRequest, WorkType } from '@/types/copy'
 import type { Series } from '@/types/series'
 
 export type VolumeKind = 'unknown' | 'single' | 'numbered'
@@ -10,16 +10,13 @@ export interface CopyDraft {
   type: WorkType | ''
   authors: string
   publisher: string
-  language: string
-  format: string
   isbn: string
   series: string
   volumeKind: VolumeKind
   volumeNumber: string
   acquiredOn: string
   notes: string
-  condition: CopyCondition | ''
-  location: string
+  purchasePlace: string
   price: string
   collectionIds: number[]
 }
@@ -32,16 +29,13 @@ export function emptyDraft(): CopyDraft {
     type: '',
     authors: '',
     publisher: '',
-    language: '',
-    format: '',
     isbn: '',
     series: '',
     volumeKind: 'unknown',
     volumeNumber: '',
     acquiredOn: '',
     notes: '',
-    condition: '',
-    location: '',
+    purchasePlace: '',
     price: '',
     collectionIds: [],
   }
@@ -61,16 +55,13 @@ export function toDraft(copy: Copy): CopyDraft {
     type: copy.type ?? '',
     authors: joinAuthors(copy.authors),
     publisher: copy.publisher ?? '',
-    language: copy.language ?? '',
-    format: copy.format ?? '',
     isbn: copy.isbn ?? '',
     series: copy.series ?? '',
     volumeKind: copy.volume === null ? 'unknown' : numbered,
     volumeNumber: copy.volume ? String(copy.volume) : '',
     acquiredOn: copy.acquiredOn ?? '',
     notes: copy.notes ?? '',
-    condition: copy.condition ?? '',
-    location: copy.location ?? '',
+    purchasePlace: copy.purchasePlace ?? '',
     price: copy.price?.toFixed(2).replace('.', ',') ?? '',
     collectionIds: copy.collections.map(({ id }) => id).sort((first, second) => first - second),
   }
@@ -79,7 +70,7 @@ export function toDraft(copy: Copy): CopyDraft {
 /** Fills only the empty fields and returns the names of the ones filled. */
 export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
   const filled: string[] = []
-  function fill<Field extends 'authors' | 'type' | 'publisher' | 'language' | 'format'>(
+  function fill<Field extends 'authors' | 'type' | 'publisher'>(
     field: Field,
     value: CopyDraft[Field] | null,
     label: string,
@@ -92,8 +83,6 @@ export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
   fill('authors', joinAuthors(series.authors), 'autores')
   fill('type', series.type, 'tipo')
   fill('publisher', series.publisher, 'editora')
-  fill('language', series.language, 'idioma')
-  fill('format', series.format, 'formato')
   return filled
 }
 
@@ -102,8 +91,8 @@ export function nextDraft(saved: CopyDraft): CopyDraft {
   if (!saved.series.trim()) {
     return emptyDraft()
   }
-  const { series, authors, type, publisher, language, format } = saved
-  const next = { ...emptyDraft(), series, authors, type, publisher, language, format }
+  const { series, authors, type, publisher } = saved
+  const next = { ...emptyDraft(), series, authors, type, publisher }
   if (saved.volumeKind === 'numbered') {
     next.volumeKind = 'numbered'
     next.volumeNumber = String(Number(saved.volumeNumber) + 1)
@@ -159,15 +148,12 @@ export function toRequest(draft: CopyDraft): CopyRequest {
     type: draft.type || null,
     authors: splitAuthors(draft.authors),
     publisher: optional(draft.publisher),
-    language: optional(draft.language),
-    format: optional(draft.format),
     isbn: optional(draft.isbn),
     series: optional(draft.series),
     volume: volumes[draft.volumeKind],
     acquiredOn: optional(draft.acquiredOn),
     notes: optional(draft.notes),
-    condition: draft.condition || null,
-    location: optional(draft.location),
+    purchasePlace: optional(draft.purchasePlace),
     price: parsePrice(draft.price),
     collectionIds: draft.collectionIds,
   }

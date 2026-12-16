@@ -4,11 +4,6 @@ import type { Removal } from './removal'
 
 export type WorkType = 'BOOK' | 'COMIC' | 'MANGA'
 
-/** The state of conservation, from the best to the worst */
-export const COPY_CONDITIONS = ['NEW', 'VERY_GOOD', 'GOOD', 'FAIR', 'DAMAGED'] as const
-
-export type CopyCondition = (typeof COPY_CONDITIONS)[number]
-
 export type CopySort = 'SHELF' | 'TITLE' | 'TITLE_DESC' | 'NEWEST'
 
 /** Order and size of the pages; without it, the back-end uses the ones of the shelf. */
@@ -83,17 +78,14 @@ export interface CopyRequest {
   type: WorkType | null
   authors: string[]
   publisher: string | null
-  language: string | null
-  format: string | null
   isbn: string | null
   series: string | null
   /** null when not informed, zero for a single volume, otherwise its number */
   volume: number | null
   acquiredOn: string | null
   notes: string | null
-  condition: CopyCondition | null
-  /** Where the copy is, when the shelves do not tell */
-  location: string | null
+  /** Where the copy was bought */
+  purchasePlace: string | null
   /** What was paid for the copy */
   price: number | null
   /** Left out, the collections of the copy stay as they are */

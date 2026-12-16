@@ -61,9 +61,9 @@ describe('suggested fields', () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('offline')))
     const { draft, options, type } = open(EditionFields)
 
-    await type('format', 'Capa dura')
+    await type('publisher', 'Devir')
 
-    expect(options('format')).toEqual([])
-    expect(draft.format).toBe('Capa dura')
+    expect(options('publisher')).toEqual([])
+    expect(draft.publisher).toBe('Devir')
   })
 })

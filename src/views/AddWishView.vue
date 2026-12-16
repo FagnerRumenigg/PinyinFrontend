@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import { createWish } from '@/api/wishesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BackLink from '@/components/BackLink.vue'
 import WishForm from '@/components/WishForm.vue'
 import { useNotice } from '@/composables/useNotice'
 import { useSubmission } from '@/composables/useSubmission'
@@ -24,7 +25,7 @@ async function save() {
 </script>
 
 <template>
-  <RouterLink :to="{ name: 'wishes' }" class="back">← Voltar ao Quero comprar</RouterLink>
+  <BackLink :to="{ name: 'wishes' }" label="Voltar ao Quero comprar" />
   <h1 class="with-icon"><AppIcon name="cart" /> Adicionar desejo</h1>
   <p class="subtitle">Guarde uma ideia agora. Escolha a edição quando quiser.</p>
 

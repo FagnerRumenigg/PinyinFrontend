@@ -10,6 +10,7 @@ import AddWishView from '@/views/AddWishView.vue'
 // import CollectionView from '@/views/CollectionView.vue'
 // import CollectionsView from '@/views/CollectionsView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
+import DeleteCopiesView from '@/views/DeleteCopiesView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
 import EditWishView from '@/views/EditWishView.vue'
 import HistoryView from '@/views/HistoryView.vue'
@@ -20,6 +21,7 @@ import LoansView from '@/views/LoansView.vue'
 // Collections are hidden for now
 // import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import PlaceInShelfView from '@/views/PlaceInShelfView.vue'
+import RegistryView from '@/views/RegistryView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import WishesView from '@/views/WishesView.vue'
 
@@ -28,6 +30,7 @@ import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
+  registry: RegistryView,
   // Collections are hidden for now
   // collections: CollectionsView,
   wishes: WishesView,
@@ -70,6 +73,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'shelf-place',
     path: '/estantes/colocar',
     component: PlaceInShelfView,
+    meta: { menu: 'library' },
+  },
+  {
+    name: 'delete-copies',
+    path: '/excluir',
+    component: DeleteCopiesView,
     meta: { menu: 'library' },
   },
   {

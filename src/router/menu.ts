@@ -9,6 +9,7 @@ export interface MenuItem {
 
 export const MENU_ITEMS: MenuItem[] = [
   { name: 'library', path: '/', label: 'Minha biblioteca', icon: 'book' },
+  { name: 'registry', path: '/cadastros', label: 'Cadastros', icon: 'list' },
   // Collections are hidden for now
   // { name: 'collections', path: '/colecoes', label: 'Coleções', icon: 'layers' },
   { name: 'wishes', path: '/quero-comprar', label: 'Quero comprar', icon: 'cart' },

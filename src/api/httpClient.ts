@@ -9,7 +9,7 @@ export interface HttpClient {
   postJson<T>(path: string, body: unknown): Promise<T>
   putJson<T>(path: string, body: unknown): Promise<T>
   /** For an order that answers without a body. */
-  post(path: string): Promise<void>
+  post(path: string, body?: unknown): Promise<void>
   /** To change something that answers without a body. */
   put(path: string, body: unknown): Promise<void>
   /** For files, which cross in Base64. */
@@ -45,12 +45,8 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
     }
   }
 
-  function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
-    return requestJson<T>(path, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
+  function jsonRequest(method: string, body: unknown): RequestInit {
+    return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
   }
 
   return {
@@ -58,17 +54,13 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
       const signal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined
       return requestJson<T>(path, { method: 'GET', ...(signal && { signal }) })
     },
-    postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
-    putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
+    postJson: <T>(path: string, body: unknown) => requestJson<T>(path, jsonRequest('POST', body)),
+    putJson: <T>(path: string, body: unknown) => requestJson<T>(path, jsonRequest('PUT', body)),
     async put(path: string, body: unknown) {
-      await request(path, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
+      await request(path, jsonRequest('PUT', body))
     },
-    async post(path) {
-      await request(path, { method: 'POST' })
+    async post(path, body) {
+      await request(path, body === undefined ? { method: 'POST' } : jsonRequest('POST', body))
     },
     async getFile(path) {
       const response = await request(path, { method: 'GET' })

@@ -38,6 +38,10 @@ export function getCopy(id: number): Promise<Copy> {
   return backend.getCopy(id)
 }
 
+export function deleteCopies(copyIds: number[]): Promise<void> {
+  return backend.deleteCopies(copyIds)
+}
+
 export function updateCopy(id: number, request: CopyRequest): Promise<Copy> {
   return backend.updateCopy(id, request)
 }

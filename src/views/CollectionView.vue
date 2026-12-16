@@ -6,6 +6,7 @@ import { ApiError } from '@/api/ApiError'
 import { getCollection, moveInCollection } from '@/api/collectionsApi'
 import ActionMenu from '@/components/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import BackLink from '@/components/BackLink.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import BookShelf from '@/components/BookShelf.vue'
 import CollectionDialog from '@/components/CollectionDialog.vue'
@@ -143,7 +144,7 @@ reloadCopies()
 </script>
 
 <template>
-  <RouterLink :to="{ name: 'collections' }" class="back">← Voltar às coleções</RouterLink>
+  <BackLink :to="{ name: 'collections' }" label="Voltar às coleções" />
 
   <LoadFailure v-if="loadError" :message="loadError" @retry="load" />
   <p v-else-if="!collection" role="status">Carregando…</p>

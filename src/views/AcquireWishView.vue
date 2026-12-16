@@ -3,6 +3,7 @@ import { computed, ref, shallowRef } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { acquireWish, getWish } from '@/api/wishesApi'
+import BackLink from '@/components/BackLink.vue'
 import CopyForm from '@/components/CopyForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
@@ -57,7 +58,7 @@ load()
 </script>
 
 <template>
-  <RouterLink :to="{ name: 'wishes' }" class="back">← Voltar ao Quero comprar</RouterLink>
+  <BackLink :to="{ name: 'wishes' }" label="Voltar ao Quero comprar" />
   <h1>Já adquiri</h1>
   <p class="subtitle">Cadastre o exemplar que chegou. Apenas o título é obrigatório.</p>
 

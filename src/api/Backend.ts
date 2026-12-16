@@ -24,6 +24,14 @@ import type {
   OpenLoanSearch,
   ReturnRequest,
 } from '@/types/loan'
+import type {
+  Rename,
+  RegistryEntries,
+  RegistryKind,
+  RegistryPage,
+  RegistrySearch,
+  SeriesUpdate,
+} from '@/types/registry'
 import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
 import type { Series, SeriesRegistration, SeriesRegistrationRequest } from '@/types/series'
 import type { SuggestionField } from '@/types/suggestion'
@@ -43,7 +51,22 @@ export interface Backend {
   getCopy(id: number): Promise<Copy>
   createCopy(request: CopyRequest): Promise<Copy>
   updateCopy(id: number, request: CopyRequest): Promise<Copy>
+  /** For good, with their covers and loans: all of them or none. */
+  deleteCopies(copyIds: number[]): Promise<void>
   searchSeries(query: string): Promise<Series[]>
+  /** Series, authors or people, a page at a time, in alphabetical order. */
+  listRegistry<Kind extends RegistryKind>(
+    kind: Kind,
+    search: RegistrySearch,
+  ): Promise<RegistryPage<RegistryEntries[Kind]>>
+  /** Changes it wherever it is written. Fails with 409 when a join must be confirmed. */
+  changeRegistryEntry(
+    kind: RegistryKind,
+    name: string,
+    change: Rename | SeriesUpdate,
+  ): Promise<void>
+  /** A series takes its volumes, an author leaves the books and a person takes their loans. */
+  deleteRegistryEntry(kind: RegistryKind, name: string): Promise<void>
   /** Creates the volumes the person does not have yet, all or nothing. */
   registerSeries(request: SeriesRegistrationRequest): Promise<SeriesRegistration>
   listRemovals(search: RemovalSearch): Promise<RemovedCopyPage>

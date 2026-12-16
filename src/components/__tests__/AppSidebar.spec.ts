@@ -22,6 +22,7 @@ describe('AppSidebar', () => {
 
     expect(wrapper.findAll('nav a').map((link) => link.text())).toEqual([
       'Minha biblioteca',
+      'Cadastros',
       // Collections are hidden for now
       // 'Coleções',
       'Quero comprar',
