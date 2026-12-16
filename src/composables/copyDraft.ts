@@ -1,4 +1,4 @@
-import type { BookPhotoReading, CatalogEdition } from '@/types/catalog'
+import type { BookReadingFields, CatalogEdition } from '@/types/catalog'
 import type { Copy, CopyRequest, WorkType } from '@/types/copy'
 import type { Series } from '@/types/series'
 
@@ -151,7 +151,7 @@ function optional(value: string): string | null {
 }
 
 /** Only what the photo gave: the rest of the form stays as it was. */
-export function draftFromReading(reading: BookPhotoReading): Partial<CopyDraft> {
+export function draftFromReading(reading: BookReadingFields): Partial<CopyDraft> {
   const draft: Partial<CopyDraft> = {}
   if (reading.title) {
     draft.title = reading.title

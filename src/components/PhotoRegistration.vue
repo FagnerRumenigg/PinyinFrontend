@@ -9,16 +9,19 @@ import { readClipboard } from '@/composables/clipboard'
 import { draftFromReading, type CopyDraft } from '@/composables/copyDraft'
 import { openLink } from '@/composables/openLink'
 import { openPhotoForReading, PHOTO_ACCEPT } from '@/composables/photo'
-import { parseReading, READING_PROMPT } from '@/composables/readingPrompt'
-import type { BookPhotoReading, CatalogEdition } from '@/types/catalog'
+import { parseReadings, READING_PROMPT } from '@/composables/readingPrompt'
+import type { BookPhotoReading, BookReadingFields, CatalogEdition } from '@/types/catalog'
 
 import AppIcon from './AppIcon.vue'
+import BookReadingList from './BookReadingList.vue'
 import CatalogEditionList from './CatalogEditionList.vue'
 
 const emit = defineEmits<{
   select: [edition: CatalogEdition]
   /** The person prefers the form: what was read goes along */
   manual: [typed: Partial<CopyDraft>]
+  /** Every marked book of the photo was registered */
+  registered: [count: number]
 }>()
 
 // The service refuses a missing or rejected key with this status
@@ -33,6 +36,8 @@ const CHATS = [
 const input = useTemplateRef('input')
 const isReading = ref(false)
 const reading = ref<BookPhotoReading | null>(null)
+// The books of a photo with several of them, while the person goes through them
+const books = ref<BookReadingFields[] | null>(null)
 const errorMessage = ref<string | null>(null)
 const needsKey = ref(false)
 
@@ -69,7 +74,7 @@ async function lookForCopiedAnswer() {
   }
   lastClipboard = copied
   try {
-    parseReading(copied)
+    parseReadings(copied)
     copiedAnswer.value = copied
   } catch {
     copiedAnswer.value = null
@@ -95,7 +100,12 @@ async function readAnswer() {
   answerError.value = null
   isReading.value = true
   try {
-    reading.value = await lookUpReading(parseReading(answer.value))
+    const readings = parseReadings(answer.value)
+    if (readings.length === 1) {
+      reading.value = await lookUpReading(readings[0]!)
+    } else {
+      books.value = readings
+    }
     answer.value = ''
   } catch (error) {
     answerError.value = (error as Error).message
@@ -115,6 +125,7 @@ async function choose(event: Event) {
   errorMessage.value = null
   needsKey.value = false
   reading.value = null
+  books.value = null
   isReading.value = true
   try {
     reading.value = await readBookPhoto(await openPhotoForReading(file))
@@ -137,7 +148,23 @@ function pickAnother() {
 
 function readAnother() {
   reading.value = null
+  books.value = null
   errorMessage.value = null
+}
+
+async function lookUpBook(book: BookReadingFields) {
+  if (isReading.value) {
+    return
+  }
+  answerError.value = null
+  isReading.value = true
+  try {
+    reading.value = await lookUpReading(book)
+  } catch (error) {
+    answerError.value = (error as Error).message
+  } finally {
+    isReading.value = false
+  }
 }
 
 function readSummary(read: BookPhotoReading): string {
@@ -199,17 +226,21 @@ function readSummary(read: BookPhotoReading): string {
         >
           Usar só o que foi lido
         </button>
-        <button type="button" class="button" @click="readAnother">Ler outro livro</button>
+        <button v-if="books" type="button" class="button" @click="reading = null">
+          Voltar à lista
+        </button>
+        <button v-else type="button" class="button" @click="readAnother">Ler outro livro</button>
       </div>
     </template>
 
-    <template v-else>
+    <template v-else-if="!books">
       <div class="intro">
         <AppIcon name="book" />
         <h2>Cadastrar por foto</h2>
         <p>
-          Use o chat de IA que você já tem, como o Claude ou o ChatGPT: ele lê a foto, e o programa
-          procura a edição no catálogo. Não precisa de chave nem de custo extra.
+          Use o chat de IA que você já tem, como o Claude ou o ChatGPT: ele lê a foto de um livro ou
+          de uma estante inteira, e o programa procura a edição no catálogo. Não precisa de chave
+          nem de custo extra.
         </p>
       </div>
 
@@ -231,7 +262,10 @@ function readSummary(read: BookPhotoReading): string {
           </details>
         </li>
         <li>
-          <p>Abra o seu chat, cole o prompt e anexe a foto da capa ou do código de barras.</p>
+          <p>
+            Abra o seu chat, cole o prompt e anexe a foto dos livros: capas, lombadas ou código de
+            barras.
+          </p>
           <div class="actions start">
             <button
               v-for="chat in CHATS"
@@ -286,6 +320,18 @@ function readSummary(read: BookPhotoReading): string {
           <RouterLink :to="{ name: 'settings' }">Configurações</RouterLink>.
         </p>
       </div>
+    </template>
+
+    <!-- Kept alive behind the other screens, so that what was corrected in it is not lost -->
+    <template v-if="books">
+      <p v-if="answerError" class="error" role="alert">{{ answerError }}</p>
+      <BookReadingList
+        v-show="!isReading && !errorMessage && !reading"
+        :readings="books"
+        @look-up="lookUpBook"
+        @registered="emit('registered', $event)"
+        @again="readAnother"
+      />
     </template>
   </div>
 </template>

@@ -116,6 +116,112 @@ describe('registration by photo with the chat of the person', () => {
     expect(open_).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
   })
 
+  describe('with several books in the photo', () => {
+    const SHELF = JSON.stringify([
+      { title: 'Pretty Little Liars', authors: ['Sara Shepard'], publisher: 'Rocco', volume: '1' },
+      { title: 'Pretty Little Liars', authors: ['Sara Shepard'], publisher: 'Rocco', volume: '2' },
+      { title: 'O Garoto Cabra', authors: ['Leonel Caldela'], publisher: '', volume: '' },
+    ])
+
+    const titles = (wrapper: VueWrapper) =>
+      wrapper
+        .findAll<HTMLInputElement>('input[aria-label^="Título do livro"]')
+        .map(({ element }) => element.value)
+
+    async function openShelf(answers: Record<string, Answer>, answer = SHELF) {
+      const calls = stubService(answers)
+      const opened = await open()
+      await press(opened.wrapper, 'Cadastrar por foto')
+      await pasteAnswer(opened.wrapper, answer)
+      await press(opened.wrapper, 'Ler resposta')
+      return { ...opened, calls }
+    }
+
+    const registered = (calls: { request: string; init?: RequestInit }[]) =>
+      calls
+        .filter(({ request }) => request === 'POST /copies')
+        .map(({ init }) => JSON.parse(String(init?.body)))
+
+    it('lists the books without asking the catalog', async () => {
+      const { wrapper, calls } = await openShelf({})
+
+      expect(wrapper.text()).toContain('3 livros na lista')
+      expect(titles(wrapper)).toEqual([
+        'Pretty Little Liars',
+        'Pretty Little Liars',
+        'O Garoto Cabra',
+      ])
+      expect(calls.some(({ request }) => request === 'POST /catalog/reading')).toBe(false)
+    })
+
+    it('registers the marked books with what was corrected and leaves', async () => {
+      const { wrapper, router, calls } = await openShelf({ 'POST /copies': json(COPY, 201) })
+
+      await wrapper.get('input[aria-label="Título do livro 3"]').setValue('A Lenda de Ruff Ghanor')
+      await wrapper.findAll('input[type="checkbox"]')[1]!.setValue(false)
+      await press(wrapper, 'Cadastrar 2 marcados')
+
+      expect(registered(calls)).toEqual([
+        expect.objectContaining({ title: 'Pretty Little Liars', volume: 1, publisher: 'Rocco' }),
+        expect.objectContaining({
+          title: 'A Lenda de Ruff Ghanor',
+          authors: ['Leonel Caldela'],
+          volume: null,
+        }),
+      ])
+      expect(router.currentRoute.value.path).toBe('/')
+      expect(useNotice().message.value).toBe('2 livros cadastrados.')
+    })
+
+    it('keeps in the list the book that could not be registered', async () => {
+      let calls = 0
+      const { wrapper, router } = await openShelf({
+        'POST /copies': () =>
+          ++calls === 2 ? new Response('{}', { status: 500 }) : json(COPY, 201)(),
+      })
+
+      await press(wrapper, 'Cadastrar 3 marcados')
+
+      expect(wrapper.get('[role="alert"]').text()).toContain('Não foi possível cadastrar 1 livro.')
+      expect(titles(wrapper)).toEqual(['Pretty Little Liars'])
+      expect(
+        wrapper.get<HTMLInputElement>('input[aria-label="Volume do livro 1"]').element.value,
+      ).toBe('2')
+      expect(router.currentRoute.value.path).toBe('/adicionar')
+    })
+
+    it('looks up the edition of one book and comes back to the list with the corrections', async () => {
+      const { wrapper, calls } = await openShelf({ 'POST /catalog/reading': json(READING) })
+
+      await wrapper.get('input[aria-label="Título do livro 1"]').setValue('Pretty Little Liars!')
+      await press(wrapper, 'Procurar edição')
+
+      const lookup = calls.find(({ request }) => request === 'POST /catalog/reading')
+      expect(JSON.parse(String(lookup?.init?.body))).toMatchObject({
+        title: 'Pretty Little Liars!',
+        volume: 1,
+      })
+      expect(wrapper.text()).toContain('O que foi lido na foto')
+
+      await press(wrapper, 'Voltar à lista')
+
+      expect(titles(wrapper)[0]).toBe('Pretty Little Liars!')
+    })
+
+    it('shows the books in pages', async () => {
+      const many = JSON.stringify(
+        Array.from({ length: 12 }, (_, n) => ({ title: `Livro ${n + 1}` })),
+      )
+      const { wrapper } = await openShelf({}, many)
+
+      expect(titles(wrapper)).toHaveLength(10)
+
+      await press(wrapper, '2')
+
+      expect(titles(wrapper)).toEqual(['Livro 11', 'Livro 12'])
+    })
+  })
+
   it('offers the answer that was copied in the chat', async () => {
     const calls = stubService({ 'POST /catalog/reading': json({ ...READING, editions: [] }) })
     const readClipboard = vi.fn<() => Promise<string>>(async () => 'não é uma resposta')
