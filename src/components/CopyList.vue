@@ -48,7 +48,7 @@ function volume(copy: CopyListItem): string {
 </script>
 
 <template>
-  <table>
+  <table class="stacking">
     <thead>
       <tr>
         <th scope="col">Exemplar</th>
@@ -83,12 +83,12 @@ function volume(copy: CopyListItem): string {
             </div>
           </div>
         </td>
-        <td>
+        <td :class="{ blank: !copy.series && !volume(copy) }">
           <p v-if="copy.series">{{ copy.series }}</p>
           <p v-if="volume(copy)" class="volume">{{ volume(copy) }}</p>
           <p v-if="!copy.series && !volume(copy)" class="volume">—</p>
         </td>
-        <td>
+        <td :class="{ blank: !copy.collections.length }">
           <ul class="tags">
             <li
               v-for="collection in copy.collections.slice(0, VISIBLE_COLLECTIONS)"
@@ -179,6 +179,10 @@ td {
 .authors,
 .volume {
   color: var(--color-text-muted);
+}
+
+.volume {
+  white-space: nowrap;
 }
 
 .tags {

@@ -241,3 +241,48 @@ fieldset.plain {
   border-top: 1px solid var(--color-accent);
   font-style: italic;
 }
+
+/* A long value may break anywhere, the name of a column never does */
+th {
+  overflow-wrap: normal;
+}
+
+/* In a narrow window the columns do not fit: each row becomes a title line and one for the rest */
+@media (max-width: 1180px) {
+  table.stacking thead,
+  table.stacking .blank {
+    display: none;
+  }
+
+  table.stacking,
+  table.stacking tbody {
+    display: block;
+  }
+
+  table.stacking tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-accent);
+  }
+
+  table.stacking td {
+    padding: 6px 14px;
+    border: 0;
+  }
+
+  table.stacking td:first-child {
+    flex-basis: 100%;
+  }
+
+  table.stacking td:last-child {
+    margin-left: auto;
+  }
+
+  /* The header is gone, so the values that need it carry it along */
+  table.stacking td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--color-text-muted);
+  }
+}

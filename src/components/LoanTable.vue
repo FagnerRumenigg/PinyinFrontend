@@ -18,7 +18,7 @@ function about(copy: CopySummary): string {
 </script>
 
 <template>
-  <table>
+  <table class="stacking">
     <thead>
       <tr>
         <th scope="col">Exemplar</th>
@@ -41,10 +41,14 @@ function about(copy: CopySummary): string {
             </div>
           </div>
         </td>
-        <td>{{ loaned.loan.recipient }}</td>
-        <td class="date">{{ formatDate(loaned.loan.lentOn) }}</td>
-        <td v-if="isHistory" class="date">{{ formatDate(loaned.loan.closedOn!) }}</td>
-        <td v-else class="date">{{ loaned.loan.dueOn ? formatDate(loaned.loan.dueOn) : '—' }}</td>
+        <td data-label="Para quem">{{ loaned.loan.recipient }}</td>
+        <td class="date" data-label="Emprestado em">{{ formatDate(loaned.loan.lentOn) }}</td>
+        <td v-if="isHistory" class="date" data-label="Encerrado em">
+          {{ formatDate(loaned.loan.closedOn!) }}
+        </td>
+        <td v-else class="date" data-label="Devolução prevista">
+          {{ loaned.loan.dueOn ? formatDate(loaned.loan.dueOn) : '—' }}
+        </td>
         <td>
           <span
             class="badge"
@@ -91,7 +95,7 @@ table {
 
 th,
 td {
-  padding: 12px 10px;
+  padding: 12px 6px;
   border-bottom: 1px solid var(--color-accent);
 }
 
@@ -99,6 +103,11 @@ td {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+/* Keeps the column wide enough for the words of a title */
+.work > div {
+  min-width: 8em;
 }
 
 .spine {
@@ -120,8 +129,7 @@ td {
 }
 
 .date,
-.badge,
-.button {
+.badge {
   white-space: nowrap;
 }
 
