@@ -375,7 +375,7 @@ load()
   align-items: center;
   gap: 8px;
   padding: 4px 16px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
 }
 
@@ -387,7 +387,7 @@ load()
 
 h3 {
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line);
   font-size: var(--text-large);
 }
 

@@ -186,27 +186,6 @@ watch(
   gap: 16px;
 }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 24px;
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.tabs a {
-  padding: 10px 28px;
-  border-bottom: 3px solid transparent;
-  border-radius: 8px 8px 0 0;
-  color: var(--color-text);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.tabs a.active {
-  border-bottom-color: var(--color-primary);
-  background: var(--color-surface);
-}
-
 .filters {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(180px, 1fr);

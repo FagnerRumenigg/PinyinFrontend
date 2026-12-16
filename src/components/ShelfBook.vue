@@ -234,7 +234,7 @@ a:focus-visible,
   right: 6px;
   bottom: 10px;
   padding: 1px 10px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text);

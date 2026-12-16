@@ -130,7 +130,7 @@ small {
 
 .preview {
   height: 90px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
 }
 

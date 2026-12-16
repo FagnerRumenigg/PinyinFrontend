@@ -60,7 +60,7 @@ function choose(value: Value) {
   flex-wrap: wrap;
   gap: 2px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
@@ -68,17 +68,34 @@ function choose(value: Value) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
   cursor: pointer;
 }
 
-/* The chosen one is raised, ringed and bold: not told apart by color alone */
+.choice[aria-pressed='false']:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.choice:active {
+  scale: 0.97;
+}
+
+/* The chosen one is raised and bold: not told apart by color alone */
 .choice[aria-pressed='true'] {
-  background: var(--color-surface);
-  box-shadow: 0 0 0 2px var(--color-emphasis);
+  background: var(--color-choice);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+  color: var(--color-choice-text);
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choice {
+    transition:
+      scale 160ms var(--ease-out),
+      background-color 150ms ease;
+  }
 }
 </style>

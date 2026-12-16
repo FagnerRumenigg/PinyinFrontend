@@ -244,7 +244,7 @@ async function registerMarked() {
 input[type='text'] {
   min-width: 0;
   padding: 8px 12px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);

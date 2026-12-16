@@ -204,28 +204,6 @@ countOpen()
 </template>
 
 <style scoped>
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 22px;
-  border-bottom: 1px solid var(--color-accent);
-}
-
-.tabs a {
-  padding: 10px 28px;
-  border-bottom: 3px solid transparent;
-  border-radius: 10px 10px 0 0;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.tabs a[aria-current='page'] {
-  border-bottom-color: var(--color-emphasis);
-  background: var(--color-choice);
-  color: var(--color-choice-text);
-  font-weight: 700;
-}
-
 .filters {
   display: grid;
   grid-template-columns: minmax(220px, 2fr) minmax(200px, 1fr);

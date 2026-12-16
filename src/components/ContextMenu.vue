@@ -74,16 +74,24 @@ onBeforeUnmount(() => {
   display: grid;
   min-width: 220px;
   padding: 6px;
-  border: 1px solid var(--color-accent);
-  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
   background: var(--color-surface);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 35%);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 35%);
+  color: var(--color-text);
+  transform-origin: top left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .context-menu {
+    animation: menu-in 150ms var(--ease-out);
+  }
 }
 
 .context-menu :slotted(button) {
   padding: 9px 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 9px;
   background: transparent;
   color: var(--color-text);
   font: inherit;
@@ -93,7 +101,7 @@ onBeforeUnmount(() => {
 
 .context-menu :slotted(button:hover),
 .context-menu :slotted(button:focus-visible) {
-  background: var(--color-background);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
 .context-menu :slotted(button.danger) {

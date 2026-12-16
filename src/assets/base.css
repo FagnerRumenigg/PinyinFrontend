@@ -15,6 +15,27 @@
   --text-display: 2.25rem;
 }
 
+/* A button or a field stands out from what it is on: the page, or a card over it */
+:root {
+  --color-button: var(--color-surface);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.card,
+.open-book,
+dialog {
+  --color-button: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+}
+
+:root[data-look='wood'] body {
+  background-image: radial-gradient(
+    1200px 600px at 60% -10%,
+    color-mix(in srgb, var(--color-wood-light) 14%, transparent),
+    transparent
+  );
+  background-attachment: fixed;
+}
+
 body {
   background: var(--color-background);
   color: var(--color-text);
@@ -31,6 +52,33 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+select {
+  padding: 9px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background-color: var(--color-button);
+  cursor: pointer;
+}
+
+/* The arrow is drawn here, so that it follows the colors of the style */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    right 20px center,
+    right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--color-emphasis);
 }
 
 input::placeholder {
@@ -67,9 +115,10 @@ small {
 .card {
   margin-top: 28px;
   padding: 28px;
-  border: 1px solid var(--color-accent);
-  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
   background: var(--color-surface);
+  box-shadow: var(--shadow);
 }
 
 input,
@@ -91,10 +140,11 @@ textarea {
 .field select,
 .field textarea {
   width: 100%;
-  padding: 11px 14px;
-  border: 1px solid var(--color-text-muted);
-  border-radius: 8px;
-  background: var(--color-surface);
+  padding: 11px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-button);
+  box-shadow: var(--shadow);
   font: inherit;
 }
 
@@ -112,28 +162,31 @@ textarea {
   font-weight: 700;
 }
 
+/* The transparent border shows the outline where the system forces its own colors */
 .button {
   display: inline-flex;
+  justify-content: center;
   align-items: center;
   gap: 10px;
-  padding: 11px 22px;
-  border: 1px solid var(--color-text);
-  border-radius: 10px;
-  background: transparent;
+  min-height: 44px;
+  padding: 9px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--color-button);
+  box-shadow: var(--shadow);
   color: var(--color-text);
   text-decoration: none;
   cursor: pointer;
 }
 
 .button.primary {
-  border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
+  font-weight: 700;
 }
 
 /* For what takes something away */
 .button.danger {
-  border-color: var(--color-error);
   background: var(--color-error);
   color: var(--color-surface);
 }
@@ -141,6 +194,61 @@ textarea {
 .button:disabled {
   cursor: default;
   opacity: 0.6;
+}
+
+/* Buttons answer to the pointer and to the press; the properties leave transform free */
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover {
+    filter: brightness(1.08);
+    translate: 0 -1px;
+  }
+}
+
+.button:not(:disabled):active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      translate 160ms var(--ease-out),
+      scale 160ms var(--ease-out),
+      filter 150ms ease;
+  }
+}
+
+/* The two or three places of a screen */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: fit-content;
+  margin-top: 22px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+.tabs a {
+  padding: 7px 24px;
+  border-radius: 999px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  background: var(--color-choice);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 22%);
+  color: var(--color-choice-text);
+  font-weight: 700;
+}
+
+/* A menu grows from the button or the place that asked for it */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
 }
 
 /* The person chooses whether a button shows its name or its drawing; see ButtonContent */
@@ -199,7 +307,7 @@ fieldset.plain {
   align-items: center;
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 /* Cancelling stays apart from the actions that save */
@@ -257,7 +365,7 @@ fieldset.plain {
 .footnote {
   margin-top: 24px;
   padding-top: 12px;
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
   font-style: italic;
 }
 
@@ -283,7 +391,7 @@ th {
     flex-wrap: wrap;
     align-items: center;
     padding: 8px 0;
-    border-bottom: 1px solid var(--color-accent);
+    border-bottom: 1px solid var(--color-line);
   }
 
   table.stacking td {

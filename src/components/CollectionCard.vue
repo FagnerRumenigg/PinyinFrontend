@@ -56,7 +56,7 @@ defineEmits<{ edit: []; delete: [] }>()
   flex-direction: column;
   gap: 4px;
   padding: 18px 40px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-surface);
   overflow-wrap: anywhere;

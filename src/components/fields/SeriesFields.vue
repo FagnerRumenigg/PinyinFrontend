@@ -93,7 +93,7 @@ legend {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border: 1px solid var(--color-text-muted);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   cursor: pointer;
 }

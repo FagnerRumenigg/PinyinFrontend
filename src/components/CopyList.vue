@@ -153,7 +153,7 @@ table {
 th,
 td {
   padding: 12px 14px;
-  border-bottom: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .work {
@@ -197,7 +197,7 @@ td {
 .situation {
   padding: 2px 12px;
   overflow-wrap: normal;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
 }
 

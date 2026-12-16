@@ -102,7 +102,7 @@ const { open } = useWelcome()
 }
 
 details {
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-surface);
 }

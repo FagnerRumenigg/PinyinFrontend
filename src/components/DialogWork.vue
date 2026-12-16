@@ -33,7 +33,7 @@ defineProps<{
   gap: 18px;
   margin: 18px 0;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .title {

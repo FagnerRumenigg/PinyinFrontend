@@ -30,7 +30,7 @@ const { text, searchNow, searchAfterPause } = useHeaderSearch()
 <style scoped>
 header {
   display: flex;
-  gap: 40px;
+  gap: 16px;
 }
 
 .search {
@@ -38,10 +38,21 @@ header {
   flex: 1;
   align-items: center;
   gap: 12px;
-  padding: 14px 20px;
-  border: 1px solid var(--color-text-muted);
-  border-radius: 10px;
+  padding: 11px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
   background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+/* The ring goes around the whole field, not only where the text is */
+.search:focus-within {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+input:focus-visible {
+  outline: none;
 }
 
 input {

@@ -94,7 +94,7 @@ form {
 
 .note {
   padding: 12px 16px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
 }
 </style>

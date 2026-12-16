@@ -41,7 +41,7 @@ const rows = computed(() =>
 .copies {
   --cover-width: 48px;
 
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-surface);
   list-style: none;
@@ -49,7 +49,7 @@ const rows = computed(() =>
 }
 
 li + li {
-  border-top: 1px solid var(--color-accent);
+  border-top: 1px solid var(--color-line);
 }
 
 label {
@@ -95,7 +95,7 @@ input {
 .tag {
   flex: none;
   padding: 2px 14px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
 }
 </style>
