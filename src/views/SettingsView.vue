@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import AiKeySettings from '@/components/AiKeySettings.vue'
 import AnimationSettings from '@/components/AnimationSettings.vue'
 import ButtonStyleSettings from '@/components/ButtonStyleSettings.vue'
 import CoverToneSettings from '@/components/CoverToneSettings.vue'
@@ -76,8 +75,6 @@ const options: { value: ThemePreference; label: string; description: string }[] 
   <ButtonStyleSettings />
 
   <CoverToneSettings />
-
-  <AiKeySettings />
 
   <AnimationSettings />
 

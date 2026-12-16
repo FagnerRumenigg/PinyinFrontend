@@ -23,18 +23,6 @@ const { open } = useWelcome()
       </details>
 
       <details name="topic">
-        <summary><h2>Cadastrar vários com o chat de IA</h2></summary>
-        <ol>
-          <li>Em <strong>Adicionar</strong>, escolha <strong>Cadastrar com chat de IA</strong>.</li>
-          <li>
-            Clique em <strong>Copiar prompt</strong> e cole no seu chat, junto com a foto dos
-            livros.
-          </li>
-          <li>Copie a resposta, volte ao programa e revise cada livro antes de adicionar.</li>
-        </ol>
-      </details>
-
-      <details name="topic">
         <summary><h2>Montar uma estante</h2></summary>
         <ol>
           <li>Em <strong>Minha biblioteca</strong>, clique em <strong>Nova estante</strong>.</li>

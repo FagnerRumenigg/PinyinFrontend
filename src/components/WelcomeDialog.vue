@@ -58,7 +58,6 @@ function advance() {
       <ul v-else-if="step === 1">
         <li><strong>Cadastro manual:</strong> só o título já vale.</li>
         <li><strong>Buscar no catálogo:</strong> pelo título ou ISBN.</li>
-        <li><strong>Cadastrar com chat de IA:</strong> uma foto com vários livros.</li>
       </ul>
       <p v-else-if="step === 2">
         Crie uma estante, ponha os livros e arraste para arrumar. Veja de frente, pela lombada ou em

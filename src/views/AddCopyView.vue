@@ -8,7 +8,6 @@ import CopyForm from '@/components/CopyForm.vue'
 import CopyReviewForm from '@/components/CopyReviewForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
-import PhotoRegistration from '@/components/PhotoRegistration.vue'
 import {
   draftFromEdition,
   initialDraft,
@@ -25,7 +24,7 @@ import type { CatalogEdition, CoverImage } from '@/types/catalog'
 const router = useRouter()
 const { notify } = useNotice()
 const form = useTemplateRef('form')
-const tab = ref<'manual' | 'catalog' | 'photo'>('manual')
+const tab = ref<'manual' | 'catalog'>('manual')
 const savedTitle = ref<string | null>(null)
 
 // What is typed by hand and what is under review are kept apart, so that neither is lost
@@ -35,9 +34,8 @@ const edition = shallowRef<CatalogEdition | null>(null)
 const reviewDraft = ref(initialDraft({}))
 const reviewCover = shallowRef<CoverImage | null>(null)
 
-// The search and the photo stay alive behind the review, to go back to their results
+// The search stays alive behind the review, to go back to its results
 const hasOpenedCatalog = ref(false)
-const hasOpenedPhoto = ref(false)
 const searchNumber = ref(0)
 
 const draft = computed(() => (edition.value ? reviewDraft.value : manualDraft.value))
@@ -56,12 +54,6 @@ function openCatalog() {
   clear()
   hasOpenedCatalog.value = true
   tab.value = 'catalog'
-}
-
-function openPhoto() {
-  clear()
-  hasOpenedPhoto.value = true
-  tab.value = 'photo'
 }
 
 function openManual() {
@@ -85,11 +77,6 @@ function backToResults() {
 function typeInstead(typed: Partial<CopyDraft>) {
   manualDraft.value = { ...manualDraft.value, ...typed }
   openManual()
-}
-
-async function finishBatch(count: number) {
-  notify(`${count} ${count === 1 ? 'livro cadastrado' : 'livros cadastrados'}.`)
-  await router.push('/')
 }
 
 function pickCover(image: CoverImage) {
@@ -150,9 +137,6 @@ async function addAndStartAnother() {
   <p v-else-if="tab === 'catalog'" class="subtitle">
     Encontre uma edição e revise os dados antes de adicionar.
   </p>
-  <p v-else-if="tab === 'photo'" class="subtitle">
-    Mande a foto ao seu chat de IA, cole a resposta e revise antes de adicionar.
-  </p>
   <p v-else class="subtitle">Comece pelo título. Os detalhes podem ficar para depois.</p>
 
   <p v-if="edition" class="badge">Dados preenchidos pelo catálogo</p>
@@ -175,15 +159,6 @@ async function addAndStartAnother() {
     >
       Buscar no catálogo
     </button>
-    <button
-      type="button"
-      class="button"
-      :class="{ primary: tab === 'photo' }"
-      :aria-pressed="tab === 'photo'"
-      @click="openPhoto"
-    >
-      Cadastrar com chat de IA
-    </button>
   </div>
 
   <p v-if="savedTitle" class="card saved" role="status">“{{ savedTitle }}” foi adicionado.</p>
@@ -194,15 +169,6 @@ async function addAndStartAnother() {
     :key="searchNumber"
     @select="review"
     @manual="typeInstead"
-  />
-
-  <PhotoRegistration
-    v-if="hasOpenedPhoto"
-    v-show="tab === 'photo' && !edition"
-    :key="searchNumber"
-    @select="review"
-    @manual="typeInstead"
-    @registered="finishBatch"
   />
 
   <form v-if="isFormShown" class="card" novalidate @submit.prevent="submitForm">
