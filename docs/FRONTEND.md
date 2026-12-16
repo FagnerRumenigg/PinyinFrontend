@@ -77,15 +77,17 @@ As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fall
 
 ## Cadastro por foto
 
-A aba “Cadastrar por foto” lê um livro por vez. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo. A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
+A aba “Cadastrar por foto” lê um livro ou uma estante inteira. O resultado só preenche o cadastro: o exemplar é salvo depois da revisão, como na busca por catálogo. A foto não vira a capa: a capa vem do catálogo, ou da escolha de capa de sempre.
 
 **Pelo chat da pessoa (padrão).** O app não tem IA nem chave: a pessoa usa o chat que já tem (Claude, ChatGPT…).
 
-1. “Copiar prompt” (`composables/readingPrompt.ts`; o texto aparece sem quebra de linha, para rolar para o lado) pede ao chat só um JSON com título, autores, editora, ISBN e volume, lendo apenas o que está escrito na foto.
+1. “Copiar prompt” (`composables/readingPrompt.ts`; o texto aparece sem quebra de linha, para rolar para o lado) pede ao chat só uma lista JSON, um objeto por livro (título, autores, editora, ISBN e volume), na ordem da foto, lendo apenas o que está escrito nela.
 2. A pessoa anexa a foto no chat e cola o prompt. “Abrir o Claude” e “Abrir o ChatGPT” abrem o site no navegador da pessoa, onde ela já está logada. (Numa janela do programa o login do Claude não funcionou, e um iframe é recusado pelos dois sites.)
-3. Cola a resposta e “Ler resposta”. Ao voltar o foco para o programa, ele olha a área de transferência e, se houver ali um JSON de livro, oferece “Usar a resposta copiada”; nada é lido do site do chat. `parseReading` aceita cercas de código, texto em volta, aspas tipográficas, autores em texto e volume como número ou texto; recusa o que não for um JSON com título, autor ou ISBN. O back-end (`POST /catalog/reading`) procura a edição no catálogo e a tela segue como a busca por catálogo.
+3. Cola a resposta e “Ler resposta”. Ao voltar o foco para o programa, ele olha a área de transferência e, se houver ali um JSON de livro, oferece “Usar a resposta copiada”; nada é lido do site do chat. `parseReadings` aceita lista, objeto único ou `{"books": [...]}`, cercas de código, texto em volta, aspas tipográficas, autores em texto e volume como número ou texto; descarta o livro sem título, autor e ISBN, e guarda no máximo 60 por foto.
+   - **Um livro:** o back-end (`POST /catalog/reading`) procura a edição no catálogo e a tela segue como a busca por catálogo.
+   - **Vários livros:** abre uma lista em páginas de 10 (`BookReadingList`), onde título, autores e volume se corrigem antes de salvar. “Cadastrar N marcados” cria os exemplares um a um com os dados lidos, sem capa nem edição do catálogo (a capa se escolhe depois, em cada livro); o que falhar continua na lista. “Procurar edição”, em cada linha, abre o fluxo de um livro só (catálogo, capa e ISBN) e “Voltar à lista” mantém o que foi corrigido.
 
-**Atalho com chave (opcional).** Com uma chave da API em **Configurações > Cadastro por foto**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.
+**Atalho com chave (opcional, um livro por foto).** Com uma chave da API em **Configurações > Cadastro por foto**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.
 
 Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo continuam.
 

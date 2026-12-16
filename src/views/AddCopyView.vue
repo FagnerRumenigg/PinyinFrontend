@@ -87,6 +87,11 @@ function typeInstead(typed: Partial<CopyDraft>) {
   openManual()
 }
 
+async function finishBatch(count: number) {
+  notify(`${count} ${count === 1 ? 'livro cadastrado' : 'livros cadastrados'}.`)
+  await router.push('/')
+}
+
 function pickCover(image: CoverImage) {
   ;(edition.value ? reviewCover : manualCover).value = image
 }
@@ -197,6 +202,7 @@ async function addAndStartAnother() {
     :key="searchNumber"
     @select="review"
     @manual="typeInstead"
+    @registered="finishBatch"
   />
 
   <form v-if="isFormShown" class="card" novalidate @submit.prevent="submitForm">
