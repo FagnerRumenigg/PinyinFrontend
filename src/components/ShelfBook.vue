@@ -11,7 +11,13 @@ import type { CopySummary } from '@/types/copy'
 import BookSpine from './BookSpine.vue'
 import CopyCover from './CopyCover.vue'
 
-const props = defineProps<{ copy: CopySummary; removable?: boolean; face?: BookFace }>()
+const props = defineProps<{
+  copy: CopySummary
+  removable?: boolean
+  face?: BookFace
+  /** The book can be dragged to another place, so its link must not be dragged instead */
+  sortable?: boolean
+}>()
 defineEmits<{ remove: [] }>()
 
 const isArriving = takeMoment(props.copy.id, 'arrived') && isAnimated('arrival')
@@ -35,7 +41,7 @@ onMounted(() => {
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
       :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
-      :draggable="removable ? 'false' : undefined"
+      :draggable="removable || sortable ? 'false' : undefined"
     >
       <BookSpine
         v-if="face === 'spine' || face === 'pile'"

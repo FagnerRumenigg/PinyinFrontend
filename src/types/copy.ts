@@ -13,7 +13,8 @@ export type CopySort = 'SHELF' | 'TITLE' | 'TITLE_DESC' | 'NEWEST'
 
 /** Order and size of the pages; without it, the back-end uses the ones of the shelf. */
 export interface Listing {
-  sort: CopySort
+  /** MANUAL is the order the person made, which only collections have */
+  sort: CopySort | 'MANUAL'
   size: number
   /** Only the copies of this collection */
   collectionId?: number

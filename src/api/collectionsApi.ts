@@ -31,6 +31,11 @@ export function addToCollection(id: number, copyIds: number[]): Promise<Collecti
   return backend.addToCollection(id, copyIds)
 }
 
+/** Takes the copy to that place of the manual order, which starts at zero. */
+export function moveInCollection(id: number, copyId: number, position: number): Promise<void> {
+  return backend.moveInCollection(id, copyId, position)
+}
+
 export function removeFromCollection(id: number, copyIds: number[]): Promise<Collection> {
   return backend.removeFromCollection(id, copyIds)
 }

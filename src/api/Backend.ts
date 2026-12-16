@@ -66,6 +66,7 @@ export interface Backend {
   /** Only the collection goes away, never its copies. */
   deleteCollection(id: number): Promise<void>
   addToCollection(id: number, copyIds: number[]): Promise<Collection>
+  moveInCollection(id: number, copyId: number, position: number): Promise<void>
   removeFromCollection(id: number, copyIds: number[]): Promise<Collection>
   listShelves(page: number, size: number): Promise<ShelfPage>
   getShelf(id: number): Promise<ShelfDetail>

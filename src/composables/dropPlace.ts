@@ -44,3 +44,23 @@ export function placeInPiles(
   })
   return { pile: over, index: above.length }
 }
+
+/** Side by side in several lines: before the first one after the pointer, reading line by line. */
+export function placeInGrid(grid: Element, x: number, y: number, draggedId: number): number {
+  const books = booksIn(grid, draggedId)
+  const index = books.findIndex((book) => {
+    const { left, width, top, bottom } = book.getBoundingClientRect()
+    return y < top || (y < bottom && x < left + width / 2)
+  })
+  return index < 0 ? books.length : index
+}
+
+/** One under the other: before the first one whose middle is below the pointer. */
+export function placeInColumn(column: Element, _x: number, y: number, draggedId: number): number {
+  const rows = booksIn(column, draggedId)
+  const index = rows.findIndex((row) => {
+    const { top, height } = row.getBoundingClientRect()
+    return y < top + height / 2
+  })
+  return index < 0 ? rows.length : index
+}
