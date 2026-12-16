@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { textColorOn } from '@/composables/toneColor'
 import type { CopySummary } from '@/types/copy'
 
 /** The spine of a book, drawn with its color and title; its length tells the kind of work. */
@@ -9,7 +10,10 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   <span
     class="spine"
     :class="[`kind-${(copy.type ?? 'BOOK').toLowerCase()}`, { lying }]"
-    :style="{ backgroundColor: copy.fallbackCoverColor }"
+    :style="{
+      backgroundColor: copy.fallbackCoverColor,
+      color: textColorOn(copy.fallbackCoverColor),
+    }"
   >
     <span v-if="copy.lent" class="ribbon" />
     <span class="title">{{ copy.title }}</span>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { textColorOn } from '@/composables/toneColor'
+
 // The picture of the cover or, without one, the default cover
 defineProps<{
   image?: string | null
@@ -12,7 +14,7 @@ defineProps<{
 
 <template>
   <img v-if="image" class="cover picture" :src="image" :alt="`Capa de ${title}`" />
-  <div v-else class="cover" :style="{ backgroundColor: color }">
+  <div v-else class="cover" :style="{ backgroundColor: color, color: textColorOn(color) }">
     <div class="frame">
       <p class="title">{{ title }}</p>
       <p v-if="author" class="detail">{{ author }}</p>
