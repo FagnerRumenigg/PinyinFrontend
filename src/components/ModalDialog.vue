@@ -1,24 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { useId, useTemplateRef } from 'vue'
+
+import { useModalDialog } from '@/composables/useModalDialog'
 
 defineProps<{ title: string; subtitle: string }>()
 const emit = defineEmits<{ close: [] }>()
 
 const titleId = useId()
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
-let opener: HTMLElement | null = null
-
-onMounted(() => {
-  opener = document.activeElement as HTMLElement | null
-  // The test environment has no modal dialogs
-  if (dialog.value?.showModal) {
-    dialog.value.showModal()
-  } else {
-    dialog.value?.setAttribute('open', '')
-  }
-})
-// Closing gives the focus back to where it was
-onBeforeUnmount(() => opener?.focus())
+useModalDialog(useTemplateRef<HTMLDialogElement>('dialog'))
 </script>
 
 <template>
