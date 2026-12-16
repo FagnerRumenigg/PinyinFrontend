@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod api;
+mod chat;
 mod service;
 mod window;
 
@@ -25,13 +26,15 @@ fn main() {
             window::focus(app)
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(window::stay_in_the_application())
         .register_asynchronous_uri_scheme_protocol("api", |context, request, responder| {
             let service = Arc::clone(&context.app_handle().state::<Arc<LocalService>>());
             thread::spawn(move || responder.respond(api::answer(&service, request)));
         })
-        .invoke_handler(tauri::generate_handler![stop_backend])
+        .invoke_handler(tauri::generate_handler![stop_backend, chat::open_chat])
+        .on_window_event(window::end_with_the_main_window)
         .setup(|app| {
             app.manage(Arc::new(LocalService::new(backend_files(app)?)));
             window::prepare(app)?;
