@@ -345,9 +345,10 @@ load()
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   margin-top: 20px;
-  border: 8px solid var(--color-wood);
-  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
   background: var(--color-surface);
+  box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
 
@@ -375,8 +376,8 @@ load()
   align-items: center;
   gap: 8px;
   padding: 4px 16px;
-  border: 1px solid var(--color-line);
   border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 
 .actions {

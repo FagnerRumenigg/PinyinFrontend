@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { listRemovals } from '@/api/removalsApi'
+import BlankState from '@/components/BlankState.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import RemovedCopyList from '@/components/RemovedCopyList.vue'
@@ -129,10 +130,10 @@ watch(
     <h2>Nenhum exemplar removido com esses filtros</h2>
     <RouterLink :to="historyLocation(noFilters)" class="button">Limpar filtros</RouterLink>
   </div>
-  <div v-else-if="isEmpty" class="card centered">
+  <BlankState v-else-if="isEmpty">
     <h2>Nenhum exemplar saiu do acervo</h2>
     <p>Quando você remover um exemplar, ele aparece aqui e pode ser restaurado.</p>
-  </div>
+  </BlankState>
   <p v-else-if="removals.length === 0" role="status">Carregando…</p>
   <div v-else class="card">
     <RemovedCopyList :removals="removals" :is-restoring="isRestoring" @restore="bringBack" />

@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { abandonWish, countWishes, listWishes, resumeWish } from '@/api/wishesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import BlankState from '@/components/BlankState.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import DeleteWishDialog from '@/components/DeleteWishDialog.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
@@ -138,9 +139,11 @@ watch(
     </ErrorNotice>
 
     <LoadFailure v-if="errorMessage" :message="errorMessage" @retry="reload" />
-    <p v-else-if="isEmpty" class="card" role="status">
-      {{ filters.term.trim() ? `Nenhum desejo encontrado para “${filters.term}”.` : tab.empty }}
-    </p>
+    <BlankState v-else-if="isEmpty" role="status">
+      <p>
+        {{ filters.term.trim() ? `Nenhum desejo encontrado para “${filters.term}”.` : tab.empty }}
+      </p>
+    </BlankState>
     <p v-else-if="!wishes.length" role="status">Carregando…</p>
     <div v-else class="card list">
       <ul>

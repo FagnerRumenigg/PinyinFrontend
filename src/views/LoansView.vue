@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/ApiError'
 import { listLoanHistory, listLoans } from '@/api/loansApi'
+import BlankState from '@/components/BlankState.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import LoanTable from '@/components/LoanTable.vue'
@@ -168,12 +169,12 @@ countOpen()
       Limpar filtros
     </RouterLink>
   </div>
-  <div v-else-if="isEmpty" class="card centered">
+  <BlankState v-else-if="isEmpty">
     <h2>{{ filters.isHistory ? 'Nenhum empréstimo encerrado' : 'Nenhum livro emprestado' }}</h2>
     <p v-if="!filters.isHistory">
       Para emprestar, abra os detalhes de um exemplar e escolha Emprestar.
     </p>
-  </div>
+  </BlankState>
   <p v-else-if="rows.length === 0" role="status">Carregando…</p>
   <div v-else class="card">
     <LoanTable :loans="rows" :is-history="filters.isHistory" @give-back="returning = $event" />
