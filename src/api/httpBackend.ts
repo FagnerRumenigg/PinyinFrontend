@@ -5,7 +5,7 @@ import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
-import type { CoverTones } from '@/types/coverTones'
+import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
 import type { Series } from '@/types/series'
 import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
@@ -139,6 +139,10 @@ export function createHttpBackend(
     getCoverTones: () => http.getJson<CoverTones>('/cover-tones'),
     chooseCoverTones: (selected) => http.putJson<CoverTones>('/cover-tones', { selected }),
     applyCoverTones: () => http.post('/cover-tones/application'),
+    getCustomTones: (page, size) =>
+      http.getJson<CustomTonePage>(`/cover-tones/saved?page=${page}&size=${size}`),
+    saveCustomTone: (color) => http.postJson<CustomTone>('/cover-tones/saved', { color }),
+    deleteCustomTone: (id) => http.delete(`/cover-tones/saved/${id}`),
     listWishes({ page, query, status, sort, size }) {
       const params = new URLSearchParams({ page: String(page), status, sort, size: String(size) })
       if (query.trim()) {
