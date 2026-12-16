@@ -26,6 +26,7 @@ describe('AppSidebar', () => {
       'Quero comprar',
       'Emprestados',
       'Histórico do acervo',
+      'Como fazer',
       'Configurações',
     ])
     expect(wrapper.get('[aria-current="page"]').text()).toBe('Configurações')

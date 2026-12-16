@@ -13,5 +13,6 @@ export const MENU_ITEMS: MenuItem[] = [
   { name: 'wishes', path: '/quero-comprar', label: 'Quero comprar', icon: 'cart' },
   { name: 'loans', path: '/emprestados', label: 'Emprestados', icon: 'people' },
   { name: 'history', path: '/historico', label: 'Histórico do acervo', icon: 'history' },
+  { name: 'help', path: '/como-fazer', label: 'Como fazer', icon: 'help' },
   { name: 'settings', path: '/configuracoes', label: 'Configurações', icon: 'gear' },
 ]

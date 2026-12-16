@@ -11,6 +11,7 @@ import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
 import EditWishView from '@/views/EditWishView.vue'
 import HistoryView from '@/views/HistoryView.vue'
+import HowToView from '@/views/HowToView.vue'
 import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
@@ -28,6 +29,7 @@ const SCREENS: Record<string, Component> = {
   wishes: WishesView,
   loans: LoansView,
   history: HistoryView,
+  help: HowToView,
   settings: SettingsView,
 }
 
