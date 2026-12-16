@@ -6,6 +6,7 @@ import AppNotice from '@/components/AppNotice.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 import StartupFailure from '@/components/StartupFailure.vue'
 import UpdateBanner from '@/components/UpdateBanner.vue'
+import WelcomeTour from '@/components/WelcomeTour.vue'
 import { useServiceStatus } from '@/composables/useServiceStatus'
 
 const route = useRoute()
@@ -22,6 +23,7 @@ check()
   <StartupFailure v-else-if="status === 'unavailable'" @retry="check" />
   <div v-else class="app">
     <AppSidebar />
+    <WelcomeTour />
     <div class="content">
       <AppHeader />
       <AppNotice />
