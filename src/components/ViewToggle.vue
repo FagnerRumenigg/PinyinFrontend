@@ -7,11 +7,11 @@ import OptionToggle from './OptionToggle.vue'
 const mode = defineModel<LibraryMode>({ required: true })
 
 const OPTIONS = [
-  { value: 'shelf', label: 'Estante', icon: 'shelf' },
+  { value: 'shelf', label: 'Estante', icon: 'bookcase' },
   { value: 'list', label: 'Lista', icon: 'list' },
 ] satisfies { value: LibraryMode; label: string; icon: IconName }[]
 </script>
 
 <template>
-  <OptionToggle v-model="mode" label="Modo de exibição" :options="OPTIONS" />
+  <OptionToggle v-model="mode" label="Exibir" :options="OPTIONS" />
 </template>

@@ -12,6 +12,8 @@ const PATHS = {
   warning: 'M12 4l9 16H3zM12 10v4M12 17v.5',
   shelf: 'M5 4v16M10 4v16M14 5l5 15',
   list: 'M4 6h16M4 12h16M4 18h16',
+  bookcase: 'M4 3v18M20 3v18M4 11h16M4 19h16M8 11V6M11 11V7M13 19v-5M16 19v-4',
+  front: 'M5 4h14v16H5zM9 9h6',
 } as const
 
 export type IconName = keyof typeof PATHS

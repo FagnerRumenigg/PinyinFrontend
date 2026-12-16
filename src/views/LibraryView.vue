@@ -6,11 +6,13 @@ import BookShelf from '@/components/BookShelf.vue'
 import CopyList from '@/components/CopyList.vue'
 import EmptyLibrary from '@/components/EmptyLibrary.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
+import FaceToggle from '@/components/FaceToggle.vue'
 import LibraryFilters from '@/components/LibraryFilters.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import NoResults from '@/components/NoResults.vue'
 import ShelvesBoard from '@/components/ShelvesBoard.vue'
 import ViewToggle from '@/components/ViewToggle.vue'
+import { useBookFace } from '@/composables/useBookFace'
 import { useCopies } from '@/composables/useCopies'
 import { SORT_OPTIONS, useLibraryView } from '@/composables/useLibraryView'
 import {
@@ -27,6 +29,7 @@ const SHELF_PAGE_SIZE = 24
 
 const { copies, total, totalPages, isLoading, errorMessage, load } = useCopies()
 const { mode, sort } = useLibraryView()
+const face = useBookFace()
 
 const route = useRoute()
 const router = useRouter()
@@ -105,12 +108,11 @@ reload()
 
 <template>
   <section>
-    <div class="heading">
-      <div>
-        <h1>Minha biblioteca</h1>
-        <p class="subtitle">{{ summary }}</p>
-      </div>
+    <h1>Minha biblioteca</h1>
+    <p class="subtitle">{{ summary }}</p>
+    <div class="viewing">
       <ViewToggle v-model="mode" />
+      <FaceToggle v-if="hasBooks && isFurniture" v-model="face" />
     </div>
 
     <div v-if="isList && (hasCopies || hasFilters)" class="filters">
@@ -125,7 +127,7 @@ reload()
       </div>
     </div>
 
-    <ShelvesBoard v-if="hasBooks && isFurniture" @library-changed="reload" />
+    <ShelvesBoard v-if="hasBooks && isFurniture" :face="face" @library-changed="reload" />
     <template v-else-if="hasCopies && isList">
       <div class="card list">
         <CopyList :copies="copies" />
@@ -169,12 +171,11 @@ reload()
 </template>
 
 <style scoped>
-.heading {
+.viewing {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  gap: 12px 24px;
+  margin-top: 16px;
 }
 
 .filters {
