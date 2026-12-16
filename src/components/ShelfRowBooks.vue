@@ -311,6 +311,7 @@ function pileMarker(pile: number) {
 }
 
 .pile .books :deep(> li.drop-after::after) {
+  top: auto;
   bottom: -2px;
 }
 
