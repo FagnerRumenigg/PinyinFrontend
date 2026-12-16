@@ -81,7 +81,7 @@ li + li {
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: var(--text-title);
   line-height: 1.25;
 }
 

@@ -87,7 +87,7 @@ onMounted(() => {
   min-height: 0;
   padding: 0 10px;
   transform: translateX(-50%);
-  font-size: 0.8rem;
+  font-size: var(--text-small);
   line-height: 1.6;
   opacity: 0;
 }
@@ -121,7 +121,7 @@ onMounted(() => {
 
 .standing .take-out {
   padding: 0 9px;
-  font-size: 1rem;
+  font-size: var(--text-body);
 }
 
 /* In a pile the book is only as tall as its spine is thick */
@@ -238,6 +238,6 @@ a:focus-visible,
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
 }
 </style>

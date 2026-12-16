@@ -37,7 +37,7 @@ defineProps<{
 }
 
 .title {
-  font-size: 1.4rem;
+  font-size: var(--text-title);
   font-weight: 700;
 }
 </style>

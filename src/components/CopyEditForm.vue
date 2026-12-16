@@ -50,6 +50,6 @@ section {
 
 h2 {
   border-bottom: 1px solid var(--color-accent);
-  font-size: 1.3rem;
+  font-size: var(--text-large);
 }
 </style>

@@ -68,7 +68,7 @@ details {
 }
 
 summary {
-  font-size: 1.2rem;
+  font-size: var(--text-large);
   font-weight: 700;
   cursor: pointer;
 }
@@ -76,7 +76,7 @@ summary {
 summary small {
   display: block;
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 </style>

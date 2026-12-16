@@ -266,7 +266,7 @@ load()
   background: rgb(150 24 24 / 88%);
   box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
   color: #fdf6e3;
-  font-size: 1.6rem;
+  font-size: var(--text-title);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -366,7 +366,7 @@ load()
 }
 
 .title {
-  font-size: 1.9rem;
+  font-size: var(--text-title);
   line-height: 1.2;
 }
 
@@ -388,7 +388,7 @@ load()
 h3 {
   margin-bottom: 8px;
   border-bottom: 1px solid var(--color-accent);
-  font-size: 1.25rem;
+  font-size: var(--text-large);
 }
 
 dl {

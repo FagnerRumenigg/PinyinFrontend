@@ -41,7 +41,7 @@ aside {
   align-items: center;
   gap: 4px;
   margin-bottom: 20px;
-  font-size: 1.7rem;
+  font-size: var(--text-title);
   font-weight: 700;
 }
 

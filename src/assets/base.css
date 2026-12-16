@@ -6,11 +6,20 @@
   padding: 0;
 }
 
+/* The only text sizes of the app; a book cover scales its own text with its width */
+:root {
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-large: 1.25rem;
+  --text-title: 1.5625rem;
+  --text-display: 2.25rem;
+}
+
 body {
   background: var(--color-background);
   color: var(--color-text);
   font:
-    17px/1.45 'Source Serif 4 Variable',
+    var(--text-body) / 1.45 'Source Serif 4 Variable',
     Cambria,
     Georgia,
     serif;
@@ -18,6 +27,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -33,13 +43,25 @@ input::placeholder {
 }
 
 h1 {
-  font-size: 2.7rem;
+  font-size: var(--text-display);
   line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--text-title);
+}
+
+h3 {
+  font-size: var(--text-large);
+}
+
+small {
+  font-size: var(--text-small);
 }
 
 .subtitle {
   color: var(--color-text-muted);
-  font-size: 1.2rem;
+  font-size: var(--text-large);
 }
 
 .card {
@@ -82,7 +104,7 @@ textarea {
 
 .hint {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-small);
 }
 
 .error {
