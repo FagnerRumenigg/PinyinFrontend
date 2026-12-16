@@ -37,7 +37,9 @@ const SPINES = [
     <template v-else>
       <div class="tags">
         <span>Emprestados</span>
+        <!-- Collections are hidden for now
         <span>Coleções</span>
+        -->
         <span>Quero comprar</span>
       </div>
       <div class="books">

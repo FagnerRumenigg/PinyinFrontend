@@ -77,6 +77,10 @@ Em Configurações, os **Tons de capa** vêm de uma paleta pronta e de **Meus to
 
 As capas aparecem de frente, sem títulos abaixo das prateleiras. A capa de fallback exibe título, autor e editora quando disponíveis, com cor estável entre sessões. Mostrar **Único** para obra avulsa e omitir o volume quando não informado. Distinguir edição e exemplar, inclusive na confirmação de cadastrar outra cópia.
 
+## Coleções escondidas
+
+Por enquanto as coleções não aparecem na tela: o item do menu, as rotas, o seletor nos formulários, o filtro e a coluna da lista, a seção dos detalhes e os textos estão comentados com a marca `Collections are hidden for now`, e os testes das telas de coleção, desligados. O back-end não mudou e as coleções criadas continuam salvas.
+
 ## Cadastro de série
 
 A aba “Cadastrar série” informa a obra uma vez e cria um exemplar para cada volume, numerados de 1 até o total informado (no máximo 200), iguais e com o mesmo tom de capa. Pede título, série (em branco, vale o título), volumes, autor, tipo, editora, idioma, formato e coleções. O que é de cada volume, como ISBN, capa, estado e preço, se informa depois. Volumes que já estão no acervo não são criados de novo, e o aviso diz quais foram.

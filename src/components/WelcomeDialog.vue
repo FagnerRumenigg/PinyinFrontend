@@ -64,9 +64,15 @@ function advance() {
         Crie uma estante, ponha os livros e arraste para arrumar. Veja de frente, pela lombada ou em
         pilha.
       </p>
-      <p v-else>
+      <!-- Collections are hidden for now
+      <p>
         Anote quem levou cada livro, junte em coleções e guarde o que quer comprar. Se esquecer como
         faz, está tudo em <strong>Como fazer</strong>, no menu.
+      </p>
+      -->
+      <p v-else>
+        Anote quem levou cada livro e guarde o que quer comprar. Se esquecer como faz, está tudo em
+        <strong>Como fazer</strong>, no menu.
       </p>
     </div>
 

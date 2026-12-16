@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+// Collections are hidden for now
+// import { watch } from 'vue'
 
-import { getCollection, listCollections } from '@/api/collectionsApi'
-import { useGrowingOptions } from '@/composables/useGrowingOptions'
+// import { getCollection, listCollections } from '@/api/collectionsApi'
+// import { useGrowingOptions } from '@/composables/useGrowingOptions'
 import type { LibraryFilters, Situation } from '@/router/search'
 
-import GrowingSelect from './GrowingSelect.vue'
+// import GrowingSelect from './GrowingSelect.vue'
 
-/** The collection and the situation the list is narrowed to. */
+/** What the list is narrowed to. */
 const filters = defineModel<LibraryFilters>({ required: true })
 
 const SITUATIONS: { value: Situation; label: string }[] = [
@@ -15,20 +16,21 @@ const SITUATIONS: { value: Situation; label: string }[] = [
   { value: 'lent', label: 'Emprestado' },
 ]
 
-// Without the collections, the list still works: the select just has no options
-const {
-  options: collections,
-  hasMore,
-  start,
-  more,
-  include,
-} = useGrowingOptions((page) => listCollections({ page }), getCollection)
-start()
-watch(
-  () => filters.value.collectionId,
-  (chosen) => chosen && include(chosen),
-  { immediate: true },
-)
+// Collections are hidden for now
+// // Without the collections, the list still works: the select just has no options
+// const {
+//   options: collections,
+//   hasMore,
+//   start,
+//   more,
+//   include,
+// } = useGrowingOptions((page) => listCollections({ page }), getCollection)
+// start()
+// watch(
+//   () => filters.value.collectionId,
+//   (chosen) => chosen && include(chosen),
+//   { immediate: true },
+// )
 
 function choose(change: LibraryFilters) {
   filters.value = { ...filters.value, ...change }
@@ -36,6 +38,7 @@ function choose(change: LibraryFilters) {
 </script>
 
 <template>
+  <!-- Collections are hidden for now
   <div class="field">
     <label for="collection-filter" class="visually-hidden">Coleção</label>
     <GrowingSelect
@@ -49,6 +52,7 @@ function choose(change: LibraryFilters) {
       @more="more"
     />
   </div>
+  -->
   <div class="field">
     <label for="situation-filter" class="visually-hidden">Situação</label>
     <select

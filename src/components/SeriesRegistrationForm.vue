@@ -12,7 +12,8 @@ import { useNotice } from '@/composables/useNotice'
 import { useSeriesSubmission } from '@/composables/useSeriesSubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
-import CollectionSelector from './fields/CollectionSelector.vue'
+// Collections are hidden for now
+// import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
 import SeriesNameField from './fields/SeriesNameField.vue'
 import TitleField from './fields/TitleField.vue'
@@ -85,7 +86,9 @@ async function register() {
         <AuthorsAndTypeFields v-model="draft" :errors="fieldErrors" />
         <EditionFields v-model="draft" :errors="fieldErrors" without-isbn />
 
+        <!-- Collections are hidden for now
         <CollectionSelector v-model="draft.collectionIds" :error="fieldErrors.collectionIds" />
+        -->
       </div>
 
       <p v-if="nothingNew" class="nothing" role="status">{{ nothingNew }}</p>

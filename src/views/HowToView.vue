@@ -57,6 +57,7 @@ const { open } = useWelcome()
         </ol>
       </details>
 
+      <!-- Collections are hidden for now
       <details name="topic">
         <summary><h2>Juntar livros numa coleção</h2></summary>
         <ol>
@@ -65,6 +66,7 @@ const { open } = useWelcome()
           <li>Um livro pode estar em várias coleções.</li>
         </ol>
       </details>
+      -->
 
       <details name="topic">
         <summary><h2>Anotar o que quero comprar</h2></summary>

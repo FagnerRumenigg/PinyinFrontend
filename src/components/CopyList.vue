@@ -35,8 +35,9 @@ async function step(event: KeyboardEvent, id: number, direction: number) {
   focused.focus()
 }
 
+// Collections are hidden for now
 // What does not fit is counted
-const VISIBLE_COLLECTIONS = 2
+// const VISIBLE_COLLECTIONS = 2
 
 /** "Único" for a standalone work; nothing when the volume was not informed. */
 function volume(copy: CopyListItem): string {
@@ -53,7 +54,9 @@ function volume(copy: CopyListItem): string {
       <tr>
         <th scope="col">Exemplar</th>
         <th scope="col">Série / volume</th>
+        <!-- Collections are hidden for now
         <th scope="col">Coleções</th>
+        -->
         <th scope="col">Situação</th>
         <th scope="col"><span class="visually-hidden">Ações</span></th>
       </tr>
@@ -88,6 +91,7 @@ function volume(copy: CopyListItem): string {
           <p v-if="volume(copy)" class="volume">{{ volume(copy) }}</p>
           <p v-if="!copy.series && !volume(copy)" class="volume">—</p>
         </td>
+        <!-- Collections are hidden for now
         <td :class="{ blank: !copy.collections.length }">
           <ul class="tags">
             <li
@@ -102,6 +106,7 @@ function volume(copy: CopyListItem): string {
           </ul>
           <p v-if="!copy.collections.length" class="volume">—</p>
         </td>
+        -->
         <td>
           <span class="situation" :class="{ lent: copy.lent }">
             {{ copy.lent ? 'Emprestado' : 'No acervo' }}

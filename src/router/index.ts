@@ -3,10 +3,12 @@ import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-rou
 
 import AcquireWishView from '@/views/AcquireWishView.vue'
 import AddCopyView from '@/views/AddCopyView.vue'
-import AddToCollectionView from '@/views/AddToCollectionView.vue'
+// Collections are hidden for now
+// import AddToCollectionView from '@/views/AddToCollectionView.vue'
 import AddWishView from '@/views/AddWishView.vue'
-import CollectionView from '@/views/CollectionView.vue'
-import CollectionsView from '@/views/CollectionsView.vue'
+// Collections are hidden for now
+// import CollectionView from '@/views/CollectionView.vue'
+// import CollectionsView from '@/views/CollectionsView.vue'
 import CopyDetailsView from '@/views/CopyDetailsView.vue'
 import EditCopyView from '@/views/EditCopyView.vue'
 import EditWishView from '@/views/EditWishView.vue'
@@ -15,7 +17,8 @@ import HowToView from '@/views/HowToView.vue'
 import LendCopyView from '@/views/LendCopyView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import LoansView from '@/views/LoansView.vue'
-import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
+// Collections are hidden for now
+// import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import PlaceInShelfView from '@/views/PlaceInShelfView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import WishesView from '@/views/WishesView.vue'
@@ -25,7 +28,8 @@ import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
-  collections: CollectionsView,
+  // Collections are hidden for now
+  // collections: CollectionsView,
   wishes: WishesView,
   loans: LoansView,
   history: HistoryView,
@@ -43,24 +47,25 @@ const menuRoutes: RouteRecordRaw[] = MENU_ITEMS.map(({ name, path, label }) => (
 export const routes: RouteRecordRaw[] = [
   ...menuRoutes,
   // Screens outside the menu keep highlighted the item they belong to
-  {
-    name: 'collection',
-    path: '/colecoes/:id',
-    component: CollectionView,
-    meta: { menu: 'collections' },
-  },
-  {
-    name: 'collection-add',
-    path: '/colecoes/:id/adicionar',
-    component: AddToCollectionView,
-    meta: { menu: 'collections' },
-  },
-  {
-    name: 'collection-organize',
-    path: '/colecoes/:id/organizar',
-    component: OrganizeCollectionView,
-    meta: { menu: 'collections' },
-  },
+  // Collections are hidden for now
+  // {
+  //   name: 'collection',
+  //   path: '/colecoes/:id',
+  //   component: CollectionView,
+  //   meta: { menu: 'collections' },
+  // },
+  // {
+  //   name: 'collection-add',
+  //   path: '/colecoes/:id/adicionar',
+  //   component: AddToCollectionView,
+  //   meta: { menu: 'collections' },
+  // },
+  // {
+  //   name: 'collection-organize',
+  //   path: '/colecoes/:id/organizar',
+  //   component: OrganizeCollectionView,
+  //   meta: { menu: 'collections' },
+  // },
   {
     name: 'shelf-place',
     path: '/estantes/colocar',

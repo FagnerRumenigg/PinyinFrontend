@@ -5,7 +5,8 @@ import type { CopyDraft } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
-import CollectionSelector from './fields/CollectionSelector.vue'
+// Collections are hidden for now
+// import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
 import MoreFields from './fields/MoreFields.vue'
 import OwnershipFields from './fields/OwnershipFields.vue'
@@ -58,7 +59,9 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
       <OwnershipFields v-model="draft" :errors="errors" />
     </MoreFields>
 
+    <!-- Collections are hidden for now
     <CollectionSelector v-model="draft.collectionIds" :error="errors.collectionIds" />
+    -->
   </div>
 </template>
 

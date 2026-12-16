@@ -298,7 +298,7 @@ describe('LibraryView', () => {
       expect(rows[1]).toContain('Único')
     })
 
-    it('shows the collections and the situation of each copy', async () => {
+    it('shows the situation of each copy', async () => {
       localStorage.setItem('libraryView', 'list')
       respondWith(
         page([
@@ -310,7 +310,8 @@ describe('LibraryView', () => {
       const wrapper = await openLibrary()
 
       const rows = wrapper.findAll('tbody tr').map((row) => row.text())
-      expect(rows[0]).toContain('Terror')
+      // Collections are hidden for now
+      // expect(rows[0]).toContain('Terror')
       expect(rows[0]).toContain('Emprestado')
       expect(rows[1]).toContain('No acervo')
     })
