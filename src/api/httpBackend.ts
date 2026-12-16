@@ -119,6 +119,8 @@ export function createHttpBackend(
     deleteCollection: (id) => http.delete(`/collections/${id}`),
     addToCollection: (id, copyIds) =>
       http.postJson<Collection>(`/collections/${id}/copies`, { copyIds }),
+    moveInCollection: (id, copyId, position) =>
+      http.put(`/collections/${id}/copies/${copyId}/position`, { position }),
     removeFromCollection: (id, copyIds) =>
       http.postJson<Collection>(`/collections/${id}/copies/removal`, { copyIds }),
     listShelves: (page, size) => http.getJson<ShelfPage>(`/shelves?page=${page}&size=${size}`),

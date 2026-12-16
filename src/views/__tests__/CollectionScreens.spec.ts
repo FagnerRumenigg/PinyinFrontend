@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
+import { useNotice } from '@/composables/useNotice'
 import { routes } from '@/router'
 import type { Collection } from '@/types/collection'
 import type { CopyListItem } from '@/types/copy'
@@ -78,6 +79,78 @@ async function open(address: string) {
 afterEach(() => {
   unmount()
   vi.unstubAllGlobals()
+})
+
+describe('the manual order of a collection', () => {
+  afterEach(() => localStorage.clear())
+
+  const BOOKS = [copy(1, 'Akira', [3]), copy(2, 'Berserk', [3]), copy(3, 'Claymore', [3])]
+
+  async function openManual(total = BOOKS.length) {
+    localStorage.setItem('collectionOrder:3', 'MANUAL')
+    const fetchMock = stubBackend((path, method) => {
+      if (method === 'PUT') return null
+      if (path.startsWith('/api/copies')) return { ...page(BOOKS), totalElements: total }
+      return { ...TERROR, copyCount: total }
+    })
+    const opened = await open('/colecoes/3')
+    const moves = () =>
+      fetchMock.mock.calls
+        .filter(([, init]) => init?.method === 'PUT')
+        .map(([path, init]) => [String(path), JSON.parse(String(init?.body))])
+    const titles = () =>
+      opened.wrapper.findAll('li[data-copy-id]').map((book) => book.attributes('title'))
+    return { ...opened, fetchMock, moves, titles }
+  }
+
+  it('asks for the copies in the order of the person', async () => {
+    const { fetchMock } = await openManual()
+
+    expect(fetchMock.mock.calls.some(([path]) => String(path).includes('sort=MANUAL'))).toBe(true)
+  })
+
+  it('moves a book with the keyboard, showing it at once in its new place', async () => {
+    const { wrapper, moves, titles } = await openManual()
+
+    await wrapper.get('li[data-copy-id="2"]').trigger('keydown', { key: 'ArrowLeft', altKey: true })
+    await flushPromises()
+
+    expect(titles()).toEqual(['Berserk', 'Akira', 'Claymore'])
+    expect(moves()).toEqual([['/api/collections/3/copies/2/position', { position: 0 }]])
+  })
+
+  it('does not move the first book further back', async () => {
+    const { wrapper, moves } = await openManual()
+
+    await wrapper.get('li[data-copy-id="1"]').trigger('keydown', { key: 'ArrowLeft', altKey: true })
+    await flushPromises()
+
+    expect(moves()).toEqual([])
+  })
+
+  it('takes a book to a position of another page', async () => {
+    const { wrapper, moves } = await openManual(60)
+
+    await wrapper.get('li[data-copy-id="1"]').trigger('contextmenu')
+    await wrapper.get('#position').setValue(30)
+    await wrapper.get('form.dialog-form').trigger('submit')
+    await flushPromises()
+
+    expect(moves()).toEqual([['/api/collections/3/copies/1/position', { position: 29 }]])
+    expect(useNotice().message.value).toBe('“Akira” foi para a posição 30.')
+  })
+
+  it('cannot be changed while searching', async () => {
+    const { wrapper } = await openManual()
+
+    const search = wrapper.get('#copy-search')
+    await search.setValue('a')
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Limpe a pesquisa para reorganizar.')
+    expect(wrapper.find('li[draggable="true"]').exists()).toBe(false)
+  })
 })
 
 describe('Coleções', () => {

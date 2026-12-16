@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import { getCollection } from '@/api/collectionsApi'
+import { ApiError } from '@/api/ApiError'
+import { getCollection, moveInCollection } from '@/api/collectionsApi'
 import ActionMenu from '@/components/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import BookShelf from '@/components/BookShelf.vue'
@@ -12,8 +13,11 @@ import DeleteCollectionDialog from '@/components/DeleteCollectionDialog.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
+import MoveToPositionDialog from '@/components/MoveToPositionDialog.vue'
 import ViewToggle from '@/components/ViewToggle.vue'
 import { copyCountLabel } from '@/composables/collectionLabels'
+import { remembered } from '@/composables/remembered'
+import { movedTo } from '@/composables/reorder'
 import { useCopies } from '@/composables/useCopies'
 import { useLibraryView } from '@/composables/useLibraryView'
 import { useLoaded } from '@/composables/useLoaded'
@@ -43,13 +47,24 @@ const { term, searchAfterPause, follow } = useTypedTerm((typed) =>
   router.replace(collectionLocation(id, typed)),
 )
 
+// The order is a choice for each collection
+const order = remembered<'DEFAULT' | 'MANUAL'>(`collectionOrder:${id}`, ['DEFAULT', 'MANUAL'])
+const isManual = computed(() => order.value === 'MANUAL')
+// What a search shows are not neighbors in the order, so it cannot be changed there
+const isSortable = computed(() => isManual.value && !applied.value)
+const askedId = ref<number | null>(null)
+const asked = computed(() => copies.value.find((copy) => copy.id === askedId.value))
+const moveError = ref<string | null>(null)
+const offset = computed(() => (page.value - 1) * pageSize.value)
+let lastMove = Promise.resolve()
+
 const isEditing = ref(false)
 const isDeleting = ref(false)
 
 async function reloadCopies() {
   follow(applied.value)
   const listing: Listing = {
-    sort: isList.value ? 'TITLE' : 'SHELF',
+    sort: isManual.value ? 'MANUAL' : isList.value ? 'TITLE' : 'SHELF',
     size: pageSize.value,
     collectionId: id,
     searchAuthors: true,
@@ -59,6 +74,53 @@ async function reloadCopies() {
   if (page.value > 1 && !copies.value.length && !isLoading.value && !errorMessage.value) {
     await router.replace(collectionLocation(id, applied.value))
   }
+}
+
+/** The moves are sent one after the other, in the order they were made. */
+function move(copyId: number, index: number) {
+  lastMove = lastMove.then(() => moveNow(copyId, index))
+  return lastMove
+}
+
+async function moveNow(copyId: number, index: number) {
+  const target = offset.value + index
+  const copy = copies.value.find((candidate) => candidate.id === copyId)
+  if (!copy || target < 0 || target >= total.value) {
+    return
+  }
+  const staysInPage = index >= 0 && index < copies.value.length
+  // Within the page the book is already shown in its new place while it is saved
+  if (staysInPage) {
+    copies.value = movedTo(copies.value, copyId, index)
+  }
+  moveError.value = null
+  try {
+    await moveInCollection(id, copyId, target)
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw error
+    }
+    moveError.value = error.message
+    await reloadCopies()
+    return
+  }
+  if (!staysInPage) {
+    await reloadCopies()
+    notify(`“${copy.title}” foi para a posição ${target + 1}.`)
+  }
+}
+
+async function moveAsked(position: number) {
+  const copyId = askedId.value!
+  askedId.value = null
+  await move(copyId, position - 1 - offset.value)
+}
+
+function chooseOrder() {
+  if (page.value > 1) {
+    return router.replace(collectionLocation(id, applied.value))
+  }
+  return reloadCopies()
 }
 
 async function finishEdit() {
@@ -121,11 +183,36 @@ reloadCopies()
       >
         Organizar exemplares
       </RouterLink>
+      <div class="field">
+        <label for="collection-order" class="visually-hidden">Ordem dos exemplares</label>
+        <select id="collection-order" v-model="order" @change="chooseOrder">
+          <option value="DEFAULT">Ordem padrão</option>
+          <option value="MANUAL">Minha ordem</option>
+        </select>
+      </div>
       <ViewToggle v-model="mode" />
     </div>
 
+    <p v-if="isManual && copies.length" class="tip">
+      {{
+        isSortable
+          ? isList
+            ? 'Arraste para reorganizar, ou use Alt + ↑ ↓. “Mover” leva a outra página.'
+            : 'Arraste para reorganizar, ou use Alt + ← →. O botão direito leva a outra página.'
+          : 'Limpe a pesquisa para reorganizar.'
+      }}
+    </p>
+    <ErrorNotice v-if="moveError">
+      <p>{{ moveError }}</p>
+    </ErrorNotice>
+
     <div v-if="copies.length && isList" class="card list">
-      <CopyList :copies="copies" />
+      <CopyList
+        :copies="copies"
+        :sortable="isSortable"
+        @move="move"
+        @ask-position="askedId = $event"
+      />
       <ListPagination
         :location-for="(number: number) => collectionLocation(id, applied, number)"
         :page="page"
@@ -135,7 +222,12 @@ reloadCopies()
       />
     </div>
     <template v-else-if="copies.length">
-      <BookShelf :copies="copies" />
+      <BookShelf
+        :copies="copies"
+        :sortable="isSortable"
+        @move="move"
+        @ask-position="askedId = $event"
+      />
       <ListPagination
         v-if="totalPages > 1"
         :location-for="(number: number) => collectionLocation(id, applied, number)"
@@ -166,6 +258,14 @@ reloadCopies()
 
     <p class="footnote">Adicionar ou retirar desta coleção não altera o restante do seu acervo.</p>
 
+    <MoveToPositionDialog
+      v-if="asked"
+      :title="asked.title"
+      :position="offset + copies.indexOf(asked) + 1"
+      :total="total"
+      @close="askedId = null"
+      @move="moveAsked"
+    />
     <CollectionDialog
       v-if="isEditing"
       :collection="collection"

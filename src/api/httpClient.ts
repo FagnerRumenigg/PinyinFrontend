@@ -10,6 +10,8 @@ export interface HttpClient {
   putJson<T>(path: string, body: unknown): Promise<T>
   /** For an order that answers without a body. */
   post(path: string): Promise<void>
+  /** To change something that answers without a body. */
+  put(path: string, body: unknown): Promise<void>
   /** For files, which cross in Base64. */
   getFile(path: string): Promise<{ contentType: string; data: string }>
   putFile(path: string, contentType: string, data: string): Promise<void>
@@ -60,6 +62,13 @@ export function createHttpClient(baseUrl: string, headers?: Record<string, strin
     },
     postJson: <T>(path: string, body: unknown) => sendJson<T>('POST', path, body),
     putJson: <T>(path: string, body: unknown) => sendJson<T>('PUT', path, body),
+    async put(path: string, body: unknown) {
+      await request(path, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    },
     async post(path) {
       await request(path, { method: 'POST' })
     },

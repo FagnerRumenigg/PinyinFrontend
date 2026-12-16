@@ -1,11 +1,39 @@
 <script setup lang="ts">
+import { nextTick } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import { placeInColumn } from '@/composables/dropPlace'
+import { useDragSort } from '@/composables/useDragSort'
 import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopyListItem } from '@/types/copy'
 import CopySpine from './CopySpine.vue'
 
-defineProps<{ copies: CopyListItem[] }>()
+const props = defineProps<{
+  copies: CopyListItem[]
+  /** In the order of the person, the rows can be moved */
+  sortable?: boolean
+}>()
+const emit = defineEmits<{
+  /** The index may be one before or one after the shown ones, in another page */
+  move: [copyId: number, index: number]
+  askPosition: [copyId: number]
+}>()
+
+const { draggedId, start, over, drop, end } = useDragSort(placeInColumn, (id, index) =>
+  emit('move', id, index),
+)
+
+async function step(event: KeyboardEvent, id: number, direction: number) {
+  if (!props.sortable) {
+    return
+  }
+  event.preventDefault()
+  const focused = event.target as HTMLElement
+  emit('move', id, props.copies.findIndex((copy) => copy.id === id) + direction)
+  // Moving an element in the page takes the focus from it
+  await nextTick()
+  focused.focus()
+}
 
 // What does not fit is counted
 const VISIBLE_COLLECTIONS = 2
@@ -30,8 +58,18 @@ function volume(copy: CopyListItem): string {
         <th scope="col"><span class="visually-hidden">Ações</span></th>
       </tr>
     </thead>
-    <tbody>
-      <tr v-for="copy in copies" :key="copy.id">
+    <tbody @dragover="over" @drop="drop">
+      <tr
+        v-for="copy in copies"
+        :key="copy.id"
+        :draggable="sortable ? 'true' : undefined"
+        :data-copy-id="copy.id"
+        :class="{ sortable, dragged: copy.id === draggedId }"
+        @dragstart="start($event, copy.id)"
+        @dragend="end"
+        @keydown.alt.up="step($event, copy.id, -1)"
+        @keydown.alt.down="step($event, copy.id, 1)"
+      >
         <td>
           <div class="work">
             <CopySpine
@@ -70,6 +108,15 @@ function volume(copy: CopyListItem): string {
           </span>
         </td>
         <td class="action">
+          <button
+            v-if="sortable"
+            type="button"
+            class="button"
+            :aria-label="`Mover ${copy.title}`"
+            @click="emit('askPosition', copy.id)"
+          >
+            Mover
+          </button>
           <RouterLink
             :to="{ name: 'copy', params: { id: copy.id } }"
             class="button"
@@ -84,6 +131,18 @@ function volume(copy: CopyListItem): string {
 </template>
 
 <style scoped>
+.sortable {
+  cursor: grab;
+}
+
+.dragged {
+  opacity: 0.4;
+}
+
+.action .button + .button {
+  margin-left: 8px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
