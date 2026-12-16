@@ -29,4 +29,5 @@ O que sobra é quase todo o back-end: o jar e o Java que vai junto.
 
 - **Chave de assinatura:** toda atualização é assinada, e isso não pode ser desligado. Quem perde a chave privada não consegue mais atualizar os apps já instalados.
 - **Tamanho do texto do Windows:** o WebView2 amplia a página, mas o Tauri não aumenta a janela junto. O app faz essa conta ao abrir.
+- **Janela do chat de IA:** o cadastro por foto abre o Claude ou o ChatGPT numa segunda janela (`src-tauri/src/chat.rs`). Ela só abre `claude.ai` e `chatgpt.com` e só navega por endereços `https`. Como mostra um site de terceiros, não tem permissão nenhuma sobre o app: as capacidades listam só a janela `main` e a ponte `api` só responde à página do app. Fechar a janela principal fecha o chat. O app lê a área de transferência (plugin `clipboard-manager`, só leitura de texto) quando a janela ganha o foco, para oferecer a resposta copiada.
 - **Arrastar e soltar:** o tratamento de arquivos arrastados do Tauri fica desligado, porque no Windows ele impede arrastar os livros na página.
