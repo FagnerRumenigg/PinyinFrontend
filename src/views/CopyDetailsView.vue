@@ -11,7 +11,12 @@ import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { isAnimated } from '@/composables/animations'
 import { sendAway } from '@/composables/bookExit'
 import { takeMoment } from '@/composables/copyMoments'
-import { editionDetails, formatDate, volumeLabel } from '@/composables/copyDetails'
+import {
+  copyOwnershipDetails,
+  editionDetails,
+  formatDate,
+  volumeLabel,
+} from '@/composables/copyDetails'
 import { bookTransitionName } from '@/composables/featuredBook'
 import { STATUS_LABELS } from '@/composables/loanLabels'
 import { REASON_LABELS } from '@/composables/removalLabels'
@@ -81,6 +86,7 @@ const situation = computed(() => {
 })
 
 const edition = computed(() => (copy.value ? editionDetails(copy.value) : []))
+const ownership = computed(() => (copy.value ? copyOwnershipDetails(copy.value) : []))
 const series = computed(() =>
   [copy.value?.series, volumeLabel(copy.value?.volume ?? null)].filter(Boolean).join(' · '),
 )
@@ -184,6 +190,16 @@ load()
         <h3>Sobre esta edição</h3>
         <dl>
           <template v-for="detail in edition" :key="detail.label">
+            <dt>{{ detail.label }}</dt>
+            <dd>{{ detail.value }}</dd>
+          </template>
+        </dl>
+      </section>
+
+      <section v-if="ownership.length">
+        <h3>Meu exemplar</h3>
+        <dl>
+          <template v-for="detail in ownership" :key="detail.label">
             <dt>{{ detail.label }}</dt>
             <dd>{{ detail.value }}</dd>
           </template>

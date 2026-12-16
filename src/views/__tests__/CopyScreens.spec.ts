@@ -18,6 +18,9 @@ const COPY: Copy = {
   volume: 1,
   acquiredOn: '2026-11-20',
   notes: 'Reler.',
+  condition: null,
+  location: null,
+  price: null,
   fallbackCoverColor: '#333333',
   coverId: null,
   createdAt: '2026-11-21T10:00:00Z',
@@ -82,6 +85,16 @@ describe('CopyDetailsView', () => {
     expect(wrapper.text()).toContain('Locke & Key · Volume 1')
     expect(wrapper.text()).toContain('Adquirido em 20/11/2026')
     expect(wrapper.findAll('dt').map((term) => term.text())).toEqual(['Tipo', 'Editora'])
+  })
+
+  it('shows the state, the place and the price of the copy', async () => {
+    respondWith({ ...COPY, condition: 'VERY_GOOD', location: 'Caixa no armário', price: 39.9 })
+
+    const { wrapper } = await open('/exemplar/7')
+
+    expect(wrapper.findAll('dd').map((value) => value.text().replace(/\s/g, ' '))).toEqual(
+      expect.arrayContaining(['Muito bom', 'Caixa no armário', 'R$ 39,90']),
+    )
   })
 
   it('closes with Escape', async () => {

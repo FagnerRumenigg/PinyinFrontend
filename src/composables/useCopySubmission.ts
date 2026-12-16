@@ -1,6 +1,6 @@
 import type { Copy, CopyRequest } from '@/types/copy'
 
-import { isMissingVolumeNumber, toRequest, type CopyDraft } from './copyDraft'
+import { isInvalidPrice, isMissingVolumeNumber, toRequest, type CopyDraft } from './copyDraft'
 import { useSubmission } from './useSubmission'
 
 export type { FieldErrors } from './useSubmission'
@@ -14,6 +14,11 @@ export function useCopySubmission(send: (request: CopyRequest) => Promise<Copy>)
     if (isMissingVolumeNumber(draft)) {
       submission.clear()
       submission.fieldErrors.value = { volume: 'Informe o número do volume.' }
+      return null
+    }
+    if (isInvalidPrice(draft)) {
+      submission.clear()
+      submission.fieldErrors.value = { price: 'Informe o preço assim: 39,90.' }
       return null
     }
     return submission.submit(toRequest(draft))
