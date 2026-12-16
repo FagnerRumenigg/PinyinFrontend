@@ -83,12 +83,12 @@ function volume(copy: CopyListItem): string {
             </div>
           </div>
         </td>
-        <td>
+        <td :class="{ blank: !copy.series && !volume(copy) }">
           <p v-if="copy.series">{{ copy.series }}</p>
           <p v-if="volume(copy)" class="volume">{{ volume(copy) }}</p>
           <p v-if="!copy.series && !volume(copy)" class="volume">—</p>
         </td>
-        <td>
+        <td :class="{ blank: !copy.collections.length }">
           <ul class="tags">
             <li
               v-for="collection in copy.collections.slice(0, VISIBLE_COLLECTIONS)"
@@ -156,6 +156,11 @@ td {
   border-bottom: 1px solid var(--color-accent);
 }
 
+/* A long title may break anywhere; the names of the columns and the volume never do */
+th {
+  overflow-wrap: normal;
+}
+
 .work {
   display: flex;
   align-items: center;
@@ -179,6 +184,10 @@ td {
 .authors,
 .volume {
   color: var(--color-text-muted);
+}
+
+.volume {
+  white-space: nowrap;
 }
 
 .tags {
@@ -211,5 +220,39 @@ td {
 .action {
   text-align: right;
   white-space: nowrap;
+}
+
+/* In a narrow window the columns do not fit: each book takes a line for its title and one for the rest */
+@media (max-width: 1100px) {
+  thead,
+  .blank {
+    display: none;
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-accent);
+  }
+
+  td {
+    padding: 6px 14px;
+    border: 0;
+  }
+
+  td:first-child {
+    flex-basis: 100%;
+  }
+
+  .action {
+    margin-left: auto;
+  }
 }
 </style>
