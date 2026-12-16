@@ -91,6 +91,10 @@ A aba “Cadastrar por foto” lê um livro ou uma estante inteira. O resultado 
 
 Sem chave, sem internet ou sem leitura, o cadastro manual e a busca no catálogo continuam.
 
+## Boas-vindas e Como fazer
+
+Na primeira abertura com a biblioteca vazia, um passo a passo de quatro telas apresenta o cadastro, as estantes, os empréstimos e as coleções, e termina no cadastro do primeiro livro. Pular ou concluir guarda que já foi visto; quem já tem livros não o vê sozinho. **Como fazer**, no menu, traz o passo a passo de cada tarefa e o botão “Ver as boas-vindas de novo”.
+
 ## Acessibilidade
 
 Fechar diálogos com Escape e devolver o foco à origem. Validar janelas menores, redimensionamento e escalas de tela do Windows. Os estados de seleção usam indicadores além da cor. Fontes, texturas e ícones devem estar no pacote para uso offline.
