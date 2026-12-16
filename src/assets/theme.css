@@ -1,37 +1,97 @@
 /* Approved palettes: docs/Paletas-aprovadas.md */
+
+/* Wood and paper, the standard style */
 :root {
   color-scheme: light;
-  --color-background: #c4c4c1;
-  --color-surface: #d7d7d4;
-  --color-sidebar: #2c2c2a;
-  --color-sidebar-text: #ececea;
-  --color-text: #1d1d1b;
-  --color-text-muted: #43433f;
-  --color-primary: #f0c032;
-  --color-on-primary: #1f1900;
-  --color-accent: #6e5300;
-  --color-selected: #f0c032;
-  --color-selected-text: #1f1900;
-  /* Marks the chosen option; the yellow alone is too faint on light grey */
-  --color-emphasis: #6e5300;
+  --color-background: #f3ecdf;
+  --color-surface: #fdf9f1;
+  --color-sidebar: #3a2a1e;
+  --color-sidebar-text: #f3e9da;
+  --color-sidebar-current: #5a4535;
+  --color-sidebar-current-text: #fff8ef;
+  --color-text: #2a2018;
+  --color-text-muted: #665646;
+  --color-primary: #a84c24;
+  --color-on-primary: #fff8ef;
+  --color-accent: #8a4a22;
+  /* Marks the chosen option */
+  --color-emphasis: #a84c24;
+  --color-choice: #fdf9f1;
+  --color-choice-text: #2a2018;
   --color-error: #8f1d14;
-  --color-wood: #7a4a26;
-  --color-wood-light: #a86d3d;
+  --color-line: rgb(90 60 30 / 18%);
+  --color-wood: #8b5a32;
+  --color-wood-light: #b57c48;
+  --color-wood-dark: #5f3b1f;
+  /* The inside of a bookcase is dark in both themes, with its own text and marks */
+  --color-shelf-back: #4a3120;
+  --color-shelf-text: #f6ead8;
+  --color-shelf-accent: #f0c277;
+  --shadow: 0 1px 2px rgb(70 45 20 / 12%), 0 8px 22px rgb(70 45 20 / 12%);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-background: #121016;
-  --color-surface: #211b29;
-  --color-sidebar: #19151f;
-  --color-sidebar-text: #f2edf5;
-  --color-text: #f2edf5;
-  --color-text-muted: #c2b5cb;
-  --color-primary: #b89af6;
-  --color-on-primary: #121016;
-  --color-accent: #eaa0d2;
-  --color-selected: #2d2335;
-  --color-selected-text: #f2edf5;
-  --color-emphasis: #b89af6;
+  --color-background: #1b1511;
+  --color-surface: #2a211a;
+  --color-sidebar: #130f0c;
+  --color-sidebar-current: #35281f;
+  --color-text: #f1e7da;
+  --color-text-muted: #bfab95;
+  --color-primary: #e38f58;
+  --color-on-primary: #241207;
+  --color-accent: #e9a06d;
+  --color-emphasis: #e38f58;
+  --color-choice: #4a3b30;
+  --color-choice-text: #f1e7da;
   --color-error: #ff9d92;
+  --color-line: rgb(255 220 180 / 16%);
+  --color-wood: #6b4327;
+  --color-wood-light: #8c5c36;
+  --color-wood-dark: #45291a;
+  --color-shelf-back: #140e0a;
+  --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+/* Painted bookcase */
+:root[data-look='painted'] {
+  --color-background: #efe5d3;
+  --color-surface: #fffaf0;
+  --color-sidebar: #1d3a3c;
+  --color-sidebar-text: #f4ecdc;
+  --color-sidebar-current: #e2a93b;
+  --color-sidebar-current-text: #2b1c00;
+  --color-text: #1f2f2e;
+  --color-text-muted: #4b5e5f;
+  --color-primary: #e2a93b;
+  --color-on-primary: #2b1c00;
+  --color-accent: #2f5d5a;
+  --color-emphasis: #7a5200;
+  --color-choice: #e2a93b;
+  --color-choice-text: #2b1c00;
+  --color-line: rgb(30 60 60 / 18%);
+  --color-wood: #2f5d5a;
+  --color-wood-light: #43807b;
+  --color-wood-dark: #1f4341;
+  --color-shelf-back: #234a48;
+  --color-shelf-accent: #f2cd7a;
+  --shadow: 0 2px 0 rgb(30 60 60 / 12%), 0 8px 22px rgb(30 60 60 / 14%);
+}
+
+:root[data-look='painted'][data-theme='dark'] {
+  --color-background: #0f1b1d;
+  --color-surface: #1b2d2f;
+  --color-sidebar: #0a1315;
+  --color-text: #efe7d6;
+  --color-text-muted: #a8b6b1;
+  --color-primary: #e9b853;
+  --color-accent: #e9b853;
+  --color-emphasis: #e9b853;
+  --color-choice: #e9b853;
+  --color-line: rgb(233 184 83 / 24%);
+  --color-wood: #2a504e;
+  --color-wood-light: #3b6e6a;
+  --color-wood-dark: #1a3635;
+  --color-shelf-back: #122627;
+  --shadow: 0 10px 26px rgb(0 0 0 / 45%);
 }

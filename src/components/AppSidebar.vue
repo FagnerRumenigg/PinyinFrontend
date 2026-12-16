@@ -30,42 +30,45 @@ const route = useRoute()
 
 <style scoped>
 aside {
-  padding: 24px 9px;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 12px;
   background: var(--color-sidebar);
   color: var(--color-sidebar-text);
 }
 
 .brand {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 24px;
   font-size: var(--text-title);
   font-weight: 700;
 }
 
-.brand::after {
-  content: '';
-  width: 135px;
-  height: 2px;
-  margin-top: 14px;
-  background: var(--color-accent);
+.brand-icon {
+  width: 30px;
+  height: 30px;
 }
 
-.brand-icon {
-  width: 56px;
-  height: 44px;
+nav {
+  display: grid;
+  gap: 4px;
 }
 
 a {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 15px;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
   color: inherit;
   text-decoration: none;
+}
+
+a:hover {
+  background: color-mix(in srgb, var(--color-sidebar-text) 10%, transparent);
 }
 
 a:focus-visible {
@@ -73,8 +76,8 @@ a:focus-visible {
 }
 
 a.current {
-  background: var(--color-selected);
-  color: var(--color-selected-text);
-  font-weight: 600;
+  background: var(--color-sidebar-current);
+  color: var(--color-sidebar-current-text);
+  font-weight: 700;
 }
 </style>

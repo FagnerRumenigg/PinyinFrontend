@@ -221,8 +221,8 @@ countOpen()
 
 .tabs a[aria-current='page'] {
   border-bottom-color: var(--color-emphasis);
-  background: var(--color-selected);
-  color: var(--color-selected-text);
+  background: var(--color-choice);
+  color: var(--color-choice-text);
   font-weight: 700;
 }
 

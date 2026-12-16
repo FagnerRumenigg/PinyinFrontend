@@ -4,10 +4,18 @@ import AnimationSettings from '@/components/AnimationSettings.vue'
 import ButtonStyleSettings from '@/components/ButtonStyleSettings.vue'
 import CoverToneSettings from '@/components/CoverToneSettings.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
+import { useLook } from '@/composables/useLook'
 import { useTheme } from '@/composables/useTheme'
+import type { Look } from '@/types/look'
 import type { ThemePreference } from '@/types/theme'
 
 const { preference, choose } = useTheme()
+const { look, choose: chooseLook } = useLook()
+
+const looks: { value: Look; label: string; description: string }[] = [
+  { value: 'wood', label: 'Madeira e papel', description: 'Madeira e tons quentes.' },
+  { value: 'painted', label: 'Estante pintada', description: 'Estante verde-azulada e latão.' },
+]
 
 const options: { value: ThemePreference; label: string; description: string }[] = [
   { value: 'system', label: 'Sistema', description: 'Acompanha o tema do Windows.' },
@@ -18,6 +26,29 @@ const options: { value: ThemePreference; label: string; description: string }[] 
 
 <template>
   <h1>Configurações</h1>
+
+  <section class="card">
+    <fieldset>
+      <legend>Estilo</legend>
+      <p class="subtitle">Escolha o jeito da sua biblioteca.</p>
+      <div class="options">
+        <label v-for="option in looks" :key="option.value" class="option">
+          <span class="preview" :class="option.value" aria-hidden="true" />
+          <span>
+            <input
+              type="radio"
+              name="look"
+              :value="option.value"
+              :checked="look === option.value"
+              @change="chooseLook(option.value)"
+            />
+            {{ option.label }}
+          </span>
+          <small>{{ option.description }}</small>
+        </label>
+      </div>
+    </fieldset>
+  </section>
 
   <section class="card">
     <fieldset>
@@ -75,7 +106,7 @@ legend {
   gap: 6px;
   padding: 14px;
   border: 2px solid transparent;
-  outline: 1px solid var(--color-accent);
+  outline: 1px solid var(--color-line);
   border-radius: 12px;
   cursor: pointer;
 }
@@ -103,16 +134,41 @@ small {
   border-radius: 8px;
 }
 
-/* Miniatures show each theme, so they do not follow the current one */
+/* Miniatures show each choice, so they do not follow the current one */
+.preview.wood {
+  background:
+    linear-gradient(90deg, #3a2a1e 25%, transparent 25%),
+    linear-gradient(#f3ecdf 58%, #b57c48 58% 64%, #8b5a32 64% 76%, #f3ecdf 76%);
+}
+
+.preview.painted {
+  background:
+    linear-gradient(90deg, #1d3a3c 25%, transparent 25%),
+    linear-gradient(#efe5d3 58%, #43807b 58% 70%, #e2a93b 70% 76%, #efe5d3 76%);
+}
+
+/* The themes are shown with the colors of the chosen style */
 .preview.system {
-  background: linear-gradient(135deg, #c4c4c1 50%, #121016 50%);
+  background: linear-gradient(135deg, #f3ecdf 50%, #1b1511 50%);
 }
 
 .preview.light {
-  background: linear-gradient(90deg, #2c2c2a 25%, #c4c4c1 25%);
+  background: linear-gradient(90deg, #3a2a1e 25%, #f3ecdf 25%);
 }
 
 .preview.dark {
-  background: linear-gradient(90deg, #19151f 25%, #121016 25%);
+  background: linear-gradient(90deg, #130f0c 25%, #1b1511 25%);
+}
+
+:root[data-look='painted'] .preview.system {
+  background: linear-gradient(135deg, #efe5d3 50%, #0f1b1d 50%);
+}
+
+:root[data-look='painted'] .preview.light {
+  background: linear-gradient(90deg, #1d3a3c 25%, #efe5d3 25%);
+}
+
+:root[data-look='painted'] .preview.dark {
+  background: linear-gradient(90deg, #0a1315 25%, #0f1b1d 25%);
 }
 </style>
