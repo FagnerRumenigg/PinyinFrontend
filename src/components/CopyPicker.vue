@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import { copyCountLabel } from '@/composables/collectionLabels'
+import { volumeLabel } from '@/composables/copyDetails'
 import type { CopyListItem } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
@@ -28,6 +29,7 @@ const rows = computed(() =>
         <CopyCover :copy="copy" aria-hidden="true" />
         <span class="work">
           <span class="title">{{ copy.title }}</span>
+          <span v-if="copy.volume" class="volume">{{ volumeLabel(copy.volume) }}</span>
           <span v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</span>
         </span>
         <span v-if="isTaken" class="tag">{{ taken?.label }}</span>
