@@ -330,6 +330,25 @@ describe('Estante da biblioteca', () => {
     expect(asked()).toContain('/api/shelves/3')
   })
 
+  it('passes from one shelf to another with the arrows at the sides', async () => {
+    stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
+    const { wrapper } = await open('/')
+    const previous = () => wrapper.get('button[aria-label="Estante anterior"]')
+    expect(previous().attributes('aria-disabled')).toBe('true')
+
+    await wrapper.get('button[aria-label="Próxima estante"]').trigger('click')
+
+    expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+    expect(previous().attributes('aria-disabled')).toBe('false')
+  })
+
+  it('shows no arrows while there is no shelf to pass to', async () => {
+    stubLibrary([])
+    const { wrapper } = await open('/')
+
+    expect(wrapper.find('button[aria-label="Próxima estante"]').exists()).toBe(false)
+  })
+
   it('goes to the next shelf with the keyboard', async () => {
     stubLibrary([LIVING_ROOM, { ...LIVING_ROOM, id: 3, name: 'Quarto' }])
     const { wrapper } = await open('/')
