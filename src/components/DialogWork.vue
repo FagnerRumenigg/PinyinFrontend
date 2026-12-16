@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CopyCover from './CopyCover.vue'
+import EditionTag from './EditionTag.vue'
 
 /** The copy a dialog is about; what else to say about it goes in the slot. */
 defineProps<{
@@ -8,6 +9,7 @@ defineProps<{
     coverId?: string | null
     title: string
     authors: string[]
+    editionName?: string | null
     fallbackCoverColor: string
   }
 }>()
@@ -18,6 +20,7 @@ defineProps<{
     <CopyCover :copy="copy" />
     <div>
       <p class="title">{{ copy.title }}</p>
+      <EditionTag :name="copy.editionName" />
       <p v-if="copy.authors.length">{{ copy.authors.join(' · ') }}</p>
       <slot />
     </div>

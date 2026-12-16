@@ -6,6 +6,7 @@ import { OUTCOME_LABELS, STATUS_LABELS } from '@/composables/loanLabels'
 import type { CopySummary } from '@/types/copy'
 import type { LoanedCopy } from '@/types/loan'
 import CopySpine from './CopySpine.vue'
+import EditionTag from './EditionTag.vue'
 
 defineProps<{ loans: LoanedCopy[]; isHistory: boolean }>()
 defineEmits<{ giveBack: [loaned: LoanedCopy] }>()
@@ -37,6 +38,7 @@ function about(copy: CopySummary): string {
             <CopySpine class="spine" :copy="loaned.copy" />
             <div>
               <p class="title">{{ loaned.copy.title }}</p>
+              <EditionTag :name="loaned.copy.editionName" />
               <p class="muted">{{ about(loaned.copy) }}</p>
             </div>
           </div>

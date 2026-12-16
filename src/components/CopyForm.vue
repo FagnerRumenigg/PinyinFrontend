@@ -52,7 +52,7 @@ defineExpose({ focusTitle: () => titleField.value?.focus() })
     <MoreFields
       v-model:open="isDetailsOpen"
       title="Mais informações"
-      hint="Autor, edição e outros detalhes opcionais"
+      hint="Autor, editora e outros detalhes opcionais"
     >
       <AuthorsAndTypeFields v-model="draft" :errors="errors" />
       <EditionFields v-model="draft" :errors="errors" />

@@ -47,6 +47,8 @@ export interface CopySummary {
   type: WorkType | null
   authors: string[]
   series: string | null
+  /** null for the common edition */
+  editionName: string | null
   volume: number | null
   isbn: string | null
   fallbackCoverColor: string
@@ -80,6 +82,8 @@ export interface CopyRequest {
   publisher: string | null
   isbn: string | null
   series: string | null
+  /** As the publisher released it, like Deluxe; null for the common edition */
+  editionName: string | null
   /** null when not informed, zero for a single volume, otherwise its number */
   volume: number | null
   acquiredOn: string | null

@@ -3,7 +3,7 @@ import type { Collection, CollectionPage } from '@/types/collection'
 import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
-import type { RegistryEntries, RegistryKind, RegistryPage } from '@/types/registry'
+import type { RegistryKey, RegistryEntries, RegistryKind, RegistryPage } from '@/types/registry'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
 import type { Series, SeriesRegistration } from '@/types/series'
@@ -25,6 +25,14 @@ const REGISTRY_PATHS: Record<RegistryKind, string> = {
  * The REST contract of the back-end. The startup timeout is how long the check made on opening
  * waits for an answer.
  */
+function registryQuery({ name, editionName }: RegistryKey): URLSearchParams {
+  const query = new URLSearchParams({ name })
+  if (editionName) {
+    query.set('editionName', editionName)
+  }
+  return query
+}
+
 export function createHttpBackend(
   http: HttpClient,
   startupTimeoutMs = STARTUP_TIMEOUT_MS,
@@ -90,10 +98,10 @@ export function createHttpBackend(
       }
       return http.getJson<RegistryPage<RegistryEntries[Kind]>>(`${REGISTRY_PATHS[kind]}?${params}`)
     },
-    changeRegistryEntry: (kind, name, change) =>
-      http.put(`${REGISTRY_PATHS[kind]}?${new URLSearchParams({ name })}`, change),
-    deleteRegistryEntry: (kind, name) =>
-      http.delete(`${REGISTRY_PATHS[kind]}?${new URLSearchParams({ name })}`),
+    changeRegistryEntry: (kind, entry, change) =>
+      http.put(`${REGISTRY_PATHS[kind]}?${registryQuery(entry)}`, change),
+    deleteRegistryEntry: (kind, entry) =>
+      http.delete(`${REGISTRY_PATHS[kind]}?${registryQuery(entry)}`),
     listRemovals({ page, query, reason, sort, size }) {
       const params = new URLSearchParams({ page: String(page), sort, size: String(size) })
       if (query.trim()) {

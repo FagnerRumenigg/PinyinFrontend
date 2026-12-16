@@ -7,6 +7,7 @@ import { useDragSort } from '@/composables/useDragSort'
 import { bookTransitionName } from '@/composables/featuredBook'
 import type { CopyListItem } from '@/types/copy'
 import CopySpine from './CopySpine.vue'
+import EditionTag from './EditionTag.vue'
 
 const props = defineProps<{
   copies: CopyListItem[]
@@ -82,6 +83,7 @@ function volume(copy: CopyListItem): string {
             />
             <div>
               <p class="title">{{ copy.title }}</p>
+              <EditionTag :name="copy.editionName" />
               <p v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</p>
             </div>
           </div>

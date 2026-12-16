@@ -5,6 +5,7 @@ import { formatDate } from '@/composables/copyDetails'
 import { REASON_LABELS } from '@/composables/removalLabels'
 import type { RemovedCopy } from '@/types/removal'
 import CopySpine from './CopySpine.vue'
+import EditionTag from './EditionTag.vue'
 
 defineProps<{ removals: RemovedCopy[]; isRestoring: boolean }>()
 defineEmits<{ restore: [removed: RemovedCopy] }>()
@@ -27,6 +28,7 @@ defineEmits<{ restore: [removed: RemovedCopy] }>()
             <CopySpine class="spine" :copy="removed.copy" />
             <div>
               <p class="title">{{ removed.copy.title }}</p>
+              <EditionTag :name="removed.copy.editionName" />
               <p class="muted">
                 {{ removed.copy.authors.join(' · ') || 'Autor não informado' }}
               </p>

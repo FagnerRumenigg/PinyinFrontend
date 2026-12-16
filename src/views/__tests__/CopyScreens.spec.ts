@@ -13,6 +13,7 @@ const COPY: Copy = {
   publisher: 'Panini',
   isbn: null,
   series: 'Locke & Key',
+  editionName: null,
   volume: 1,
   acquiredOn: '2026-11-20',
   notes: 'Reler.',

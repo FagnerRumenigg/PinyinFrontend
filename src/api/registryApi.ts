@@ -1,6 +1,7 @@
 import type {
   Rename,
   RegistryEntries,
+  RegistryKey,
   RegistryKind,
   RegistryPage,
   RegistrySearch,
@@ -19,12 +20,12 @@ export function listRegistry<Kind extends RegistryKind>(
 /** A series takes more than a name. */
 export function changeRegistryEntry(
   kind: RegistryKind,
-  name: string,
+  entry: RegistryKey,
   change: Rename | SeriesUpdate,
 ): Promise<void> {
-  return backend.changeRegistryEntry(kind, name, change)
+  return backend.changeRegistryEntry(kind, entry, change)
 }
 
-export function deleteRegistryEntry(kind: RegistryKind, name: string): Promise<void> {
-  return backend.deleteRegistryEntry(kind, name)
+export function deleteRegistryEntry(kind: RegistryKind, entry: RegistryKey): Promise<void> {
+  return backend.deleteRegistryEntry(kind, entry)
 }

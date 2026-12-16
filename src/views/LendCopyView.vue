@@ -5,6 +5,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { lendCopy, suggestRecipients } from '@/api/loansApi'
 import BackLink from '@/components/BackLink.vue'
 import CopyCover from '@/components/CopyCover.vue'
+import EditionTag from '@/components/EditionTag.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import SuggestionInput from '@/components/fields/SuggestionInput.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
@@ -74,6 +75,7 @@ open()
         :volume="copy.volume"
       />
       <h2>{{ copy.title }}</h2>
+      <EditionTag :name="copy.editionName" />
       <p v-if="copy.authors.length">{{ copy.authors.join(' · ') }}</p>
     </div>
 

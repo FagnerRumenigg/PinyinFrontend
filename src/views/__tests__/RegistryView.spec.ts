@@ -7,6 +7,7 @@ import { routes } from '@/router'
 
 const SERIES = {
   name: 'Vinland',
+  editionName: null,
   authors: ['Makoto Yukimura'],
   type: 'MANGA',
   publisher: 'Panini',
@@ -15,13 +16,17 @@ const SERIES = {
 
 /** The service: lists answer by path and each change takes the next answer. */
 function serve(...answers: Response[]) {
+  return serveSeries(SERIES, ...answers)
+}
+
+function serveSeries(series: object, ...answers: Response[]) {
   const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
     if (init?.method === 'PUT' || init?.method === 'DELETE') {
       return answers.shift() ?? new Response(null, { status: 204 })
     }
     const url = String(input)
     const items = url.includes('/series/registry')
-      ? [SERIES]
+      ? [series]
       : url.includes('/people')
         ? [{ name: 'Ana', loans: 2, openLoans: 1 }]
         : url.includes('/authors')
@@ -88,6 +93,7 @@ describe('RegistryView', () => {
     expect(first![0]).toBe('/api/series/registry?name=Vinland')
     expect(JSON.parse(first![1]!.body as string)).toEqual({
       name: 'Monster',
+      editionName: null,
       authors: ['Makoto Yukimura'],
       type: 'MANGA',
       publisher: 'Panini',
@@ -95,6 +101,19 @@ describe('RegistryView', () => {
     })
     expect(JSON.parse(second![1]!.body as string).merge).toBe(true)
     expect(wrapper.find('dialog').exists()).toBe(false)
+  })
+
+  it('tells the editions of a series apart, when showing and when changing', async () => {
+    const fetchMock = serveSeries({ ...SERIES, editionName: 'Deluxe' })
+    const { wrapper, press, submit } = await open('/cadastros')
+    expect(wrapper.get('.entries .edition-tag').text()).toBe('Deluxe')
+
+    await press('Excluir Vinland (Deluxe)')
+    await submit()
+
+    expect(sent(fetchMock, 'DELETE')[0]![0]).toBe(
+      '/api/series/registry?name=Vinland&editionName=Deluxe',
+    )
   })
 
   it('renames an author', async () => {

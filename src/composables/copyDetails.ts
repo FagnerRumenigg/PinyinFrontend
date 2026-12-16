@@ -28,10 +28,16 @@ function filled(details: { label: string; value: string | null }[]): Detail[] {
 /** Information about the edition, leaving out what was not filled. */
 export function editionDetails(copy: Copy): Detail[] {
   return filled([
+    { label: 'Edição', value: copy.editionName },
     { label: 'Tipo', value: copy.type && TYPE_LABELS[copy.type] },
     { label: 'Editora', value: copy.publisher },
     { label: 'ISBN', value: copy.isbn },
   ])
+}
+
+/** A series of its own edition, where only one text fits: "Soul Eater (Perfect Edition)". */
+export function seriesLabel(name: string, editionName?: string | null): string {
+  return editionName ? `${name} (${editionName})` : name
 }
 
 export function volumeLabel(volume: number | null): string {

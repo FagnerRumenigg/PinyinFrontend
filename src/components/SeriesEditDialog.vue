@@ -2,12 +2,14 @@
 import { ref } from 'vue'
 
 import { changeRegistryEntry } from '@/api/registryApi'
+import { seriesLabel } from '@/composables/copyDetails'
 import { emptyDraft, joinAuthors, splitAuthors } from '@/composables/copyDraft'
 import { useRename } from '@/composables/useRename'
 import type { SeriesSummary } from '@/types/registry'
 
 import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
 import EditionFields from './fields/EditionFields.vue'
+import EditionNameField from './fields/EditionNameField.vue'
 import FormStatus from './FormStatus.vue'
 import ModalDialog from './ModalDialog.vue'
 
@@ -18,6 +20,7 @@ const emit = defineEmits<{ close: []; saved: [name: string] }>()
 const draft = ref({
   ...emptyDraft(),
   series: props.series.name,
+  editionName: props.series.editionName ?? '',
   authors: joinAuthors(props.series.authors),
   type: props.series.type ?? ('' as const),
   publisher: props.series.publisher ?? '',
@@ -26,8 +29,9 @@ const draft = ref({
 const { isMergeAsked, isSaving, errorMessage, fieldErrors, confirm } = useRename(
   () => draft.value.series,
   (merge) =>
-    changeRegistryEntry('series', props.series.name, {
+    changeRegistryEntry('series', props.series, {
       name: draft.value.series.trim(),
+      editionName: draft.value.editionName.trim() || null,
       authors: splitAuthors(draft.value.authors),
       type: draft.value.type || null,
       publisher: draft.value.publisher.trim() || null,
@@ -37,7 +41,7 @@ const { isMergeAsked, isSaving, errorMessage, fieldErrors, confirm } = useRename
 
 async function save() {
   if (await confirm()) {
-    emit('saved', draft.value.series.trim())
+    emit('saved', seriesLabel(draft.value.series.trim(), draft.value.editionName.trim()))
   }
 }
 </script>
@@ -55,6 +59,7 @@ async function save() {
         <input id="series-name" v-model="draft.series" :aria-invalid="!!fieldErrors.name" />
         <p v-if="fieldErrors.name" class="error">{{ fieldErrors.name }}</p>
       </div>
+      <EditionNameField v-model="draft" :errors="fieldErrors" />
       <AuthorsAndTypeFields v-model="draft" :errors="fieldErrors" />
       <EditionFields v-model="draft" :errors="fieldErrors" without-isbn />
       <div class="dialog-actions">

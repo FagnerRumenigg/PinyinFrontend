@@ -72,6 +72,20 @@ describe('Series registration', () => {
     expect(useNotice().message.value).toBe('12 volumes de Vinland Saga cadastrados.')
   })
 
+  it('registers the series in the edition typed', async () => {
+    const registration = respondWith({ registered: 2, skippedVolumes: [] })
+    const { fill, submit } = await openSeriesForm()
+
+    await fill('title', 'Soul Eater')
+    await fill('editionName', ' Perfect Edition ')
+    await fill('volumes', '2')
+    await submit()
+
+    const body = JSON.parse(registration.mock.calls[0]?.[1]?.body as string)
+    expect(body.editionName).toBe('Perfect Edition')
+    expect(useNotice().message.value).toBe('2 volumes de Soul Eater (Perfect Edition) cadastrados.')
+  })
+
   it('says which volumes were already there', async () => {
     respondWith({ registered: 3, skippedVolumes: [1, 2, 3, 5] })
     const { fill, submit } = await openSeriesForm()

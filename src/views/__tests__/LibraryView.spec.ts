@@ -32,6 +32,7 @@ function copy(id: number, title: string, series: string | null = null): CopyList
     id,
     title,
     series,
+    editionName: null,
     type: null,
     authors: [],
     volume: null,
@@ -104,6 +105,28 @@ describe('LibraryView', () => {
     expect(groups).toHaveLength(1)
     expect(groups[0]!.text()).toContain('Locke & Key · 2 volumes')
     expect(groups[0]!.findAll('.book')).toHaveLength(2)
+  })
+
+  it('keeps the same series in another edition apart, showing the edition', async () => {
+    const perfect = (id: number) => ({
+      ...copy(id, 'Soul Eater', 'Soul Eater'),
+      editionName: 'Perfect Edition',
+    })
+    respondWith(
+      page([
+        copy(1, 'Soul Eater', 'Soul Eater'),
+        copy(2, 'Soul Eater', 'Soul Eater'),
+        perfect(3),
+        perfect(4),
+      ]),
+    )
+
+    const wrapper = await openLibrary(SEARCH)
+
+    const labels = wrapper.findAll('.series > .label').map((label) => label.text())
+    expect(labels).toEqual(['Soul Eater · 2 volumes', 'Soul Eater (Perfect Edition) · 2 volumes'])
+    expect(wrapper.findAll('.edition-tag')).toHaveLength(2)
+    expect(shownTitles(wrapper)).toContain('Soul Eater (Perfect Edition)')
   })
 
   it('invites to register when the collection is empty', async () => {

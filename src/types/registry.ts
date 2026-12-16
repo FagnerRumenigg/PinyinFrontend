@@ -5,6 +5,7 @@ export type RegistryKind = 'series' | 'authors' | 'people'
 
 export interface SeriesSummary {
   name: string
+  editionName: string | null
   authors: string[]
   type: WorkType | null
   publisher: string | null
@@ -31,6 +32,12 @@ export interface RegistryEntries {
 
 export type RegistryEntry = RegistryEntries[RegistryKind]
 
+/** What identifies an entry: its name and, for a series, the edition. */
+export interface RegistryKey {
+  name: string
+  editionName?: string | null
+}
+
 export interface RegistrySearch {
   /** Starts at zero */
   page: number
@@ -51,6 +58,7 @@ export interface Rename {
 }
 
 export interface SeriesUpdate extends Rename {
+  editionName: string | null
   authors: string[]
   type: WorkType | null
   publisher: string | null

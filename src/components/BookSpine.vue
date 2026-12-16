@@ -16,7 +16,10 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
     }"
   >
     <span v-if="copy.lent" class="ribbon" />
-    <span class="title">{{ copy.title }}</span>
+    <span class="names">
+      <span class="title">{{ copy.title }}</span>
+      <span v-if="copy.editionName" class="edition">{{ copy.editionName }}</span>
+    </span>
     <span v-if="copy.volume" class="volume">{{ copy.volume }}</span>
   </span>
 </template>
@@ -56,13 +59,36 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   height: calc(var(--height) * 0.8);
 }
 
-.title {
+/* The name and the edition run along the spine, side by side */
+.names {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-height: 0;
   overflow: hidden;
   writing-mode: vertical-rl;
+  line-height: 1.15;
+}
+
+.title {
+  max-height: 100%;
+  overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--text-body);
+}
+
+/* Beside the name, in the gold of the bands */
+.edition {
+  max-height: 100%;
+  overflow: hidden;
+  color: #d9b45c;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-small);
+  font-weight: 700;
+  /* Readable over the light tones too */
+  text-shadow: 0 0 3px rgb(0 0 0 / 80%);
 }
 
 .volume {
@@ -96,8 +122,17 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   width: calc(var(--height) * 0.8);
 }
 
-.lying .title {
+/* A lying spine is short and thick enough for two lines */
+.lying .names {
+  min-width: 0;
   writing-mode: horizontal-tb;
+  line-height: 1.1;
+}
+
+.lying .title,
+.lying .edition {
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 .lying .volume {

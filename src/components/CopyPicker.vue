@@ -6,6 +6,7 @@ import { volumeLabel } from '@/composables/copyDetails'
 import type { CopyListItem } from '@/types/copy'
 
 import CopyCover from './CopyCover.vue'
+import EditionTag from './EditionTag.vue'
 
 /** Copies with checkboxes; the selection survives pages and searches that hide what was marked. */
 const selected = defineModel<number[]>({ required: true })
@@ -29,6 +30,7 @@ const rows = computed(() =>
         <CopyCover :copy="copy" aria-hidden="true" />
         <span class="work">
           <span class="title">{{ copy.title }}</span>
+          <EditionTag :name="copy.editionName" />
           <span v-if="copy.volume" class="volume">{{ volumeLabel(copy.volume) }}</span>
           <span v-if="copy.authors.length" class="authors">{{ copy.authors.join(' · ') }}</span>
         </span>

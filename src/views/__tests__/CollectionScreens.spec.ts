@@ -15,6 +15,7 @@ function copy(id: number, title: string, collections: number[] = [], lent = fals
     type: null,
     authors: ['Ram V'],
     series: null,
+    editionName: null,
     volume: null,
     isbn: null,
     fallbackCoverColor: '#333333',

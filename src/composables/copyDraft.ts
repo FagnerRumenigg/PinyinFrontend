@@ -12,6 +12,7 @@ export interface CopyDraft {
   publisher: string
   isbn: string
   series: string
+  editionName: string
   volumeKind: VolumeKind
   volumeNumber: string
   acquiredOn: string
@@ -31,6 +32,7 @@ export function emptyDraft(): CopyDraft {
     publisher: '',
     isbn: '',
     series: '',
+    editionName: '',
     volumeKind: 'unknown',
     volumeNumber: '',
     acquiredOn: '',
@@ -57,6 +59,7 @@ export function toDraft(copy: Copy): CopyDraft {
     publisher: copy.publisher ?? '',
     isbn: copy.isbn ?? '',
     series: copy.series ?? '',
+    editionName: copy.editionName ?? '',
     volumeKind: copy.volume === null ? 'unknown' : numbered,
     volumeNumber: copy.volume ? String(copy.volume) : '',
     acquiredOn: copy.acquiredOn ?? '',
@@ -70,7 +73,7 @@ export function toDraft(copy: Copy): CopyDraft {
 /** Fills only the empty fields and returns the names of the ones filled. */
 export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
   const filled: string[] = []
-  function fill<Field extends 'authors' | 'type' | 'publisher'>(
+  function fill<Field extends 'authors' | 'type' | 'publisher' | 'editionName'>(
     field: Field,
     value: CopyDraft[Field] | null,
     label: string,
@@ -80,6 +83,7 @@ export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
       filled.push(label)
     }
   }
+  fill('editionName', series.editionName, 'edição')
   fill('authors', joinAuthors(series.authors), 'autores')
   fill('type', series.type, 'tipo')
   fill('publisher', series.publisher, 'editora')
@@ -91,8 +95,8 @@ export function nextDraft(saved: CopyDraft): CopyDraft {
   if (!saved.series.trim()) {
     return emptyDraft()
   }
-  const { series, authors, type, publisher } = saved
-  const next = { ...emptyDraft(), series, authors, type, publisher }
+  const { series, editionName, authors, type, publisher } = saved
+  const next = { ...emptyDraft(), series, editionName, authors, type, publisher }
   if (saved.volumeKind === 'numbered') {
     next.volumeKind = 'numbered'
     next.volumeNumber = String(Number(saved.volumeNumber) + 1)
@@ -150,6 +154,7 @@ export function toRequest(draft: CopyDraft): CopyRequest {
     publisher: optional(draft.publisher),
     isbn: optional(draft.isbn),
     series: optional(draft.series),
+    editionName: optional(draft.editionName),
     volume: volumes[draft.volumeKind],
     acquiredOn: optional(draft.acquiredOn),
     notes: optional(draft.notes),
