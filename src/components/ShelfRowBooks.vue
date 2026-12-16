@@ -182,10 +182,11 @@ function pileMarker(pile: number) {
 <style scoped>
 .tray {
   --cover-width: 150px;
-  --shelf-headroom: 40px;
+  --shelf-headroom: 60px;
   --books-height: calc(var(--cover-width) * 1.5);
   --plank-top: calc(var(--shelf-headroom) + var(--books-height));
-  --shelf-row: calc(var(--plank-top) + 52px);
+  /* The plank goes below the books, with its front and its shadow */
+  --shelf-row: calc(var(--plank-top) + 44px);
   /* How much of a pile each lying book takes */
   --lying-height: 40px;
   /* The marks of drag and focus stand on the dark back of the bookcase */
@@ -193,18 +194,23 @@ function pileMarker(pile: number) {
 
   position: relative;
   height: var(--shelf-row);
-  margin-top: 16px;
+  /* A little over the sides, so the plank goes from wall to wall */
+  margin: 4px -8px 0;
   overflow-x: auto;
   overflow-y: hidden;
-  /* The plank stays in view while the books scroll over it */
+  /* The plank stays in view while the books scroll over it: its top, its front and its shadow */
   background: linear-gradient(
     to bottom,
-    transparent 0 var(--plank-top),
-    var(--color-wood-light) var(--plank-top) calc(var(--plank-top) + 4px),
-    var(--color-wood) calc(var(--plank-top) + 4px) calc(var(--plank-top) + 15px),
-    var(--color-plank-edge) calc(var(--plank-top) + 15px) calc(var(--plank-top) + 18px),
-    rgb(0 0 0 / 18%) calc(var(--plank-top) + 18px) calc(var(--plank-top) + 24px),
-    transparent calc(var(--plank-top) + 24px)
+    transparent 0 calc(var(--plank-top) - 10px),
+    var(--color-wood-dark) calc(var(--plank-top) - 10px),
+    var(--color-wood-light) calc(var(--plank-top) + 6px),
+    color-mix(in srgb, var(--color-wood-light) 65%, white) calc(var(--plank-top) + 6px)
+      calc(var(--plank-top) + 8px),
+    var(--color-wood) calc(var(--plank-top) + 8px),
+    var(--color-wood-dark) calc(var(--plank-top) + 32px),
+    var(--color-plank-edge) calc(var(--plank-top) + 32px) calc(var(--plank-top) + 36px),
+    rgb(0 0 0 / 35%) calc(var(--plank-top) + 36px),
+    transparent var(--shelf-row)
   );
 }
 
@@ -227,6 +233,7 @@ function pileMarker(pile: number) {
   align-items: flex-start;
   width: max-content;
   min-width: 100%;
+  min-height: var(--shelf-row);
   list-style: none;
 }
 
@@ -257,6 +264,7 @@ function pileMarker(pile: number) {
   top: var(--shelf-headroom);
   width: 4px;
   height: calc(var(--cover-width) * 1.5);
+  box-shadow: 0 0 4px rgb(0 0 0 / 70%);
   border-radius: 2px;
   background: var(--color-accent);
 }
@@ -337,11 +345,15 @@ function pileMarker(pile: number) {
 
 .empty {
   position: absolute;
-  top: calc(var(--shelf-headroom) + 20px);
-  left: 0;
-  right: 0;
-  font-style: italic;
-  text-align: center;
+  top: calc(var(--shelf-headroom) + 60px);
+  left: 50%;
+  padding: 4px 16px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  color: var(--color-text-muted);
+  white-space: nowrap;
   pointer-events: none;
 }
 </style>

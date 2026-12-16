@@ -23,10 +23,10 @@
   --color-wood: #8b5a32;
   --color-wood-light: #b57c48;
   --color-wood-dark: #5f3b1f;
-  /* The inside of a bookcase is dark in both themes, with its own text and marks */
-  --color-shelf-back: #4a3120;
+  /* The boards at the back of a bookcase; its plate and marks have their own colors */
+  --color-shelf-back: #a2744a;
   --color-shelf-text: #f6ead8;
-  --color-shelf-accent: #f0c277;
+  --color-shelf-accent: #ffeab8;
   /* The front of each plank */
   --color-plank-edge: var(--color-wood-dark);
   --shadow: 0 1px 2px rgb(70 45 20 / 14%), 0 4px 10px rgb(70 45 20 / 12%);
@@ -51,7 +51,7 @@
   --color-wood: #6b4327;
   --color-wood-light: #8c5c36;
   --color-wood-dark: #45291a;
-  --color-shelf-back: #140e0a;
+  --color-shelf-back: #4e3522;
   --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }
 
@@ -75,7 +75,7 @@
   --color-wood: #2f5d5a;
   --color-wood-light: #43807b;
   --color-wood-dark: #1f4341;
-  --color-shelf-back: #234a48;
+  --color-shelf-back: #4f8b86;
   --color-shelf-accent: #f2cd7a;
   --color-plank-edge: #d9ab55;
   --shadow: 0 2px 0 rgb(30 60 60 / 12%), 0 4px 10px rgb(30 60 60 / 14%);
@@ -95,6 +95,6 @@
   --color-wood: #2a504e;
   --color-wood-light: #3b6e6a;
   --color-wood-dark: #1a3635;
-  --color-shelf-back: #122627;
+  --color-shelf-back: #2c5653;
   --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }

@@ -240,7 +240,7 @@ h2 {
 /* The piece of furniture: two sides and a top, with their grain, around the levels */
 .cabinet {
   margin-top: 14px;
-  padding: 16px 16px 0;
+  padding: 20px 20px 4px;
   border-radius: 14px 14px 4px 4px;
   background:
     repeating-linear-gradient(
@@ -254,20 +254,22 @@ h2 {
   box-shadow: 0 14px 14px -10px rgb(0 0 0 / 40%);
 }
 
+/* The back is made of boards, with the shadow of what is above and at the sides */
 .level {
-  padding: 12px 16px 0;
   background:
-    radial-gradient(130% 90% at 50% 0%, rgb(255 210 140 / 18%), transparent 65%),
-    var(--color-shelf-back);
-  box-shadow: inset 0 14px 28px rgb(0 0 0 / 38%);
-  color: var(--color-shelf-text);
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 20%) 0 2px, transparent 2px 92px),
+    linear-gradient(var(--color-shelf-back), color-mix(in srgb, var(--color-shelf-back) 85%, black));
+  box-shadow:
+    inset 0 22px 24px -8px rgb(0 0 0 / 55%),
+    inset 20px 0 18px -10px rgb(0 0 0 / 45%),
+    inset -20px 0 18px -10px rgb(0 0 0 / 45%);
 }
 
 .level:first-child {
   border-radius: 8px 8px 0 0;
 }
 
-/* On the dark back, the focus is marked with a light color */
+/* On the wood of the back, the focus is marked with a light color */
 .level-bar :deep(.toggle) {
   --color-accent: var(--color-shelf-accent);
 }
@@ -278,10 +280,17 @@ h2 {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  padding: 12px 16px 0;
 }
 
+/* The name is on a label, not written on the wood */
 h3 {
   min-width: 0;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+  color: var(--color-text);
   overflow-wrap: anywhere;
   font-size: var(--text-body);
   font-weight: 700;
