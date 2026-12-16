@@ -6,6 +6,7 @@ import './assets/base.css'
 import './assets/motion.css'
 
 import App from './App.vue'
+import { useButtonStyle } from './composables/useButtonStyle'
 import { useTheme } from './composables/useTheme'
 import { installDesktop } from './desktop/installDesktop'
 import router from './router'
@@ -14,6 +15,7 @@ installDesktop()
 
 // Applied before mounting so the window does not flash the wrong theme
 useTheme()
+useButtonStyle()
 
 const app = createApp(App)
 

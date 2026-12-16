@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { abandonWish, countWishes, listWishes, resumeWish } from '@/api/wishesApi'
 import AppIcon from '@/components/AppIcon.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import DeleteWishDialog from '@/components/DeleteWishDialog.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
@@ -90,8 +91,7 @@ watch(
         <p class="subtitle">Guarde os livros que você quer trazer para a biblioteca.</p>
       </div>
       <RouterLink :to="{ name: 'wish-add' }" class="button">
-        <AppIcon name="plus" />
-        Adicionar desejo
+        <ButtonContent icon="newWish" label="Adicionar desejo" />
       </RouterLink>
     </div>
 

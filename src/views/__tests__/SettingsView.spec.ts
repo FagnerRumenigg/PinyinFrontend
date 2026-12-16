@@ -38,6 +38,16 @@ describe('SettingsView', () => {
     expect(wrapper.get<HTMLInputElement>('input[value="dark"]').element.checked).toBe(true)
   })
 
+  it('shows the buttons by their names until the drawings are chosen', async () => {
+    const wrapper = mount(SettingsView)
+    expect(wrapper.get<HTMLInputElement>('input[value="text"]').element.checked).toBe(true)
+
+    await wrapper.get('input[value="icons"]').setValue()
+
+    expect(document.documentElement.dataset.buttons).toBe('icons')
+    expect(localStorage.getItem('buttonStyle')).toBe('icons')
+  })
+
   it('turns one animation off and remembers it', async () => {
     const wrapper = mount(SettingsView)
     const arrival = wrapper.get<HTMLInputElement>('input[value="arrival"]')

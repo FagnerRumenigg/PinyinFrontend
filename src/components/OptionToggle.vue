@@ -3,7 +3,8 @@ import { isAnimated } from '@/composables/animations'
 import { clearOpening } from '@/composables/bookOpening'
 import { withTransition } from '@/composables/motion'
 
-import AppIcon, { type IconName } from './AppIcon.vue'
+import type { IconName } from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 
 /** A named track of choices, of which one is chosen. It does not look like the action buttons. */
 const chosen = defineModel<Value>({ required: true })
@@ -35,8 +36,7 @@ function choose(value: Value) {
         :aria-pressed="chosen === option.value"
         @click="choose(option.value)"
       >
-        <AppIcon :name="option.icon" />
-        {{ option.label }}
+        <ButtonContent :icon="option.icon" :label="option.label" />
       </button>
     </div>
   </div>

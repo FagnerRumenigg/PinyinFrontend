@@ -7,7 +7,7 @@ import type { FieldErrors } from '@/composables/useSubmission'
 import type { WishDraft } from '@/composables/wishDraft'
 import { EDITION_OPTIONS } from '@/composables/wishLabels'
 
-import AppIcon from './AppIcon.vue'
+import ButtonContent from './ButtonContent.vue'
 import FormStatus from './FormStatus.vue'
 import SuggestionInput from './fields/SuggestionInput.vue'
 
@@ -28,8 +28,7 @@ defineEmits<{ save: [] }>()
     <fieldset class="plain" :disabled="isSaving">
       <div class="catalog">
         <button type="button" class="button" title="Em breve" disabled>
-          <AppIcon name="search" />
-          Buscar no catálogo
+          <ButtonContent icon="search" label="Buscar no catálogo" />
         </button>
         <p class="hint">Em breve: use a busca para preencher os dados.</p>
       </div>

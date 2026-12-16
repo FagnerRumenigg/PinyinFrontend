@@ -6,6 +6,7 @@ import { ApiError } from '@/api/ApiError'
 import { getCollection, moveInCollection } from '@/api/collectionsApi'
 import ActionMenu from '@/components/ActionMenu.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import ButtonContent from '@/components/ButtonContent.vue'
 import BookShelf from '@/components/BookShelf.vue'
 import CollectionDialog from '@/components/CollectionDialog.vue'
 import CopyList from '@/components/CopyList.vue'
@@ -156,8 +157,7 @@ reloadCopies()
       <div class="actions">
         <button type="button" class="button" @click="isEditing = true">Editar coleção</button>
         <RouterLink :to="{ name: 'collection-add', params: { id } }" class="button primary">
-          <AppIcon name="plus" />
-          Adicionar exemplares
+          <ButtonContent icon="addBooks" label="Adicionar exemplares" />
         </RouterLink>
         <ActionMenu label="Mais ações da coleção">
           <button type="button" @click="isDeleting = true">Excluir coleção</button>
