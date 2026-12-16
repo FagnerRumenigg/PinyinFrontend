@@ -17,7 +17,8 @@ function finder(field: SuggestionField) {
 }
 
 const draft = defineModel<CopyDraft>({ required: true })
-defineProps<{ errors: FieldErrors }>()
+// An ISBN is of a single volume, so the registration of a series leaves it out
+defineProps<{ errors: FieldErrors; withoutIsbn?: boolean }>()
 </script>
 
 <template>
@@ -33,7 +34,7 @@ defineProps<{ errors: FieldErrors }>()
       <p v-if="errors[field.name]" class="error">{{ errors[field.name] }}</p>
     </div>
 
-    <div class="field">
+    <div v-if="!withoutIsbn" class="field">
       <label for="isbn">ISBN</label>
       <input id="isbn" v-model="draft.isbn" :aria-invalid="!!errors.isbn" />
       <p v-if="errors.isbn" class="error">{{ errors.isbn }}</p>

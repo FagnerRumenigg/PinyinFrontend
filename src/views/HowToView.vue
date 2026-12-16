@@ -23,6 +23,15 @@ const { open } = useWelcome()
       </details>
 
       <details name="topic">
+        <summary><h2>Cadastrar uma série inteira</h2></summary>
+        <ol>
+          <li>Em <strong>Adicionar</strong>, escolha <strong>Cadastrar série</strong>.</li>
+          <li>Informe o título, até qual volume você tem e o que mais quiser.</li>
+          <li>Os volumes entram numerados a partir do 1; os que você já tinha não se repetem.</li>
+        </ol>
+      </details>
+
+      <details name="topic">
         <summary><h2>Montar uma estante</h2></summary>
         <ol>
           <li>Em <strong>Minha biblioteca</strong>, clique em <strong>Nova estante</strong>.</li>

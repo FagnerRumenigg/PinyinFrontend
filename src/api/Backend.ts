@@ -25,7 +25,7 @@ import type {
   ReturnRequest,
 } from '@/types/loan'
 import type { Removal, RemovalRequest, RemovalSearch, RemovedCopyPage } from '@/types/removal'
-import type { Series } from '@/types/series'
+import type { Series, SeriesRegistration, SeriesRegistrationRequest } from '@/types/series'
 import type { SuggestionField } from '@/types/suggestion'
 import type { Wish, WishCounts, WishPage, WishRequest, WishSearch } from '@/types/wish'
 
@@ -44,6 +44,8 @@ export interface Backend {
   createCopy(request: CopyRequest): Promise<Copy>
   updateCopy(id: number, request: CopyRequest): Promise<Copy>
   searchSeries(query: string): Promise<Series[]>
+  /** Creates the volumes the person does not have yet, all or nothing. */
+  registerSeries(request: SeriesRegistrationRequest): Promise<SeriesRegistration>
   listRemovals(search: RemovalSearch): Promise<RemovedCopyPage>
   removeCopy(id: number, removal: RemovalRequest): Promise<Removal>
   restoreCopy(id: number): Promise<void>

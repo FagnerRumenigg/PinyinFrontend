@@ -23,7 +23,10 @@ const SPINES = [
       <BookCover class="cover-drawn" title="Vinland Saga" color="#2F5D5A" />
       <BookCover class="cover-drawn" title="A hora da estrela" color="#7A2E2E" />
     </div>
-    <div v-else-if="step < 3" class="books close">
+    <div v-else-if="step === 1" class="books close">
+      <span v-for="volume in 7" :key="volume" class="spine volume">{{ volume }}</span>
+    </div>
+    <div v-else-if="step === 2" class="books close">
       <span
         v-for="(spine, index) in SPINES"
         :key="index"
@@ -82,6 +85,15 @@ const SPINES = [
   border-top: 3px solid #d9b45c;
   border-bottom: 3px solid #d9b45c;
   border-radius: 4px;
+}
+
+.spine.volume {
+  display: grid;
+  height: 150px;
+  place-items: center;
+  background: #2f5d5a;
+  color: #fff;
+  font-weight: 700;
 }
 
 .plank {

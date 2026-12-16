@@ -8,6 +8,7 @@ import CopyForm from '@/components/CopyForm.vue'
 import CopyReviewForm from '@/components/CopyReviewForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
+import SeriesRegistrationForm from '@/components/SeriesRegistrationForm.vue'
 import {
   draftFromEdition,
   initialDraft,
@@ -24,7 +25,7 @@ import type { CatalogEdition, CoverImage } from '@/types/catalog'
 const router = useRouter()
 const { notify } = useNotice()
 const form = useTemplateRef('form')
-const tab = ref<'manual' | 'catalog'>('manual')
+const tab = ref<'manual' | 'series' | 'catalog'>('manual')
 const savedTitle = ref<string | null>(null)
 
 // What is typed by hand and what is under review are kept apart, so that neither is lost
@@ -59,6 +60,11 @@ function openCatalog() {
 function openManual() {
   clear()
   tab.value = 'manual'
+}
+
+function openSeries() {
+  clear()
+  tab.value = 'series'
 }
 
 function review(selected: CatalogEdition) {
@@ -130,12 +136,16 @@ async function addAndStartAnother() {
   </button>
   <RouterLink v-else to="/" class="back">← Voltar à biblioteca</RouterLink>
 
-  <h1>{{ edition ? 'Revisar exemplar' : 'Adicionar exemplar' }}</h1>
+  <h1 v-if="tab === 'series'">Adicionar série</h1>
+  <h1 v-else>{{ edition ? 'Revisar exemplar' : 'Adicionar exemplar' }}</h1>
   <p v-if="edition" class="subtitle">
     Confira os dados encontrados. Você pode corrigir tudo antes de adicionar.
   </p>
   <p v-else-if="tab === 'catalog'" class="subtitle">
     Encontre uma edição e revise os dados antes de adicionar.
+  </p>
+  <p v-else-if="tab === 'series'" class="subtitle">
+    Informe a obra uma vez: criamos um exemplar para cada volume.
   </p>
   <p v-else class="subtitle">Comece pelo título. Os detalhes podem ficar para depois.</p>
 
@@ -149,6 +159,15 @@ async function addAndStartAnother() {
       @click="openManual"
     >
       Cadastro manual
+    </button>
+    <button
+      type="button"
+      class="button"
+      :class="{ primary: tab === 'series' }"
+      :aria-pressed="tab === 'series'"
+      @click="openSeries"
+    >
+      Cadastrar série
     </button>
     <button
       type="button"
@@ -170,6 +189,11 @@ async function addAndStartAnother() {
     @select="review"
     @manual="typeInstead"
   />
+
+  <!-- Kept alive to keep what was typed, and out of the page so that no field is repeated -->
+  <KeepAlive>
+    <SeriesRegistrationForm v-if="tab === 'series'" />
+  </KeepAlive>
 
   <form v-if="isFormShown" class="card" novalidate @submit.prevent="submitForm">
     <FormStatus :message="errorMessage" />

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CopyDraft, VolumeKind } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
-import { useSeriesAutofill } from '@/composables/useSeriesAutofill'
+
+import SeriesNameField from './SeriesNameField.vue'
 
 const VOLUME_KINDS: { value: VolumeKind; label: string }[] = [
   { value: 'unknown', label: 'Não informado' },
@@ -12,36 +13,11 @@ const VOLUME_KINDS: { value: VolumeKind; label: string }[] = [
 const draft = defineModel<CopyDraft>({ required: true })
 defineProps<{ errors: FieldErrors }>()
 const emit = defineEmits<{ filled: [] }>()
-
-const { options, notice, suggest, applyChosen } = useSeriesAutofill(() => draft.value)
-
-async function chooseSeries() {
-  if (await applyChosen()) {
-    emit('filled')
-  }
-}
 </script>
 
 <template>
   <div class="field-grid">
-    <div class="field wide">
-      <label for="series">Série</label>
-      <input
-        id="series"
-        v-model="draft.series"
-        list="series-options"
-        autocomplete="off"
-        :aria-invalid="!!errors.series"
-        @focus="suggest"
-        @input="suggest"
-        @change="chooseSeries"
-      />
-      <datalist id="series-options">
-        <option v-for="series in options" :key="series.name" :value="series.name" />
-      </datalist>
-      <p v-if="errors.series" class="error">{{ errors.series }}</p>
-      <p v-else-if="notice" class="hint" role="status">{{ notice }}</p>
-    </div>
+    <SeriesNameField v-model="draft" class="wide" :errors="errors" @filled="emit('filled')" />
 
     <div class="volume-row wide">
       <fieldset class="volume">

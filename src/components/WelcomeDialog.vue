@@ -57,6 +57,7 @@ function advance() {
       </template>
       <ul v-else-if="step === 1">
         <li><strong>Cadastro manual:</strong> só o título já vale.</li>
+        <li><strong>Cadastrar série:</strong> todos os volumes de uma vez.</li>
         <li><strong>Buscar no catálogo:</strong> pelo título ou ISBN.</li>
       </ul>
       <p v-else-if="step === 2">

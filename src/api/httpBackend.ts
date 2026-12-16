@@ -5,7 +5,7 @@ import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } f
 import type { Loan, LoanedCopyPage } from '@/types/loan'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
-import type { Series } from '@/types/series'
+import type { Series, SeriesRegistration } from '@/types/series'
 import type { Wish, WishCounts, WishPage } from '@/types/wish'
 
 import { ApiError } from './ApiError'
@@ -69,6 +69,7 @@ export function createHttpBackend(
     removeCover: (id) => http.delete(`/copies/${id}/cover`),
     createCopy: (request) => http.postJson<Copy>('/copies', request),
     updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
+    registerSeries: (request) => http.postJson<SeriesRegistration>('/series/copies', request),
     searchSeries: (query) =>
       http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),
     listRemovals({ page, query, reason, sort, size }) {
