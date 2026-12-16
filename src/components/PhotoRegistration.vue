@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { getAiKeyStatus } from '@/api/aiKeyApi'
 import { ApiError } from '@/api/ApiError'
 import { lookUpReading, readBookPhoto } from '@/api/bookPhotoApi'
+import { openChat, readClipboard } from '@/composables/aiChat'
 import { draftFromReading, type CopyDraft } from '@/composables/copyDraft'
 import { openLink } from '@/composables/openLink'
 import { openPhotoForReading, PHOTO_ACCEPT } from '@/composables/photo'
@@ -22,6 +23,8 @@ const emit = defineEmits<{
 
 // The service refuses a missing or rejected key with this status
 const KEY_PROBLEM = 409
+// One row per line of the prompt, so that it is read by sliding sideways, not downwards
+const PROMPT_LINES = READING_PROMPT.split('\n').length
 const CHATS = [
   { name: 'Claude', address: 'https://claude.ai/new' },
   { name: 'ChatGPT', address: 'https://chatgpt.com/' },
@@ -37,6 +40,10 @@ const needsKey = ref(false)
 const answer = ref('')
 const answerError = ref<string | null>(null)
 const copyMessage = ref<string | null>(null)
+const hasOpenedChat = ref(false)
+// An answer the person copied in the chat, found when they come back to the program
+const copiedAnswer = ref<string | null>(null)
+let lastClipboard = ''
 
 // The shortcut: the program reads the photo itself, with the key of the person
 const hasKey = ref(false)
@@ -52,6 +59,40 @@ async function copyPrompt() {
     copyMessage.value = 'Não foi possível copiar. Selecione o texto do prompt e copie.'
   }
 }
+
+function openChatOf(address: string) {
+  hasOpenedChat.value = true
+  openChat(address)
+}
+
+async function lookForCopiedAnswer() {
+  if (reading.value || isReading.value || errorMessage.value) {
+    return
+  }
+  const copied = await readClipboard()
+  if (copied === lastClipboard) {
+    return
+  }
+  lastClipboard = copied
+  try {
+    parseReading(copied)
+    copiedAnswer.value = copied
+  } catch {
+    copiedAnswer.value = null
+  }
+}
+
+function useCopiedAnswer() {
+  answer.value = copiedAnswer.value ?? ''
+  copiedAnswer.value = null
+  return readAnswer()
+}
+
+onMounted(() => {
+  window.addEventListener('focus', lookForCopiedAnswer)
+  void lookForCopiedAnswer()
+})
+onBeforeUnmount(() => window.removeEventListener('focus', lookForCopiedAnswer))
 
 async function readAnswer() {
   if (isReading.value) {
@@ -185,7 +226,14 @@ function readSummary(read: BookPhotoReading): string {
           <p v-if="copyMessage" class="hint" role="status">{{ copyMessage }}</p>
           <details>
             <summary>Ver o prompt</summary>
-            <textarea :value="READING_PROMPT" readonly rows="10" aria-label="Prompt" />
+            <textarea
+              class="prompt"
+              :value="READING_PROMPT"
+              :rows="PROMPT_LINES"
+              wrap="off"
+              readonly
+              aria-label="Prompt"
+            />
           </details>
         </li>
         <li>
@@ -196,11 +244,23 @@ function readSummary(read: BookPhotoReading): string {
               :key="chat.name"
               type="button"
               class="button"
-              @click="openLink(chat.address)"
+              @click="openChatOf(chat.address)"
             >
               Abrir o {{ chat.name }}
             </button>
           </div>
+          <p v-if="hasOpenedChat" class="hint">
+            O chat abriu em outra janela. Se o login não funcionar nela,
+            <button
+              v-for="chat in CHATS"
+              :key="chat.name"
+              type="button"
+              class="link"
+              @click="openLink(chat.address)"
+            >
+              abra o {{ chat.name }} no navegador</button
+            >.
+          </p>
         </li>
         <li>
           <label for="reading-answer">Cole aqui a resposta da IA.</label>
@@ -212,6 +272,12 @@ function readSummary(read: BookPhotoReading): string {
             :aria-invalid="!!answerError"
           />
           <p v-if="answerError" class="error" role="alert">{{ answerError }}</p>
+          <div v-if="copiedAnswer" class="copied" role="status">
+            <p>Encontrei uma resposta copiada.</p>
+            <button type="button" class="button primary" @click="useCopiedAnswer">
+              Usar a resposta copiada
+            </button>
+          </div>
           <button
             type="button"
             class="button primary"
@@ -272,6 +338,29 @@ textarea {
   color: var(--color-text);
   font: inherit;
   resize: vertical;
+}
+
+.prompt {
+  overflow-x: auto;
+  resize: none;
+  white-space: pre;
+}
+
+.copied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .error {
