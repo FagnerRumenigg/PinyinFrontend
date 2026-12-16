@@ -21,6 +21,7 @@ import LoansView from '@/views/LoansView.vue'
 // Collections are hidden for now
 // import OrganizeCollectionView from '@/views/OrganizeCollectionView.vue'
 import PlaceInShelfView from '@/views/PlaceInShelfView.vue'
+import RegistryView from '@/views/RegistryView.vue'
 import SettingsView from '@/views/SettingsView.vue'
 import WishesView from '@/views/WishesView.vue'
 
@@ -29,6 +30,7 @@ import { MENU_ITEMS } from './menu'
 
 const SCREENS: Record<string, Component> = {
   library: LibraryView,
+  registry: RegistryView,
   // Collections are hidden for now
   // collections: CollectionsView,
   wishes: WishesView,

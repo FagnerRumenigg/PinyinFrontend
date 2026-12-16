@@ -5,7 +5,7 @@ export interface Detail {
   value: string
 }
 
-const TYPE_LABELS: Record<WorkType, string> = { BOOK: 'Livro', COMIC: 'HQ', MANGA: 'Mangá' }
+export const TYPE_LABELS: Record<WorkType, string> = { BOOK: 'Livro', COMIC: 'HQ', MANGA: 'Mangá' }
 
 /** 39.9 as it is written here: "R$ 39,90". */
 export function formatPrice(price: number): string {

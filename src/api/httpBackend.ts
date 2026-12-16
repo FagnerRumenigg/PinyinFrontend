@@ -3,6 +3,7 @@ import type { Collection, CollectionPage } from '@/types/collection'
 import type { ShelfDetail, ShelfPage } from '@/types/shelf'
 import type { ChosenGroup, Copy, CopyPage, SelectionFilter, SelectionSummary } from '@/types/copy'
 import type { Loan, LoanedCopyPage } from '@/types/loan'
+import type { RegistryEntries, RegistryKind, RegistryPage } from '@/types/registry'
 import type { Removal, RemovedCopyPage } from '@/types/removal'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
 import type { Series, SeriesRegistration } from '@/types/series'
@@ -13,6 +14,12 @@ import type { Backend } from './Backend'
 import type { HttpClient } from './httpClient'
 
 const STARTUP_TIMEOUT_MS = 10_000
+
+const REGISTRY_PATHS: Record<RegistryKind, string> = {
+  series: '/series/registry',
+  authors: '/authors',
+  people: '/people',
+}
 
 /**
  * The REST contract of the back-end. The startup timeout is how long the check made on opening
@@ -73,6 +80,20 @@ export function createHttpBackend(
     registerSeries: (request) => http.postJson<SeriesRegistration>('/series/copies', request),
     searchSeries: (query) =>
       http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),
+    listRegistry<Kind extends RegistryKind>(
+      kind: Kind,
+      { page, query, size }: { page: number; query: string; size: number },
+    ) {
+      const params = new URLSearchParams({ page: String(page), size: String(size) })
+      if (query.trim()) {
+        params.set('query', query.trim())
+      }
+      return http.getJson<RegistryPage<RegistryEntries[Kind]>>(`${REGISTRY_PATHS[kind]}?${params}`)
+    },
+    changeRegistryEntry: (kind, name, change) =>
+      http.put(`${REGISTRY_PATHS[kind]}?${new URLSearchParams({ name })}`, change),
+    deleteRegistryEntry: (kind, name) =>
+      http.delete(`${REGISTRY_PATHS[kind]}?${new URLSearchParams({ name })}`),
     listRemovals({ page, query, reason, sort, size }) {
       const params = new URLSearchParams({ page: String(page), sort, size: String(size) })
       if (query.trim()) {
