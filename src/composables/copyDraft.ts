@@ -1,5 +1,5 @@
 import type { BookReadingFields, CatalogEdition } from '@/types/catalog'
-import type { Copy, CopyRequest, WorkType } from '@/types/copy'
+import type { Copy, CopyCondition, CopyRequest, WorkType } from '@/types/copy'
 import type { Series } from '@/types/series'
 
 export type VolumeKind = 'unknown' | 'single' | 'numbered'
@@ -18,6 +18,9 @@ export interface CopyDraft {
   volumeNumber: string
   acquiredOn: string
   notes: string
+  condition: CopyCondition | ''
+  location: string
+  price: string
   collectionIds: number[]
 }
 
@@ -37,6 +40,9 @@ export function emptyDraft(): CopyDraft {
     volumeNumber: '',
     acquiredOn: '',
     notes: '',
+    condition: '',
+    location: '',
+    price: '',
     collectionIds: [],
   }
 }
@@ -63,6 +69,9 @@ export function toDraft(copy: Copy): CopyDraft {
     volumeNumber: copy.volume ? String(copy.volume) : '',
     acquiredOn: copy.acquiredOn ?? '',
     notes: copy.notes ?? '',
+    condition: copy.condition ?? '',
+    location: copy.location ?? '',
+    price: copy.price?.toFixed(2).replace('.', ',') ?? '',
     collectionIds: copy.collections.map(({ id }) => id).sort((first, second) => first - second),
   }
 }
@@ -124,6 +133,21 @@ export function isMissingVolumeNumber(draft: CopyDraft): boolean {
   return draft.volumeKind === 'numbered' && !/^[1-9]\d*$/.test(String(draft.volumeNumber))
 }
 
+/** The typed price as a number: "R$ 1.234,56", "39,9" or "39.90". null when empty. */
+export function parsePrice(typed: string): number | null {
+  const digits = typed.replace(/R\$|\s/g, '')
+  if (!digits) {
+    return null
+  }
+  // With a comma, the dots only separate the thousands
+  const plain = digits.includes(',') ? digits.replace(/\./g, '').replace(',', '.') : digits
+  return /^\d{1,7}(\.\d{1,2})?$/.test(plain) ? Number(plain) : NaN
+}
+
+export function isInvalidPrice(draft: CopyDraft): boolean {
+  return Number.isNaN(parsePrice(draft.price))
+}
+
 export function toRequest(draft: CopyDraft): CopyRequest {
   const volumes: Record<VolumeKind, number | null> = {
     unknown: null,
@@ -142,6 +166,9 @@ export function toRequest(draft: CopyDraft): CopyRequest {
     volume: volumes[draft.volumeKind],
     acquiredOn: optional(draft.acquiredOn),
     notes: optional(draft.notes),
+    condition: draft.condition || null,
+    location: optional(draft.location),
+    price: parsePrice(draft.price),
     collectionIds: draft.collectionIds,
   }
 }
