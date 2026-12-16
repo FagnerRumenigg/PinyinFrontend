@@ -43,6 +43,8 @@ export interface Backend {
   getCopy(id: number): Promise<Copy>
   createCopy(request: CopyRequest): Promise<Copy>
   updateCopy(id: number, request: CopyRequest): Promise<Copy>
+  /** For good, with their covers and loans: all of them or none. */
+  deleteCopies(copyIds: number[]): Promise<void>
   searchSeries(query: string): Promise<Series[]>
   /** Creates the volumes the person does not have yet, all or nothing. */
   registerSeries(request: SeriesRegistrationRequest): Promise<SeriesRegistration>

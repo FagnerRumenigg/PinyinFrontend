@@ -69,6 +69,7 @@ export function createHttpBackend(
     removeCover: (id) => http.delete(`/copies/${id}/cover`),
     createCopy: (request) => http.postJson<Copy>('/copies', request),
     updateCopy: (id, request) => http.putJson<Copy>(`/copies/${id}`, request),
+    deleteCopies: (copyIds) => http.post('/copies/deletion', { copyIds }),
     registerSeries: (request) => http.postJson<SeriesRegistration>('/series/copies', request),
     searchSeries: (query) =>
       http.getJson<Series[]>(`/series?${new URLSearchParams({ query: query.trim() })}`),

@@ -113,6 +113,9 @@ reload()
     <div class="viewing">
       <ViewToggle v-model="mode" />
       <FaceToggle v-if="hasBooks && isFurniture" v-model="face" />
+      <RouterLink v-if="hasBooks" :to="{ name: 'delete-copies' }" class="button delete-many">
+        Excluir vários
+      </RouterLink>
     </div>
 
     <div v-if="isList && (hasCopies || hasFilters)" class="filters">
@@ -176,6 +179,10 @@ reload()
   flex-wrap: wrap;
   gap: 12px 24px;
   margin-top: 16px;
+}
+
+.delete-many {
+  margin-left: auto;
 }
 
 .filters {
