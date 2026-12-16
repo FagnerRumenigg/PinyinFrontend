@@ -82,7 +82,7 @@ A aba “Cadastrar por foto” lê um livro por vez. O resultado só preenche o 
 **Pelo chat da pessoa (padrão).** O app não tem IA nem chave: a pessoa usa o chat que já tem (Claude, ChatGPT…).
 
 1. “Copiar prompt” (`composables/readingPrompt.ts`; o texto aparece sem quebra de linha, para rolar para o lado) pede ao chat só um JSON com título, autores, editora, ISBN e volume, lendo apenas o que está escrito na foto.
-2. A pessoa anexa a foto no chat e cola o prompt. “Abrir o Claude” e “Abrir o ChatGPT” abrem o chat numa janela do próprio programa (só esses dois sites); se o login não funcionar nela, há o link para abrir no navegador.
+2. A pessoa anexa a foto no chat e cola o prompt. “Abrir o Claude” e “Abrir o ChatGPT” abrem o site no navegador da pessoa, onde ela já está logada. (Numa janela do programa o login do Claude não funcionou, e um iframe é recusado pelos dois sites.)
 3. Cola a resposta e “Ler resposta”. Ao voltar o foco para o programa, ele olha a área de transferência e, se houver ali um JSON de livro, oferece “Usar a resposta copiada”; nada é lido do site do chat. `parseReading` aceita cercas de código, texto em volta, aspas tipográficas, autores em texto e volume como número ou texto; recusa o que não for um JSON com título, autor ou ISBN. O back-end (`POST /catalog/reading`) procura a edição no catálogo e a tela segue como a busca por catálogo.
 
 **Atalho com chave (opcional).** Com uma chave da API em **Configurações > Cadastro por foto**, aparece “Escolher foto e ler agora”: o app reduz a foto (HEIC incluso) a até 1568 px em JPEG e o back-end a lê com o Claude (Anthropic). A chave é do usuário, fica no banco local e nunca é mostrada de novo; dentro do instalador seria pública, porque o repositório é aberto. Só a foto sai do computador.

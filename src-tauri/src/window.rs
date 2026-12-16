@@ -2,9 +2,7 @@
 
 use tauri::plugin::TauriPlugin;
 use tauri::window::Color;
-use tauri::{App, AppHandle, LogicalSize, Manager, Theme, WebviewWindow, Window, WindowEvent, Wry};
-
-use crate::chat::{self, CHAT_WINDOW};
+use tauri::{App, AppHandle, LogicalSize, Manager, Theme, WebviewWindow, Wry};
 
 const MAIN_WINDOW: &str = "main";
 
@@ -24,25 +22,14 @@ pub fn focus(app: &AppHandle) {
     }
 }
 
-/// The main window shows only the application: links to other places are opened by the browser.
-/// The chat window follows the chat and its login, which are secure addresses.
+/// The window shows only the application: links to other places are opened by the browser.
 pub fn stay_in_the_application() -> TauriPlugin<Wry> {
     tauri::plugin::Builder::new("stay-in-the-application")
-        .on_navigation(|webview, url| {
-            if webview.label() == CHAT_WINDOW {
-                return chat::may_show(url);
-            }
+        .on_navigation(|_, url| {
             let is_development = cfg!(debug_assertions) && url.host_str() == Some("localhost");
             url.host_str() == Some("tauri.localhost") || is_development
         })
         .build()
-}
-
-/// Without the main window the application has ended, even with the chat still open.
-pub fn end_with_the_main_window(window: &Window, event: &WindowEvent) {
-    if window.label() == MAIN_WINDOW && matches!(event, WindowEvent::Destroyed) {
-        chat::close(window.app_handle());
-    }
 }
 
 /// The "text size" of Windows enlarges the page, so the window has to grow by as much.

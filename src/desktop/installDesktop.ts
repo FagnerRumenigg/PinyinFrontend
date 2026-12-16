@@ -1,4 +1,4 @@
-import { invoke, isTauri } from '@tauri-apps/api/core'
+import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { readText } from '@tauri-apps/plugin-clipboard-manager'
 import { openUrl } from '@tauri-apps/plugin-opener'
@@ -15,7 +15,6 @@ export function installDesktop(): void {
   window.biblioteca = {
     close: () => void getCurrentWindow().close(),
     openLink: (url) => void openWebLink(url, openUrl),
-    openChat: (url) => void invoke('open_chat', { url }).catch(() => openWebLink(url, openUrl)),
     readClipboard: () => readText().catch(() => ''),
     updates: createUpdatesBridge(isInstalled),
   }

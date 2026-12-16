@@ -2,31 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopBridge } from '@/types/desktop'
 
-import { openChat, readClipboard } from '../aiChat'
+import { readClipboard } from '../clipboard'
 
 afterEach(() => {
   delete window.biblioteca
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-})
-
-describe('openChat', () => {
-  it('uses the window of the program when there is one', () => {
-    const open = vi.fn<(url: string) => void>()
-    window.biblioteca = { openChat: open } as unknown as DesktopBridge
-
-    openChat('https://claude.ai/new')
-
-    expect(open).toHaveBeenCalledWith('https://claude.ai/new')
-  })
-
-  it('opens a tab of the browser outside of the program', () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null)
-
-    openChat('https://claude.ai/new')
-
-    expect(open).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
-  })
 })
 
 describe('readClipboard', () => {

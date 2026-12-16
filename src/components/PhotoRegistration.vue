@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 import { getAiKeyStatus } from '@/api/aiKeyApi'
 import { ApiError } from '@/api/ApiError'
 import { lookUpReading, readBookPhoto } from '@/api/bookPhotoApi'
-import { openChat, readClipboard } from '@/composables/aiChat'
+import { readClipboard } from '@/composables/clipboard'
 import { draftFromReading, type CopyDraft } from '@/composables/copyDraft'
 import { openLink } from '@/composables/openLink'
 import { openPhotoForReading, PHOTO_ACCEPT } from '@/composables/photo'
@@ -23,7 +23,7 @@ const emit = defineEmits<{
 
 // The service refuses a missing or rejected key with this status
 const KEY_PROBLEM = 409
-// One row per line of the prompt, so that it is read by sliding sideways, not downwards
+// One row per line of the prompt, and one for the sideways bar, so that it is read by sliding sideways, not downwards
 const PROMPT_LINES = READING_PROMPT.split('\n').length
 const CHATS = [
   { name: 'Claude', address: 'https://claude.ai/new' },
@@ -40,7 +40,6 @@ const needsKey = ref(false)
 const answer = ref('')
 const answerError = ref<string | null>(null)
 const copyMessage = ref<string | null>(null)
-const hasOpenedChat = ref(false)
 // An answer the person copied in the chat, found when they come back to the program
 const copiedAnswer = ref<string | null>(null)
 let lastClipboard = ''
@@ -58,11 +57,6 @@ async function copyPrompt() {
   } catch {
     copyMessage.value = 'Não foi possível copiar. Selecione o texto do prompt e copie.'
   }
-}
-
-function openChatOf(address: string) {
-  hasOpenedChat.value = true
-  openChat(address)
 }
 
 async function lookForCopiedAnswer() {
@@ -229,7 +223,7 @@ function readSummary(read: BookPhotoReading): string {
             <textarea
               class="prompt"
               :value="READING_PROMPT"
-              :rows="PROMPT_LINES"
+              :rows="PROMPT_LINES + 1"
               wrap="off"
               readonly
               aria-label="Prompt"
@@ -244,23 +238,11 @@ function readSummary(read: BookPhotoReading): string {
               :key="chat.name"
               type="button"
               class="button"
-              @click="openChatOf(chat.address)"
+              @click="openLink(chat.address)"
             >
               Abrir o {{ chat.name }}
             </button>
           </div>
-          <p v-if="hasOpenedChat" class="hint">
-            O chat abriu em outra janela. Se o login não funcionar nela,
-            <button
-              v-for="chat in CHATS"
-              :key="chat.name"
-              type="button"
-              class="link"
-              @click="openLink(chat.address)"
-            >
-              abra o {{ chat.name }} no navegador</button
-            >.
-          </p>
         </li>
         <li>
           <label for="reading-answer">Cole aqui a resposta da IA.</label>
@@ -340,6 +322,10 @@ textarea {
   resize: vertical;
 }
 
+details {
+  width: 100%;
+}
+
 .prompt {
   overflow-x: auto;
   resize: none;
@@ -351,16 +337,6 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .error {

@@ -116,21 +116,6 @@ describe('registration by photo with the chat of the person', () => {
     expect(open_).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
   })
 
-  it('opens the chat in a window of the program, with the browser as the plan B', async () => {
-    stubService({})
-    const openChat = vi.fn<(url: string) => void>()
-    const openLink = vi.fn<(url: string) => void>()
-    window.biblioteca = { openChat, openLink } as unknown as DesktopBridge
-    const { wrapper } = await open()
-    await press(wrapper, 'Cadastrar por foto')
-
-    await press(wrapper, 'Abrir o ChatGPT')
-    await press(wrapper, 'abra o ChatGPT no navegador')
-
-    expect(openChat).toHaveBeenCalledWith('https://chatgpt.com/')
-    expect(openLink).toHaveBeenCalledWith('https://chatgpt.com/')
-  })
-
   it('offers the answer that was copied in the chat', async () => {
     const calls = stubService({ 'POST /catalog/reading': json({ ...READING, editions: [] }) })
     const readClipboard = vi.fn<() => Promise<string>>(async () => 'não é uma resposta')
