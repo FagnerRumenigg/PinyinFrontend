@@ -11,7 +11,7 @@ defineEmits<{ restore: [removed: RemovedCopy] }>()
 </script>
 
 <template>
-  <table>
+  <table class="stacking">
     <thead>
       <tr>
         <th scope="col">Exemplar</th>
@@ -33,7 +33,7 @@ defineEmits<{ restore: [removed: RemovedCopy] }>()
             </div>
           </div>
         </td>
-        <td class="date">{{ formatDate(removed.removal.removedOn) }}</td>
+        <td class="date" data-label="Saída">{{ formatDate(removed.removal.removedOn) }}</td>
         <td>
           <p v-if="removed.removal.reason" class="reason">
             {{ REASON_LABELS[removed.removal.reason] }}

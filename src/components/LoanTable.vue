@@ -18,7 +18,7 @@ function about(copy: CopySummary): string {
 </script>
 
 <template>
-  <table>
+  <table class="stacking">
     <thead>
       <tr>
         <th scope="col">Exemplar</th>
@@ -41,10 +41,14 @@ function about(copy: CopySummary): string {
             </div>
           </div>
         </td>
-        <td>{{ loaned.loan.recipient }}</td>
-        <td class="date">{{ formatDate(loaned.loan.lentOn) }}</td>
-        <td v-if="isHistory" class="date">{{ formatDate(loaned.loan.closedOn!) }}</td>
-        <td v-else class="date">{{ loaned.loan.dueOn ? formatDate(loaned.loan.dueOn) : '—' }}</td>
+        <td data-label="Para quem">{{ loaned.loan.recipient }}</td>
+        <td class="date" data-label="Emprestado em">{{ formatDate(loaned.loan.lentOn) }}</td>
+        <td v-if="isHistory" class="date" data-label="Encerrado em">
+          {{ formatDate(loaned.loan.closedOn!) }}
+        </td>
+        <td v-else class="date" data-label="Devolução prevista">
+          {{ loaned.loan.dueOn ? formatDate(loaned.loan.dueOn) : '—' }}
+        </td>
         <td>
           <span
             class="badge"

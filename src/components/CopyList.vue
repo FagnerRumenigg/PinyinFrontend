@@ -48,7 +48,7 @@ function volume(copy: CopyListItem): string {
 </script>
 
 <template>
-  <table>
+  <table class="stacking">
     <thead>
       <tr>
         <th scope="col">Exemplar</th>
@@ -156,11 +156,6 @@ td {
   border-bottom: 1px solid var(--color-accent);
 }
 
-/* A long title may break anywhere; the names of the columns and the volume never do */
-th {
-  overflow-wrap: normal;
-}
-
 .work {
   display: flex;
   align-items: center;
@@ -222,37 +217,4 @@ th {
   white-space: nowrap;
 }
 
-/* In a narrow window the columns do not fit: each book takes a line for its title and one for the rest */
-@media (max-width: 1100px) {
-  thead,
-  .blank {
-    display: none;
-  }
-
-  table,
-  tbody {
-    display: block;
-  }
-
-  tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--color-accent);
-  }
-
-  td {
-    padding: 6px 14px;
-    border: 0;
-  }
-
-  td:first-child {
-    flex-basis: 100%;
-  }
-
-  .action {
-    margin-left: auto;
-  }
-}
 </style>
