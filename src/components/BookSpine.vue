@@ -17,6 +17,7 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   >
     <span v-if="copy.lent" class="ribbon" />
     <span class="title">{{ copy.title }}</span>
+    <span v-if="copy.editionName" class="edition">{{ copy.editionName }}</span>
     <span v-if="copy.volume" class="volume">{{ copy.volume }}</span>
   </span>
 </template>
@@ -65,6 +66,22 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
   font-size: var(--text-body);
 }
 
+/* Under the name, in the gold of the bands; it gives way before the name does */
+.edition {
+  flex: 0 3 auto;
+  min-height: 0;
+  max-height: 45%;
+  overflow: hidden;
+  color: #d9b45c;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-small);
+  font-weight: 700;
+  /* Readable over the light tones too */
+  text-shadow: 0 0 3px rgb(0 0 0 / 80%);
+}
+
 .volume {
   flex: none;
   margin-top: auto;
@@ -97,6 +114,11 @@ defineProps<{ copy: CopySummary; lying?: boolean }>()
 }
 
 .lying .title {
+  writing-mode: horizontal-tb;
+}
+
+.lying .edition {
+  max-width: 45%;
   writing-mode: horizontal-tb;
 }
 

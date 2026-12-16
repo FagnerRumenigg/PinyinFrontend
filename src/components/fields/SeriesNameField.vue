@@ -30,7 +30,7 @@ async function chooseSeries() {
       @change="chooseSeries"
     />
     <datalist id="series-options">
-      <option v-for="series in options" :key="series.name" :value="series.name" />
+      <option v-for="name in options" :key="name" :value="name" />
     </datalist>
     <p v-if="errors.series" class="error">{{ errors.series }}</p>
     <p v-else-if="notice" class="hint" role="status">{{ notice }}</p>

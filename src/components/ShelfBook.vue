@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import { isAnimated } from '@/composables/animations'
+import { seriesLabel } from '@/composables/copyDetails'
 import { takeMoment } from '@/composables/copyMoments'
 import { bookTransitionName } from '@/composables/featuredBook'
 import type { BookFace } from '@/composables/useBookFace'
@@ -10,6 +11,7 @@ import type { CopySummary } from '@/types/copy'
 
 import BookSpine from './BookSpine.vue'
 import CopyCover from './CopyCover.vue'
+import EditionTag from './EditionTag.vue'
 
 const props = defineProps<{
   copy: CopySummary
@@ -23,6 +25,9 @@ defineEmits<{ remove: [] }>()
 const isArriving = takeMoment(props.copy.id, 'arrived') && isAnimated('arrival')
 const book = useTemplateRef('book')
 
+// Two editions of a book only differ by it
+const name = computed(() => seriesLabel(props.copy.title, props.copy.editionName))
+
 onMounted(() => {
   if (isArriving) {
     book.value?.scrollIntoView?.({ block: 'nearest' })
@@ -35,12 +40,12 @@ onMounted(() => {
     ref="book"
     class="book"
     :class="{ arriving: isArriving, standing: face === 'spine', lying: face === 'pile', removable }"
-    :title="copy.lent ? `${copy.title} (emprestado)` : copy.title"
+    :title="copy.lent ? `${name} (emprestado)` : name"
     :data-shape="face ?? 'cover'"
   >
     <RouterLink
       :to="{ name: 'copy', params: { id: copy.id } }"
-      :aria-label="`Ver detalhes de ${copy.title}${copy.lent ? ', emprestado' : ''}`"
+      :aria-label="`Ver detalhes de ${name}${copy.lent ? ', emprestado' : ''}`"
       :draggable="removable || sortable ? 'false' : undefined"
     >
       <BookSpine
@@ -56,6 +61,7 @@ onMounted(() => {
         :volume="copy.volume"
         :style="{ viewTransitionName: bookTransitionName(copy.id) }"
       />
+      <EditionTag v-if="(face ?? 'cover') === 'cover'" class="edition" :name="copy.editionName" />
       <span v-if="copy.lent && (face ?? 'cover') === 'cover'" class="lent">Emprestado</span>
     </RouterLink>
     <button
@@ -229,6 +235,16 @@ a:focus-visible,
     transform: scale(1.04, 0.86);
   }
 }
+/* Over the top of the cover, as a band around the book */
+.edition {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  max-width: calc(100% - 16px);
+  transform: translateX(-50%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+}
+
 .lent {
   position: absolute;
   right: 6px;

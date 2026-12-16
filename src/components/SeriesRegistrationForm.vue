@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
+import { seriesLabel } from '@/composables/copyDetails'
 import { emptyDraft } from '@/composables/copyDraft'
 import {
   describeRegistration,
@@ -15,6 +16,7 @@ import AuthorsAndTypeFields from './fields/AuthorsAndTypeFields.vue'
 // Collections are hidden for now
 // import CollectionSelector from './fields/CollectionSelector.vue'
 import EditionFields from './fields/EditionFields.vue'
+import EditionNameField from './fields/EditionNameField.vue'
 import SeriesNameField from './fields/SeriesNameField.vue'
 import TitleField from './fields/TitleField.vue'
 import FormStatus from './FormStatus.vue'
@@ -37,7 +39,10 @@ const action = computed(() => {
 
 async function register() {
   nothingNew.value = null
-  const name = draft.value.series.trim() || draft.value.title.trim()
+  const name = seriesLabel(
+    draft.value.series.trim() || draft.value.title.trim(),
+    draft.value.editionName.trim(),
+  )
   const result = await submit(draft.value, volumes.value)
   if (!result) {
     return
@@ -68,6 +73,7 @@ async function register() {
 
         <div class="field-grid">
           <SeriesNameField v-model="draft" :errors="fieldErrors" hint="Em branco, vale o título." />
+          <EditionNameField v-model="draft" :errors="fieldErrors" />
 
           <div class="field">
             <label for="volumes">Volumes <span aria-hidden="true">*</span></label>

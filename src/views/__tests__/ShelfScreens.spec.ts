@@ -15,6 +15,7 @@ function summary(id: number, title: string): CopySummary {
     type: null,
     authors: [],
     series: null,
+    editionName: null,
     volume: null,
     isbn: null,
     fallbackCoverColor: '#333333',

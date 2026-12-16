@@ -2,12 +2,13 @@ import type {
   AuthorSummary,
   PersonSummary,
   RegistryEntries,
+  RegistryKey,
   RegistryKind,
   SeriesSummary,
 } from '@/types/registry'
 
 import { copyCountLabel } from './collectionLabels'
-import { TYPE_LABELS } from './copyDetails'
+import { seriesLabel, TYPE_LABELS } from './copyDetails'
 
 export interface RegistryTab {
   kind: RegistryKind
@@ -65,6 +66,11 @@ const DESCRIPTIONS: { [Kind in RegistryKind]: (entry: RegistryEntries[Kind]) => 
     ]
       .filter(Boolean)
       .join(' · '),
+}
+
+/** The whole name of an entry, with the edition of a series. */
+export function entryLabel({ name, editionName }: RegistryKey): string {
+  return seriesLabel(name, editionName)
 }
 
 /** The line under the name of an entry. */

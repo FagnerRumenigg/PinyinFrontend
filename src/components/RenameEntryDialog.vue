@@ -16,7 +16,8 @@ const typed = ref(props.name)
 
 const { isMergeAsked, isSaving, errorMessage, fieldErrors, confirm } = useRename(
   () => typed.value,
-  (merge) => changeRegistryEntry(props.kind, props.name, { name: typed.value.trim(), merge }),
+  (merge) =>
+    changeRegistryEntry(props.kind, { name: props.name }, { name: typed.value.trim(), merge }),
 )
 
 async function save() {

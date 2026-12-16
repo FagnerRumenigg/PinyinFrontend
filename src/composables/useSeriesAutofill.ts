@@ -19,7 +19,9 @@ export function useSeriesAutofill(draft: () => CopyDraft) {
   // Once the field holds a saved name the choice is made, and the browser must close the list
   const options = computed(() => {
     const isChosen = suggestions.value.some((series) => series.name === draft().series)
-    return isChosen ? [] : suggestions.value
+    // Each edition is suggested apart, but the name is written once
+    const names = new Set(suggestions.value.map((series) => series.name))
+    return isChosen ? [] : [...names]
   })
 
   function suggest() {
@@ -47,7 +49,8 @@ export function useSeriesAutofill(draft: () => CopyDraft) {
     notice.value = null
     await pending
     const typed = comparable(draft().series)
-    const chosen = suggestions.value.find((series) => comparable(series.name) === typed)
+    const named = suggestions.value.filter((series) => comparable(series.name) === typed)
+    const chosen = ofTypedEdition(named)
     if (!chosen) {
       return false
     }
@@ -59,6 +62,16 @@ export function useSeriesAutofill(draft: () => CopyDraft) {
     }
     notice.value = `Preenchido a partir de ${chosen.name}: ${filled.join(', ')}.`
     return true
+  }
+
+  /** The one of the edition typed or, without it, of the common one. */
+  function ofTypedEdition(named: Series[]): Series | undefined {
+    const edition = comparable(draft().editionName)
+    return (
+      named.find((series) => comparable(series.editionName ?? '') === edition) ??
+      named.find((series) => !series.editionName) ??
+      named[0]
+    )
   }
 
   return { options, notice, suggest, applyChosen }

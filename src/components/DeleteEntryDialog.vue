@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { deleteRegistryEntry } from '@/api/registryApi'
-import { deletionWarning, isDeletionBlocked } from '@/composables/registryTabs'
+import { deletionWarning, entryLabel, isDeletionBlocked } from '@/composables/registryTabs'
 import { useSubmission } from '@/composables/useSubmission'
 import type { RegistryEntry, RegistryKind } from '@/types/registry'
 
@@ -14,20 +14,20 @@ const emit = defineEmits<{ close: []; deleted: [] }>()
 
 const isBlocked = computed(() => isDeletionBlocked(props.entry))
 
-const { isSaving, errorMessage, submit } = useSubmission(async (name: string) => {
-  await deleteRegistryEntry(props.kind, name)
+const { isSaving, errorMessage, submit } = useSubmission(async (entry: RegistryEntry) => {
+  await deleteRegistryEntry(props.kind, entry)
   return true
 })
 
 async function confirm() {
-  if (await submit(props.entry.name)) {
+  if (await submit(props.entry)) {
     emit('deleted')
   }
 }
 </script>
 
 <template>
-  <ModalDialog title="Excluir" :subtitle="`Excluir “${entry.name}”?`" @close="emit('close')">
+  <ModalDialog title="Excluir" :subtitle="`Excluir “${entryLabel(entry)}”?`" @close="emit('close')">
     <form class="dialog-form" @submit.prevent="confirm">
       <FormStatus :message="errorMessage" />
       <p v-if="isBlocked">

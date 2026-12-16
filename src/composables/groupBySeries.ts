@@ -1,5 +1,7 @@
 import type { CopySummary } from '@/types/copy'
 
+import { seriesLabel } from './copyDetails'
+
 export interface ShelfEntry {
   series: string | null
   copies: CopySummary[]
@@ -10,10 +12,11 @@ export function groupBySeries(copies: CopySummary[]): ShelfEntry[] {
   const entries: ShelfEntry[] = []
   for (const copy of copies) {
     const previous = entries[entries.length - 1]
-    if (copy.series && previous?.series === copy.series) {
+    const series = copy.series && seriesLabel(copy.series, copy.editionName)
+    if (series && previous?.series === series) {
       previous.copies.push(copy)
     } else {
-      entries.push({ series: copy.series, copies: [copy] })
+      entries.push({ series, copies: [copy] })
     }
   }
   return entries

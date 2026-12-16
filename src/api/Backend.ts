@@ -27,6 +27,7 @@ import type {
 import type {
   Rename,
   RegistryEntries,
+  RegistryKey,
   RegistryKind,
   RegistryPage,
   RegistrySearch,
@@ -62,11 +63,11 @@ export interface Backend {
   /** Changes it wherever it is written. Fails with 409 when a join must be confirmed. */
   changeRegistryEntry(
     kind: RegistryKind,
-    name: string,
+    entry: RegistryKey,
     change: Rename | SeriesUpdate,
   ): Promise<void>
   /** A series takes its volumes, an author leaves the books and a person takes their loans. */
-  deleteRegistryEntry(kind: RegistryKind, name: string): Promise<void>
+  deleteRegistryEntry(kind: RegistryKind, entry: RegistryKey): Promise<void>
   /** Creates the volumes the person does not have yet, all or nothing. */
   registerSeries(request: SeriesRegistrationRequest): Promise<SeriesRegistration>
   listRemovals(search: RemovalSearch): Promise<RemovedCopyPage>

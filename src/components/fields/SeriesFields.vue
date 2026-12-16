@@ -2,6 +2,7 @@
 import type { CopyDraft, VolumeKind } from '@/composables/copyDraft'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
+import EditionNameField from './EditionNameField.vue'
 import SeriesNameField from './SeriesNameField.vue'
 
 const VOLUME_KINDS: { value: VolumeKind; label: string }[] = [
@@ -17,7 +18,8 @@ const emit = defineEmits<{ filled: [] }>()
 
 <template>
   <div class="field-grid">
-    <SeriesNameField v-model="draft" class="wide" :errors="errors" @filled="emit('filled')" />
+    <SeriesNameField v-model="draft" :errors="errors" @filled="emit('filled')" />
+    <EditionNameField v-model="draft" :errors="errors" />
 
     <div class="volume-row wide">
       <fieldset class="volume">

@@ -6,11 +6,12 @@ import { listRegistry } from '@/api/registryApi'
 import AppIcon from '@/components/AppIcon.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import DeleteEntryDialog from '@/components/DeleteEntryDialog.vue'
+import EditionTag from '@/components/EditionTag.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import ListPagination from '@/components/ListPagination.vue'
 import RenameEntryDialog from '@/components/RenameEntryDialog.vue'
 import SeriesEditDialog from '@/components/SeriesEditDialog.vue'
-import { describeEntry, REGISTRY_TABS } from '@/composables/registryTabs'
+import { describeEntry, entryLabel, REGISTRY_TABS } from '@/composables/registryTabs'
 import { useNotice } from '@/composables/useNotice'
 import { useNumberedPages } from '@/composables/useNumberedPages'
 import { useTypedTerm } from '@/composables/useTypedTerm'
@@ -59,7 +60,7 @@ async function finishEdition(name: string) {
 }
 
 async function finishDeletion() {
-  notify(`“${removed.value?.name}” foi excluído.`)
+  notify(`“${entryLabel(removed.value!)}” foi excluído.`)
   removed.value = null
   await reload()
 }
@@ -104,15 +105,18 @@ watch([() => tab.value.kind, searched], () => show(1), { immediate: true })
     </div>
 
     <ul v-if="entries.length" class="entries">
-      <li v-for="entry in entries" :key="entry.name">
+      <li v-for="entry in entries" :key="entryLabel(entry)">
         <span class="text">
-          <span class="name">{{ entry.name }}</span>
+          <span class="name">
+            {{ entry.name }}
+            <EditionTag :name="'editionName' in entry ? entry.editionName : null" />
+          </span>
           <span class="detail">{{ describeEntry(tab.kind, entry) }}</span>
         </span>
         <button
           type="button"
           class="button"
-          :aria-label="`Editar ${entry.name}`"
+          :aria-label="`Editar ${entryLabel(entry)}`"
           @click="edited = entry"
         >
           <ButtonContent icon="edit" label="Editar" />
@@ -120,7 +124,7 @@ watch([() => tab.value.kind, searched], () => show(1), { immediate: true })
         <button
           type="button"
           class="button"
-          :aria-label="`Excluir ${entry.name}`"
+          :aria-label="`Excluir ${entryLabel(entry)}`"
           @click="removed = entry"
         >
           <ButtonContent icon="trash" label="Excluir" />

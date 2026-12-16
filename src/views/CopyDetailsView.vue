@@ -6,6 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import BackLink from '@/components/BackLink.vue'
 import ButtonContent from '@/components/ButtonContent.vue'
 import CopyCover from '@/components/CopyCover.vue'
+import EditionTag from '@/components/EditionTag.vue'
 import ErrorNotice from '@/components/ErrorNotice.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import RemoveCopyDialog from '@/components/RemoveCopyDialog.vue'
@@ -120,6 +121,7 @@ load()
         </Transition>
       </div>
       <h2 class="title">{{ copy.title }}</h2>
+      <EditionTag :name="copy.editionName" />
       <p v-if="copy.authors.length" class="subtitle">{{ copy.authors.join(' · ') }}</p>
       <Transition name="stamp" mode="out-in" :appear="isJustLent" :css="animatesLending">
         <p :key="situation.label" class="badge">
