@@ -30,8 +30,13 @@ const LIVING_ROOM: ShelfDetail = {
   id: 2,
   name: 'Sala',
   rows: [
-    { id: 20, position: 1, copies: [summary(1, 'Uzumaki'), summary(2, 'Gideon Falls')] },
-    { id: 21, position: 2, copies: [] },
+    {
+      id: 20,
+      position: 1,
+      name: null,
+      copies: [summary(1, 'Uzumaki'), summary(2, 'Gideon Falls')],
+    },
+    { id: 21, position: 2, name: null, copies: [] },
   ],
 }
 
@@ -172,6 +177,30 @@ describe('Estante da biblioteca', () => {
     await click('Adicionar prateleira')
 
     expect(posts(fetchMock)[0]![0]).toBe('/api/shelves/2/rows')
+  })
+
+  it('names a level', async () => {
+    const fetchMock = stubLibrary([LIVING_ROOM])
+    const { wrapper, click, submit } = await open('/')
+
+    await wrapper.get('[aria-label="Ações da prateleira 1"]').trigger('click')
+    await click('Nomear prateleira')
+    await wrapper.get('#row-name').setValue(' Mangás ')
+    await submit()
+
+    const [path, init] = fetchMock.mock.calls.find(([, sent]) => sent?.method === 'PUT')!
+    expect(path).toBe('/api/shelves/2/rows/20')
+    expect(JSON.parse(String(init?.body))).toEqual({ name: 'Mangás' })
+  })
+
+  it('calls a level by its name', async () => {
+    const [first, second] = LIVING_ROOM.rows
+    stubLibrary([{ ...LIVING_ROOM, rows: [{ ...first!, name: 'Mangás' }, second!] }])
+    const { wrapper } = await open('/')
+
+    expect(wrapper.text()).toContain('Mangás · 2 exemplares')
+    expect(wrapper.find('[aria-label="Ações da prateleira “Mangás”"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Prateleira 2')
   })
 
   it('takes a book off the shelf', async () => {
@@ -377,6 +406,7 @@ describe('Modo pilha', () => {
       {
         id: 20,
         position: 1,
+        name: null,
         copies: [
           summary(1, 'Uzumaki'),
           summary(2, 'Gideon Falls'),

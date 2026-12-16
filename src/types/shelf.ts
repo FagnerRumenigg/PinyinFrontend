@@ -20,6 +20,8 @@ export interface ShelfPage {
 export interface ShelfRow {
   id: number
   position: number
+  /** null while the person has not named it */
+  name: string | null
   copies: CopySummary[]
 }
 

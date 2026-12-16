@@ -8,7 +8,7 @@ import ModalDialog from './ModalDialog.vue'
 
 const props = defineProps<{
   shelfId: number
-  row: { id: number; label: string; copyCount: number }
+  row: { id: number; reference: string; copyCount: number }
 }>()
 const emit = defineEmits<{ close: []; deleted: [] }>()
 
@@ -27,7 +27,7 @@ async function confirm() {
 <template>
   <ModalDialog
     title="Remover prateleira"
-    :subtitle="`Remover a ${row.label.toLowerCase()}?`"
+    :subtitle="`Remover a ${row.reference}?`"
     @close="emit('close')"
   >
     <form class="dialog-form" @submit.prevent="confirm">

@@ -72,6 +72,8 @@ export interface Backend {
   deleteShelf(id: number): Promise<void>
   addShelfRow(id: number): Promise<ShelfDetail>
   /** The copies of the level stay in the library, on no shelf. */
+  /** A blank name leaves the level with its number. */
+  renameShelfRow(id: number, rowId: number, name: string): Promise<ShelfDetail>
   removeShelfRow(id: number, rowId: number): Promise<void>
   /** The copies go to the end of the level, wherever they were. */
   placeInShelf(id: number, rowId: number, copyIds: number[]): Promise<ShelfDetail>

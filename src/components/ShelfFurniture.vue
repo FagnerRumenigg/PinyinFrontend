@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { addShelfRow, takeOutOfShelf } from '@/api/shelvesApi'
 import { leaveShelf } from '@/composables/bookExit'
-import { rowLabel, shelfSummary } from '@/composables/shelfLabels'
+import { rowLabel, rowReference, shelfSummary } from '@/composables/shelfLabels'
 import type { BookFace } from '@/composables/useBookFace'
 import { useEdgeScroll } from '@/composables/useEdgeScroll'
 import { useNotice } from '@/composables/useNotice'
@@ -21,6 +21,7 @@ import DeleteShelfDialog from './DeleteShelfDialog.vue'
 import DeleteShelfRowDialog from './DeleteShelfRowDialog.vue'
 import FormStatus from './FormStatus.vue'
 import OrganizeShelfDialog from './OrganizeShelfDialog.vue'
+import RenameShelfRowDialog from './RenameShelfRowDialog.vue'
 import ShelfDialog from './ShelfDialog.vue'
 import ShelfRowBooks from './ShelfRowBooks.vue'
 
@@ -33,6 +34,7 @@ const { notify } = useNotice()
 const isRenaming = ref(false)
 const isDeleting = ref(false)
 const removedRowId = ref<number | null>(null)
+const renamedRow = ref<ShelfRow | null>(null)
 const isOrganizing = ref(false)
 const cabinet = useTemplateRef('cabinet')
 const bookActions = useTemplateRef('bookActions')
@@ -101,12 +103,17 @@ function copyCount() {
 
 function rowToRemove() {
   const row = props.shelf.rows.find((candidate) => candidate.id === removedRowId.value)
-  return row && { id: row.id, label: rowLabel(row.position), copyCount: row.copies.length }
+  return row && { id: row.id, reference: rowReference(row), copyCount: row.copies.length }
 }
 
 function finishRename() {
   isRenaming.value = false
   emit('reload')
+}
+
+function finishRenameRow(renamed: ShelfDetail) {
+  renamedRow.value = null
+  emit('changed', renamed)
 }
 
 function finishRemoveRow() {
@@ -141,9 +148,10 @@ function finishDelete() {
     <div ref="cabinet" class="cabinet">
       <div v-for="row in shelf.rows" :key="row.id" class="level">
         <div class="level-bar">
-          <h3>{{ rowLabel(row.position) }} · {{ copyCountLabel(row.copies.length) }}</h3>
-          <ActionMenu :label="`Ações da ${rowLabel(row.position).toLowerCase()}`">
+          <h3>{{ rowLabel(row) }} · {{ copyCountLabel(row.copies.length) }}</h3>
+          <ActionMenu :label="`Ações da ${rowReference(row)}`">
             <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
+            <button type="button" @click="renamedRow = row">Nomear prateleira</button>
             <button v-if="shelf.rows.length > 1" type="button" @click="removedRowId = row.id">
               Remover prateleira
             </button>
@@ -152,7 +160,7 @@ function finishDelete() {
         <ShelfRowBooks
           :copies="row.copies"
           :face="face"
-          :label="`Livros da ${rowLabel(row.position).toLowerCase()}`"
+          :label="`Livros da ${rowReference(row)}`"
           :dragged-id="draggedId"
           @drag-start="draggedId = $event.id"
           @drag-end="draggedId = null"
@@ -193,6 +201,13 @@ function finishDelete() {
       :shelf="shelf"
       @close="isDeleting = false"
       @deleted="finishDelete"
+    />
+    <RenameShelfRowDialog
+      v-if="renamedRow"
+      :shelf-id="shelf.id"
+      :row="renamedRow"
+      @close="renamedRow = null"
+      @saved="finishRenameRow"
     />
     <DeleteShelfRowDialog
       v-if="rowToRemove()"
@@ -266,6 +281,8 @@ h2 {
 }
 
 h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-body);
   font-weight: 700;
 }

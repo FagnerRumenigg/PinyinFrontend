@@ -123,6 +123,8 @@ export function createHttpBackend(
     updateShelf: (id, request) => http.putJson<ShelfDetail>(`/shelves/${id}`, request),
     deleteShelf: (id) => http.delete(`/shelves/${id}`),
     addShelfRow: (id) => http.postJson<ShelfDetail>(`/shelves/${id}/rows`, {}),
+    renameShelfRow: (id, rowId, name) =>
+      http.putJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}`, { name }),
     removeShelfRow: (id, rowId) => http.delete(`/shelves/${id}/rows/${rowId}`),
     placeInShelf: (id, rowId, copyIds) =>
       http.postJson<ShelfDetail>(`/shelves/${id}/rows/${rowId}/copies`, { copyIds }),
