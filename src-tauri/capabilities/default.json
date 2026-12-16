@@ -2,5 +2,5 @@
   "identifier": "default",
   "description": "What the application page may ask of the window",
   "windows": ["main"],
-  "permissions": ["core:default", "core:window:allow-close", "opener:default", "updater:default"]
+  "permissions": ["core:default", "core:window:allow-close", "opener:default", "clipboard-manager:allow-read-text", "updater:default"]
 }

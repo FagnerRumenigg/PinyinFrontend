@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import type { DesktopBridge } from '@/types/desktop'
 import { useNotice } from '@/composables/useNotice'
 import { routes } from '@/router'
 import { stubCanvas } from '@/testing/canvas'
@@ -86,6 +87,7 @@ describe('registration by photo with the chat of the person', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
+    delete window.biblioteca
     useNotice().dismiss()
     document.body.innerHTML = ''
   })
@@ -112,6 +114,32 @@ describe('registration by photo with the chat of the person', () => {
     await press(wrapper, 'Abrir o Claude')
 
     expect(open_).toHaveBeenCalledWith('https://claude.ai/new', '_blank', 'noopener,noreferrer')
+  })
+
+  it('offers the answer that was copied in the chat', async () => {
+    const calls = stubService({ 'POST /catalog/reading': json({ ...READING, editions: [] }) })
+    const readClipboard = vi.fn<() => Promise<string>>(async () => 'não é uma resposta')
+    window.biblioteca = { readClipboard } as unknown as DesktopBridge
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+    expect(wrapper.text()).not.toContain('Usar a resposta copiada')
+
+    readClipboard.mockResolvedValue('{"title": "O iluminado", "authors": ["Stephen King"]}')
+    window.dispatchEvent(new Event('focus'))
+    await flushPromises()
+    await press(wrapper, 'Usar a resposta copiada')
+
+    const lookup = calls.find(({ request }) => request === 'POST /catalog/reading')
+    expect(JSON.parse(String(lookup?.init?.body))).toMatchObject({ title: 'O iluminado' })
+    expect(wrapper.text()).toContain('O que foi lido na foto')
+  })
+
+  it('shows the prompt without breaking lines, to slide it sideways', async () => {
+    stubService({})
+    const { wrapper } = await open()
+    await press(wrapper, 'Cadastrar por foto')
+
+    expect(wrapper.get('textarea[aria-label="Prompt"]').attributes('wrap')).toBe('off')
   })
 
   it('reads the answer, shows the editions and saves the one chosen', async () => {

@@ -25,6 +25,7 @@ fn main() {
             window::focus(app)
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(window::stay_in_the_application())
         .register_asynchronous_uri_scheme_protocol("api", |context, request, responder| {
