@@ -2,7 +2,7 @@
 import { computed, nextTick } from 'vue'
 
 import { placeInGrid } from '@/composables/dropPlace'
-import { groupBySeries } from '@/composables/groupBySeries'
+import { groupBySeries, isCollection } from '@/composables/groupBySeries'
 import { useDragSort } from '@/composables/useDragSort'
 import type { CopySummary } from '@/types/copy'
 
@@ -53,11 +53,7 @@ async function step(event: KeyboardEvent, id: number, direction: number) {
   </ul>
   <ul v-else class="shelf">
     <template v-for="entry in entries" :key="entry.copies[0]!.id">
-      <SeriesGroup
-        v-if="entry.series && entry.copies.length > 1"
-        :series="entry.series"
-        :copies="entry.copies"
-      />
+      <SeriesGroup v-if="isCollection(entry)" :series="entry.series!" :copies="entry.copies" />
       <ShelfBook v-else :copy="entry.copies[0]!" />
     </template>
   </ul>

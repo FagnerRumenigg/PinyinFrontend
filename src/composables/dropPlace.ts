@@ -9,6 +9,12 @@ function booksIn(element: Element, draggedId: number) {
   )
 }
 
+/** A pile is one column, or several side by side where it holds boxes. */
+function columnsIn(pile: HTMLElement): HTMLElement[] {
+  const columns = [...pile.querySelectorAll<HTMLElement>('[data-column]')]
+  return columns.length ? columns : [pile]
+}
+
 /** Standing side by side: before the first one whose middle is to the right of the pointer. */
 export function placeInLine(tray: HTMLElement, x: number, draggedId: number): Destination {
   const books = booksIn(tray, draggedId)
@@ -38,11 +44,18 @@ export function placeInPiles(
     })
     return { newPile: before.length }
   }
-  const above = booksIn(piles[over]!, draggedId).filter((book) => {
+  // The pile is read from its top: column after column, each from its top
+  const columns = columnsIn(piles[over]!)
+  const found = columns.findIndex((column) => x <= column.getBoundingClientRect().right)
+  const current = found < 0 ? columns.length - 1 : found
+  const booksBefore = columns
+    .slice(0, current)
+    .reduce((total, column) => total + booksIn(column, draggedId).length, 0)
+  const above = booksIn(columns[current]!, draggedId).filter((book) => {
     const { top, height } = book.getBoundingClientRect()
     return top + height / 2 < y
   })
-  return { pile: over, index: above.length }
+  return { pile: over, index: booksBefore + above.length }
 }
 
 /** Side by side in several lines: before the first one after the pointer, reading line by line. */
