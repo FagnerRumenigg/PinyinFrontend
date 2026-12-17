@@ -137,7 +137,7 @@ describe('Quero comprar', () => {
     const { wrapper, submit, location } = await open('/quero-comprar/adicionar')
 
     await wrapper.get('#wish-title').setValue('Piranesi')
-    await wrapper.get('#wish-authors').setValue('Susanna Clarke')
+    await wrapper.get('#wish-authors').setValue('Susanna Clarke;')
     await submit()
 
     const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')!

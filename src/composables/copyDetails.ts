@@ -32,6 +32,7 @@ export function editionDetails(copy: Copy): Detail[] {
     { label: 'Tipo', value: copy.type && TYPE_LABELS[copy.type] },
     { label: 'Editora', value: copy.publisher },
     { label: 'ISBN', value: copy.isbn },
+    { label: 'Páginas', value: copy.pages ? String(copy.pages) : null },
   ])
 }
 

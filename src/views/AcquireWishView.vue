@@ -9,7 +9,7 @@ import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
 import { rememberMoment } from '@/composables/copyMoments'
-import { emptyDraft, joinAuthors, splitAuthors, type CopyDraft } from '@/composables/copyDraft'
+import { emptyDraft, type CopyDraft } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, withCover } from '@/composables/coverImage'
 import { useCopySubmission } from '@/composables/useCopySubmission'
 import { useLoaded } from '@/composables/useLoaded'
@@ -26,7 +26,7 @@ const {
   load,
 } = useLoaded(async () => {
   const found = await getWish(id)
-  draft.value = { ...emptyDraft(), title: found.title, authors: joinAuthors(found.authors) }
+  draft.value = { ...emptyDraft(), title: found.title, authors: [...found.authors] }
   return found
 })
 const cover = shallowRef<CoverImage | null>(null)
@@ -39,7 +39,7 @@ const { isSaving, errorMessage, fieldErrors, submit } = useCopySubmission(
   ),
 )
 
-const previewAuthor = computed(() => splitAuthors(draft.value?.authors ?? '').join(', '))
+const previewAuthor = computed(() => (draft.value?.authors ?? []).join(', '))
 
 async function save() {
   const copy = draft.value && (await submit(draft.value))
