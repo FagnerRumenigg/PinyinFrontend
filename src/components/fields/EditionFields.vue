@@ -14,7 +14,8 @@ const findPublishers = (query: string) => suggestValues('PUBLISHER', query)
 
 <template>
   <div class="field-grid">
-    <div class="field">
+    <!-- With the ISBN and the pages beside it, the publisher has a line of its own -->
+    <div class="field" :class="{ wide: !withoutVolumeData }">
       <label for="publisher">Editora</label>
       <SuggestionInput
         id="publisher"
