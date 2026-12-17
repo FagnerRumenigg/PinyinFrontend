@@ -237,32 +237,58 @@ h2 {
   line-height: 1.2;
 }
 
-/* The piece of furniture: two sides and a top, with their grain, around the levels */
+/* The grain of the wood: long dark streaks along the board, as a picture drawn by the browser */
+.cabinet,
+.level {
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.45' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0 0.02 0 0 0 2.4 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-strength: 1;
+
+  position: relative;
+  isolation: isolate;
+}
+
+/* In the dark the same streaks look rougher: they are softer */
+:root[data-theme='dark'] .cabinet,
+:root[data-theme='dark'] .level {
+  --grain-strength: 0.4;
+}
+
+/* Over the colour, under what is inside */
+.cabinet::before,
+.level::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--wood-grain);
+  opacity: var(--grain-strength);
+  pointer-events: none;
+}
+
+/* The piece of furniture: two sides and a top around the levels */
 .cabinet {
   margin-top: 14px;
   padding: 20px 20px 4px;
   border-radius: 14px 14px 4px 4px;
-  background:
-    repeating-linear-gradient(
-      92deg,
-      transparent 0 13px,
-      rgb(0 0 0 / 7%) 13px 15px,
-      transparent 15px 34px
-    ),
-    linear-gradient(var(--color-wood-light), var(--color-wood) 30%, var(--color-wood-dark));
+  background: linear-gradient(
+    var(--color-wood-light),
+    var(--color-wood) 35%,
+    var(--color-wood-dark)
+  );
   /* Below only: the sides of the track would cut a wider shadow */
   box-shadow: 0 14px 14px -10px rgb(0 0 0 / 40%);
 }
 
-/* The back is made of boards, with the shadow of what is above and at the sides */
+/* The back is darker than the frame, with the shadow of what is above and at the sides */
 .level {
   background:
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 20%) 0 2px, transparent 2px 92px),
-    linear-gradient(var(--color-shelf-back), color-mix(in srgb, var(--color-shelf-back) 85%, black));
+    radial-gradient(ellipse at 45% 35%, transparent 35%, rgb(0 0 0 / 30%) 120%),
+    linear-gradient(var(--color-shelf-back), color-mix(in srgb, var(--color-shelf-back) 80%, black));
   box-shadow:
-    inset 0 22px 24px -8px rgb(0 0 0 / 55%),
-    inset 20px 0 18px -10px rgb(0 0 0 / 45%),
-    inset -20px 0 18px -10px rgb(0 0 0 / 45%);
+    inset 0 26px 28px -8px rgb(0 0 0 / 60%),
+    inset 34px 0 26px -14px rgb(0 0 0 / 55%),
+    inset -34px 0 26px -14px rgb(0 0 0 / 55%);
 }
 
 .level:first-child {
@@ -325,6 +351,12 @@ h3 {
   background: linear-gradient(#f3d58a, #d2a03a);
   box-shadow: 0 2px 4px rgb(0 0 0 / 35%);
   color: #3a2700;
+}
+
+:root[data-look='painted'] .cabinet,
+:root[data-look='painted'] .level {
+  /* Paint, not wood: the grain is barely there */
+  --grain-strength: 0.16;
 }
 
 :root[data-look='painted'] .cabinet {
