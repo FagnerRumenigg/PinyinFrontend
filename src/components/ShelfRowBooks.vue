@@ -2,7 +2,12 @@
 import { computed, ref } from 'vue'
 
 import { placeInLine, placeInPiles } from '@/composables/dropPlace'
-import { groupBySeries, isCollection } from '@/composables/groupBySeries'
+import {
+  columnsOf,
+  groupBySeries,
+  isCollection,
+  type ShelfEntry,
+} from '@/composables/groupBySeries'
 import { pilesOf, type Destination } from '@/composables/shelfLayout'
 import type { BookFace } from '@/composables/useBookFace'
 import type { CopySummary } from '@/types/copy'
@@ -13,7 +18,7 @@ import ShelfBook from './ShelfBook.vue'
 /** How close to a side of the shelf a dragged book makes it scroll, and how fast. */
 const EDGE = 60
 const SCROLL_STEP = 16
-/** What a box adds to the height of a pile, counted in lying books. */
+/** What a box adds to the height of a column, counted in lying books. */
 const BOX_IN_BOOKS = 1.5
 
 /** The books of one shelf level, in the order the user put them, with no limit: the plank scrolls. */
@@ -38,10 +43,18 @@ const emit = defineEmits<{
 const isPiled = computed(() => props.face === 'pile')
 /** Lying books make piles; standing ones are all in a single line. */
 const groups = computed(() => (isPiled.value ? pilesOf(props.copies) : [props.copies]))
-const tallestPile = computed(() => Math.max(1, ...groups.value.map(heightInBooks)))
+/** A pile is made of columns: a collection in a box is one, the books outside boxes are another. */
+const tallestColumn = computed(() =>
+  Math.max(1, ...groups.value.flatMap(columnsIn).map(heightInBooks)),
+)
 
-function heightInBooks(pile: CopySummary[]): number {
-  return pile.length + BOX_IN_BOOKS * groupBySeries(pile).filter(isCollection).length
+function columnsIn(pile: CopySummary[]): ShelfEntry[][] {
+  return columnsOf(groupBySeries(pile))
+}
+
+function heightInBooks(column: ShelfEntry[]): number {
+  const copies = column.reduce((total, entry) => total + entry.copies.length, 0)
+  return copies + BOX_IN_BOOKS * column.filter(isCollection).length
 }
 
 /** Where the dragged book would go; null while nothing is over this level. */
@@ -144,7 +157,7 @@ function pileMarker(pile: number) {
   <div
     class="tray"
     :class="{ target: target !== null, spines: face === 'spine', piles: isPiled }"
-    :style="isPiled ? { '--pile-books': tallestPile } : undefined"
+    :style="isPiled ? { '--pile-books': tallestColumn } : undefined"
     data-no-drag
     role="region"
     :aria-label="label"
@@ -161,33 +174,40 @@ function pileMarker(pile: number) {
         :class="isPiled ? ['pile', pileMarker(pile)] : undefined"
         :data-pile="isPiled ? pile : undefined"
       >
-        <ul class="books">
-          <SeriesBox
-            v-for="entry in groupBySeries(group)"
-            :key="entry.copies[0]!.id"
-            :copies="entry.copies"
-            :is-boxed="isCollection(entry)"
+        <div class="books">
+          <ul
+            v-for="column in columnsIn(group)"
+            :key="column[0]!.copies[0]!.id"
+            class="column"
+            :data-column="isPiled ? '' : undefined"
           >
-            <ShelfBook
-              v-for="copy in entry.copies"
-              :key="copy.id"
-              :copy="copy"
-              :face="face"
-              removable
-              draggable="true"
-              :data-copy-id="copy.id"
-              :class="[marker(copy, group, pile), { dragged: copy.id === draggedId }]"
-              @remove="$emit('takeOut', copy)"
-              @dragstart="start($event, copy)"
-              @dragend="end"
-              @contextmenu.prevent="askMenu($event, copy)"
-              @keydown.alt.left.prevent="$emit('step', copy, -1)"
-              @keydown.alt.right.prevent="$emit('step', copy, 1)"
-              @keydown.alt.up.prevent="stepInPile(copy, -1)"
-              @keydown.alt.down.prevent="stepInPile(copy, 1)"
-            />
-          </SeriesBox>
-        </ul>
+            <SeriesBox
+              v-for="entry in column"
+              :key="entry.copies[0]!.id"
+              :copies="entry.copies"
+              :is-boxed="isCollection(entry)"
+            >
+              <ShelfBook
+                v-for="copy in entry.copies"
+                :key="copy.id"
+                :copy="copy"
+                :face="face"
+                removable
+                draggable="true"
+                :data-copy-id="copy.id"
+                :class="[marker(copy, group, pile), { dragged: copy.id === draggedId }]"
+                @remove="$emit('takeOut', copy)"
+                @dragstart="start($event, copy)"
+                @dragend="end"
+                @contextmenu.prevent="askMenu($event, copy)"
+                @keydown.alt.left.prevent="$emit('step', copy, -1)"
+                @keydown.alt.right.prevent="$emit('step', copy, 1)"
+                @keydown.alt.up.prevent="stepInPile(copy, -1)"
+                @keydown.alt.down.prevent="stepInPile(copy, 1)"
+              />
+            </SeriesBox>
+          </ul>
+        </div>
       </li>
     </ul>
     <p v-if="!copies.length" class="empty" role="status">Prateleira vazia.</p>
@@ -256,23 +276,37 @@ function pileMarker(pile: number) {
 }
 
 .group,
-.books {
+.column {
   list-style: none;
 }
 
 /* Side by side, the books are all in the line of the level itself */
 .tray:not(.piles) .group,
-.tray:not(.piles) .books {
+.tray:not(.piles) .books,
+.tray:not(.piles) .column {
   display: contents;
 }
 
-.tray:not(.piles) .books > .box {
+.tray:not(.piles) .column > .box {
   align-self: flex-end;
   margin-bottom: calc(var(--shelf-row) - var(--plank-top));
 }
 
-.pile .books > .box {
-  margin: 0 auto;
+/* In a pile the boxes stand side by side, with room for the button of each lying book */
+.pile .books {
+  display: flex;
+  align-items: flex-end;
+  gap: 30px;
+}
+
+.pile .column {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.pile .column > .box {
+  margin: 0;
 }
 
 .books :deep(li[data-copy-id]) {

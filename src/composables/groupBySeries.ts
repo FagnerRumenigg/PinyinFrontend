@@ -12,6 +12,20 @@ export function isCollection({ series, copies }: ShelfEntry): boolean {
   return !!series && copies.length > 1
 }
 
+/** Lying books: each collection in a column of its own, the books outside one together in another. */
+export function columnsOf(entries: ShelfEntry[]): ShelfEntry[][] {
+  const columns: ShelfEntry[][] = []
+  for (const entry of entries) {
+    const last = columns[columns.length - 1]
+    if (!isCollection(entry) && last && !isCollection(last[0]!)) {
+      last.push(entry)
+    } else {
+      columns.push([entry])
+    }
+  }
+  return columns
+}
+
 /** Joins neighbours of the same series; the back-end already sends them together and in order. */
 export function groupBySeries(copies: CopySummary[]): ShelfEntry[] {
   const entries: ShelfEntry[] = []
