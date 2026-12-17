@@ -280,15 +280,27 @@ h2 {
   box-shadow: 0 14px 14px -10px rgb(0 0 0 / 40%);
 }
 
-/* The back is darker than the frame, with the shadow of what is above and at the sides */
+/* The back is darker than the frame: the corners are the darkest, where the boards meet */
 .level {
+  --corner: rgb(0 0 0 / var(--corner-strength, 70%));
+
   background:
-    radial-gradient(ellipse at 45% 35%, transparent 35%, rgb(0 0 0 / 30%) 120%),
+    radial-gradient(ellipse 55% 85% at 0 0, var(--corner), transparent 75%),
+    radial-gradient(ellipse 55% 85% at 100% 0, var(--corner), transparent 75%),
+    radial-gradient(ellipse 55% 85% at 0 100%, var(--corner), transparent 75%),
+    radial-gradient(ellipse 55% 85% at 100% 100%, var(--corner), transparent 75%),
     linear-gradient(var(--color-shelf-back), color-mix(in srgb, var(--color-shelf-back) 80%, black));
   box-shadow:
-    inset 0 26px 28px -8px rgb(0 0 0 / 60%),
-    inset 34px 0 26px -14px rgb(0 0 0 / 55%),
-    inset -34px 0 26px -14px rgb(0 0 0 / 55%);
+    inset 0 30px 30px -8px rgb(0 0 0 / 65%),
+    inset 0 -22px 24px -10px rgb(0 0 0 / 45%),
+    inset 40px 0 30px -14px rgb(0 0 0 / 60%),
+    inset -40px 0 30px -14px rgb(0 0 0 / 60%);
+}
+
+/* In the dark and in the painted look the same shadow would turn into a black stain */
+:root[data-theme='dark'] .level,
+:root[data-look='painted'] .level {
+  --corner-strength: 50%;
 }
 
 .level:first-child {
