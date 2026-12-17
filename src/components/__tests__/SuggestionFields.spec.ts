@@ -47,14 +47,15 @@ describe('suggested fields', () => {
     expect(draft.publisher).toBe('Panini')
   })
 
-  it('suggests the author being written and keeps the previous ones', async () => {
+  it('suggests the author being written, but not the ones already added', async () => {
     const fetchMock = respond(['Joe Hill', 'Gabriel Rodríguez'])
-    const { options, type } = open(AuthorsAndTypeFields)
+    const { draft, options, type } = open(AuthorsAndTypeFields)
+    draft.authors = ['Joe Hill']
 
-    await type('authors', 'Joe Hill; Gab')
+    await type('authors', 'Gab')
 
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/suggestions?field=AUTHOR&query=Gab')
-    expect(options('authors')).toEqual(['Joe Hill; Gabriel Rodríguez'])
+    expect(options('authors')).toEqual(['Gabriel Rodríguez'])
   })
 
   it('remains a plain field when the suggestions cannot be loaded', async () => {

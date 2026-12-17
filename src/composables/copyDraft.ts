@@ -8,7 +8,7 @@ export type VolumeKind = 'unknown' | 'single' | 'numbered'
 export interface CopyDraft {
   title: string
   type: WorkType | ''
-  authors: string
+  authors: string[]
   publisher: string
   isbn: string
   series: string
@@ -23,13 +23,11 @@ export interface CopyDraft {
   collectionIds: number[]
 }
 
-const AUTHOR_SEPARATOR = ';'
-
 export function emptyDraft(): CopyDraft {
   return {
     title: '',
     type: '',
-    authors: '',
+    authors: [],
     publisher: '',
     isbn: '',
     series: '',
@@ -57,7 +55,7 @@ export function toDraft(copy: Copy): CopyDraft {
   return {
     title: copy.title,
     type: copy.type ?? '',
-    authors: joinAuthors(copy.authors),
+    authors: [...copy.authors],
     publisher: copy.publisher ?? '',
     isbn: copy.isbn ?? '',
     series: copy.series ?? '',
@@ -76,7 +74,7 @@ export function toDraft(copy: Copy): CopyDraft {
 /** Fills only the empty fields and returns the names of the ones filled. */
 export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
   const filled: string[] = []
-  function fill<Field extends 'authors' | 'type' | 'publisher' | 'editionName'>(
+  function fill<Field extends 'type' | 'publisher' | 'editionName'>(
     field: Field,
     value: CopyDraft[Field] | null,
     label: string,
@@ -87,7 +85,10 @@ export function fillFromSeries(draft: CopyDraft, series: Series): string[] {
     }
   }
   fill('editionName', series.editionName, 'edição')
-  fill('authors', joinAuthors(series.authors), 'autores')
+  if (draft.authors.length === 0 && series.authors.length > 0) {
+    draft.authors = [...series.authors]
+    filled.push('autores')
+  }
   fill('type', series.type, 'tipo')
   fill('publisher', series.publisher, 'editora')
   return filled
@@ -99,30 +100,12 @@ export function nextDraft(saved: CopyDraft): CopyDraft {
     return emptyDraft()
   }
   const { series, editionName, authors, type, publisher } = saved
-  const next = { ...emptyDraft(), series, editionName, authors, type, publisher }
+  const next = { ...emptyDraft(), series, editionName, authors: [...authors], type, publisher }
   if (saved.volumeKind === 'numbered') {
     next.volumeKind = 'numbered'
     next.volumeNumber = String(Number(saved.volumeNumber) + 1)
   }
   return next
-}
-
-export function joinAuthors(authors: string[]): string {
-  return authors.join(`${AUTHOR_SEPARATOR} `)
-}
-
-export function splitAuthors(authors: string): string[] {
-  return authors
-    .split(AUTHOR_SEPARATOR)
-    .map((author) => author.trim())
-    .filter((author) => author !== '')
-}
-
-/** Splits what is typed in the authors field: the finished names and the one being written. */
-export function typedAuthor(authors: string): { kept: string; part: string } {
-  const start = authors.lastIndexOf(AUTHOR_SEPARATOR) + 1
-  const part = authors.slice(start).trimStart()
-  return { kept: authors.slice(0, authors.length - part.length), part }
 }
 
 export function isMissingVolumeNumber(draft: CopyDraft): boolean {
@@ -166,7 +149,7 @@ export function toRequest(draft: CopyDraft): CopyRequest {
   return {
     title: draft.title.trim(),
     type: draft.type || null,
-    authors: splitAuthors(draft.authors),
+    authors: [...draft.authors],
     publisher: optional(draft.publisher),
     isbn: optional(draft.isbn),
     series: optional(draft.series),
@@ -190,7 +173,7 @@ export function draftFromEdition(edition: CatalogEdition): CopyDraft {
   return {
     ...emptyDraft(),
     title: edition.title,
-    authors: joinAuthors(edition.authors),
+    authors: [...edition.authors],
     publisher: edition.publisher ?? '',
     isbn: edition.isbn,
   }

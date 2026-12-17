@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-import { typedAuthor } from '@/composables/copyDraft'
 import { findNewAuthors } from '@/composables/findNewAuthors'
 import type { FieldErrors } from '@/composables/useSubmission'
 import type { WishDraft } from '@/composables/wishDraft'
@@ -9,7 +8,7 @@ import { EDITION_OPTIONS } from '@/composables/wishLabels'
 
 import ButtonContent from './ButtonContent.vue'
 import FormStatus from './FormStatus.vue'
-import SuggestionInput from './fields/SuggestionInput.vue'
+import AuthorChips from './fields/AuthorChips.vue'
 
 const draft = defineModel<WishDraft>({ required: true })
 defineProps<{
@@ -49,16 +48,15 @@ defineEmits<{ save: [] }>()
 
         <div class="field">
           <label for="wish-authors">Autor(es) (opcional)</label>
-          <SuggestionInput
+          <AuthorChips
             id="wish-authors"
             v-model="draft.authors"
             :find="(query: string) => findNewAuthors(draft.authors, query)"
-            :split="typedAuthor"
             placeholder="Nome do autor ou autores"
-            :aria-invalid="!!errors.authors"
+            :invalid="!!errors.authors"
           />
           <p v-if="errors.authors" class="error">{{ errors.authors }}</p>
-          <p v-else class="hint">Separe vários autores com ponto e vírgula.</p>
+          <p v-else class="hint">Digite o nome e aperte Enter para acrescentar outro autor.</p>
         </div>
 
         <div class="field">

@@ -11,13 +11,7 @@ import CopyReviewForm from '@/components/CopyReviewForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import SeriesRegistrationForm from '@/components/SeriesRegistrationForm.vue'
-import {
-  draftFromEdition,
-  initialDraft,
-  nextDraft,
-  splitAuthors,
-  type CopyDraft,
-} from '@/composables/copyDraft'
+import { draftFromEdition, initialDraft, nextDraft, type CopyDraft } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, PREVIEW_COLOR, withCover } from '@/composables/coverImage'
 import { rememberMoment } from '@/composables/copyMoments'
 import { useCopySubmission } from '@/composables/useCopySubmission'
@@ -206,7 +200,7 @@ async function addAndStartAnother() {
           :image="cover && dataUrl(cover)"
           :source="edition?.cover === cover ? edition?.cover?.source : null"
           :title="draft.title || 'Título do livro'"
-          :author="splitAuthors(draft.authors).join(', ')"
+          :author="draft.authors.join(', ')"
           :publisher="draft.publisher"
           :color="PREVIEW_COLOR"
           @pick="pickCover"

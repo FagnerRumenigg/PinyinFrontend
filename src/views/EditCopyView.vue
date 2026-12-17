@@ -8,7 +8,7 @@ import CopyEditForm from '@/components/CopyEditForm.vue'
 import CoverPicker from '@/components/CoverPicker.vue'
 import FormStatus from '@/components/FormStatus.vue'
 import LoadFailure from '@/components/LoadFailure.vue'
-import { splitAuthors, toDraft, type CopyDraft } from '@/composables/copyDraft'
+import { toDraft, type CopyDraft } from '@/composables/copyDraft'
 import { COVER_NOT_SAVED, dataUrl, withCover, type CoverChange } from '@/composables/coverImage'
 import { useCopy } from '@/composables/useCopy'
 import { useCopySubmission } from '@/composables/useCopySubmission'
@@ -91,7 +91,7 @@ loadDraft()
         <CoverPicker
           :image="image"
           :title="draft.title || 'Título do livro'"
-          :author="splitAuthors(draft.authors).join(', ')"
+          :author="draft.authors.join(', ')"
           :publisher="draft.publisher"
           :volume="previewVolume"
           :color="copy.fallbackCoverColor"

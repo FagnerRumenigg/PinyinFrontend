@@ -147,7 +147,10 @@ describe('AddCopyView', () => {
 
       expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/series?query=locke+%26+key')
       expect(valueOf(form, 'series')).toBe('Locke & Key')
-      expect(valueOf(form, 'authors')).toBe('Joe Hill; Gabriel Rodríguez')
+      expect(form.wrapper.findAll('.name').map((name) => name.text())).toEqual([
+        'Joe Hill',
+        'Gabriel Rodríguez',
+      ])
       expect(valueOf(form, 'type')).toBe('COMIC')
       expect(valueOf(form, 'publisher')).toBe('Devir')
       expect(form.wrapper.text()).toContain('Preenchido a partir de Locke & Key: autores, tipo.')
@@ -176,7 +179,7 @@ describe('AddCopyView', () => {
       await flushPromises()
 
       expect(valueOf(form, 'series')).toBe('Locke')
-      expect(valueOf(form, 'authors')).toBe('')
+      expect(form.wrapper.findAll('.name')).toHaveLength(0)
     })
 
     it('keeps working as plain text when the suggestions fail', async () => {

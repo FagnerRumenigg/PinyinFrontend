@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 import { changeRegistryEntry } from '@/api/registryApi'
 import { seriesLabel } from '@/composables/copyDetails'
-import { emptyDraft, joinAuthors, splitAuthors } from '@/composables/copyDraft'
+import { emptyDraft } from '@/composables/copyDraft'
 import { useRename } from '@/composables/useRename'
 import type { SeriesSummary } from '@/types/registry'
 
@@ -21,7 +21,7 @@ const draft = ref({
   ...emptyDraft(),
   series: props.series.name,
   editionName: props.series.editionName ?? '',
-  authors: joinAuthors(props.series.authors),
+  authors: [...props.series.authors],
   type: props.series.type ?? ('' as const),
   publisher: props.series.publisher ?? '',
 })
@@ -32,7 +32,7 @@ const { isMergeAsked, isSaving, errorMessage, fieldErrors, confirm } = useRename
     changeRegistryEntry('series', props.series, {
       name: draft.value.series.trim(),
       editionName: draft.value.editionName.trim() || null,
-      authors: splitAuthors(draft.value.authors),
+      authors: draft.value.authors,
       type: draft.value.type || null,
       publisher: draft.value.publisher.trim() || null,
       merge,
