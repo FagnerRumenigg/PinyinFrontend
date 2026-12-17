@@ -86,6 +86,8 @@ export interface CopyRequest {
   editionName: string | null
   /** null when not informed, zero for a single volume, otherwise its number */
   volume: number | null
+  /** How many pages the volume has; null when not informed */
+  pages: number | null
   acquiredOn: string | null
   notes: string | null
   /** Where the copy was bought */

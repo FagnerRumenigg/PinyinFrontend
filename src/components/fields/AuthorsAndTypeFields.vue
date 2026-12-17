@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { typedAuthor, type CopyDraft } from '@/composables/copyDraft'
+import type { CopyDraft } from '@/composables/copyDraft'
 import { findNewAuthors } from '@/composables/findNewAuthors'
 import type { FieldErrors } from '@/composables/useCopySubmission'
 
-import SuggestionInput from './SuggestionInput.vue'
+import AuthorChips from './AuthorChips.vue'
 
 const draft = defineModel<CopyDraft>({ required: true })
 defineProps<{ errors: FieldErrors }>()
@@ -13,15 +13,14 @@ defineProps<{ errors: FieldErrors }>()
   <div class="field-grid">
     <div class="field">
       <label for="authors">Autor(es)</label>
-      <SuggestionInput
+      <AuthorChips
         id="authors"
         v-model="draft.authors"
         :find="(query: string) => findNewAuthors(draft.authors, query)"
-        :split="typedAuthor"
-        :aria-invalid="!!errors.authors"
+        :invalid="!!errors.authors"
       />
       <p v-if="errors.authors" class="error">{{ errors.authors }}</p>
-      <p v-else class="hint">Separe vários autores com ponto e vírgula.</p>
+      <p v-else class="hint">Digite o nome e aperte Enter para acrescentar outro autor.</p>
     </div>
 
     <div class="field">

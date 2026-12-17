@@ -90,7 +90,7 @@ async function register() {
         </div>
 
         <AuthorsAndTypeFields v-model="draft" :errors="fieldErrors" />
-        <EditionFields v-model="draft" :errors="fieldErrors" without-isbn />
+        <EditionFields v-model="draft" :errors="fieldErrors" without-volume-data />
 
         <!-- Collections are hidden for now
         <CollectionSelector v-model="draft.collectionIds" :error="fieldErrors.collectionIds" />

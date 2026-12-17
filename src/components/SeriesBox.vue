@@ -33,9 +33,11 @@ const label = computed(() =>
 </template>
 
 <style scoped>
+/* The wrappers of a book with no box leave no trace, not even the marker of a list item */
 .loose,
 .loose > ul {
   display: contents;
+  list-style: none;
 }
 
 .box {

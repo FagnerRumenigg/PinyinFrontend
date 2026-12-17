@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { emptyDraft, isInvalidPrice, parsePrice, toRequest } from '../copyDraft'
+import {
+  emptyDraft,
+  isInvalidPages,
+  isInvalidPrice,
+  parsePages,
+  parsePrice,
+  toRequest,
+} from '../copyDraft'
 
 describe('price', () => {
   it('is read as it is written here or with a dot', () => {
@@ -15,6 +22,27 @@ describe('price', () => {
     for (const price of ['quarenta', '-1', '1,999', '39,9,0']) {
       expect(isInvalidPrice({ ...emptyDraft(), price })).toBe(true)
     }
+  })
+})
+
+describe('pages', () => {
+  it('are a whole number above zero', () => {
+    expect(parsePages('224')).toBe(224)
+    expect(parsePages(' 96 ')).toBe(96)
+    expect(parsePages('  ')).toBeNull()
+  })
+
+  it('are refused when they are not, instead of being lost', () => {
+    for (const pages of ['0', '-3', '12,5', 'muitas', '1234567']) {
+      expect(isInvalidPages({ ...emptyDraft(), pages })).toBe(true)
+    }
+  })
+
+  it('go in the request, and stay out when not informed', () => {
+    expect(toRequest({ ...emptyDraft(), title: 'Duna', pages: '224' })).toMatchObject({
+      pages: 224,
+    })
+    expect(toRequest({ ...emptyDraft(), title: 'Duna' })).toMatchObject({ pages: null })
   })
 })
 
