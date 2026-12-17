@@ -15,6 +15,7 @@ const COPY: Copy = {
   series: 'Locke & Key',
   editionName: null,
   volume: 1,
+  pages: null,
   acquiredOn: '2026-11-20',
   notes: 'Reler.',
   purchasePlace: null,
@@ -93,6 +94,15 @@ describe('CopyDetailsView', () => {
     expect(wrapper.findAll('dd').map((value) => value.text().replace(/\s/g, ' '))).toEqual(
       expect.arrayContaining(['Feira de quadrinhos', 'R$ 39,90']),
     )
+  })
+
+  it('shows how many pages the volume has', async () => {
+    respondWith({ ...COPY, pages: 224 })
+
+    const { wrapper } = await open('/exemplar/7')
+
+    expect(wrapper.findAll('dt').map((term) => term.text())).toContain('Páginas')
+    expect(wrapper.findAll('dd').map((value) => value.text())).toContain('224')
   })
 
   it('closes with Escape', async () => {
@@ -207,6 +217,30 @@ describe('EditCopyView', () => {
       notes: 'Reler.',
     })
     expect(currentPath()).toBe('/exemplar/7')
+  })
+
+  it('sends the number of pages', async () => {
+    respondWith(COPY)
+    const { wrapper, submit } = await open('/exemplar/7/editar')
+    const fetchMock = respondWith(COPY)
+
+    await wrapper.get('#pages').setValue('224')
+    await submit()
+
+    expect(JSON.parse(fetchMock.mock.calls[0]![1]?.body as string)).toMatchObject({ pages: 224 })
+  })
+
+  it('refuses pages that are not a number, instead of losing them', async () => {
+    respondWith(COPY)
+    const { wrapper, currentPath, submit } = await open('/exemplar/7/editar')
+    const fetchMock = respondWith(COPY)
+
+    await wrapper.get('#pages').setValue('duzentas')
+    await submit()
+
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Informe só o número de páginas')
+    expect(currentPath()).toBe('/exemplar/7/editar')
   })
 
   it('leaves without asking when nothing changed', async () => {

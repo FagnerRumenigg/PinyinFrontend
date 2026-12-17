@@ -55,7 +55,7 @@ describe('Series registration', () => {
 
     await fill('title', ' Vinland Saga ')
     await fill('volumes', '12')
-    await fill('authors', 'Makoto Yukimura')
+    await fill('authors', 'Makoto Yukimura;')
     await submit()
 
     const body = JSON.parse(registration.mock.calls[0]?.[1]?.body as string)
