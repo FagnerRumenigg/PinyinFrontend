@@ -61,7 +61,7 @@ async function save() {
       </div>
       <EditionNameField v-model="draft" :errors="fieldErrors" />
       <AuthorsAndTypeFields v-model="draft" :errors="fieldErrors" />
-      <EditionFields v-model="draft" :errors="fieldErrors" without-isbn />
+      <EditionFields v-model="draft" :errors="fieldErrors" without-volume-data />
       <div class="dialog-actions">
         <button type="button" class="button" @click="emit('close')">Cancelar</button>
         <button type="submit" class="button primary" :disabled="isSaving">

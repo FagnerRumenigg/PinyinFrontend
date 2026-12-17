@@ -15,6 +15,7 @@ export interface CopyDraft {
   editionName: string
   volumeKind: VolumeKind
   volumeNumber: string
+  pages: string
   acquiredOn: string
   notes: string
   purchasePlace: string
@@ -35,6 +36,7 @@ export function emptyDraft(): CopyDraft {
     editionName: '',
     volumeKind: 'unknown',
     volumeNumber: '',
+    pages: '',
     acquiredOn: '',
     notes: '',
     purchasePlace: '',
@@ -62,6 +64,7 @@ export function toDraft(copy: Copy): CopyDraft {
     editionName: copy.editionName ?? '',
     volumeKind: copy.volume === null ? 'unknown' : numbered,
     volumeNumber: copy.volume ? String(copy.volume) : '',
+    pages: copy.pages ? String(copy.pages) : '',
     acquiredOn: copy.acquiredOn ?? '',
     notes: copy.notes ?? '',
     purchasePlace: copy.purchasePlace ?? '',
@@ -126,6 +129,19 @@ export function isMissingVolumeNumber(draft: CopyDraft): boolean {
   return draft.volumeKind === 'numbered' && !/^[1-9]\d*$/.test(String(draft.volumeNumber))
 }
 
+/** The typed number of pages; null when empty, NaN when it is not a whole number above zero. */
+export function parsePages(typed: string): number | null {
+  const digits = typed.trim()
+  if (!digits) {
+    return null
+  }
+  return /^[1-9]\d{0,5}$/.test(digits) ? Number(digits) : NaN
+}
+
+export function isInvalidPages(draft: CopyDraft): boolean {
+  return Number.isNaN(parsePages(draft.pages))
+}
+
 /** The typed price as a number: "R$ 1.234,56", "39,9" or "39.90". null when empty. */
 export function parsePrice(typed: string): number | null {
   const digits = typed.replace(/R\$|\s/g, '')
@@ -156,6 +172,7 @@ export function toRequest(draft: CopyDraft): CopyRequest {
     series: optional(draft.series),
     editionName: optional(draft.editionName),
     volume: volumes[draft.volumeKind],
+    pages: parsePages(draft.pages),
     acquiredOn: optional(draft.acquiredOn),
     notes: optional(draft.notes),
     purchasePlace: optional(draft.purchasePlace),
