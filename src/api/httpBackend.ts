@@ -1,3 +1,4 @@
+import type { Appearance } from '@/types/appearance'
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { Collection, CollectionPage } from '@/types/collection'
 import type { ShelfDetail, ShelfPage } from '@/types/shelf'
@@ -184,6 +185,12 @@ export function createHttpBackend(
     abandonWish: (id) => http.postJson<Wish>(`/wishes/${id}/abandonment`, {}),
     resumeWish: (id) => http.delete(`/wishes/${id}/abandonment`),
     acquireWish: (id, copy) => http.postJson<Copy>(`/wishes/${id}/acquisition`, copy),
+    getAppearance: () => http.getJson<Appearance>('/appearance'),
+    saveAppearance: (appearance) => http.putJson<Appearance>('/appearance', appearance),
+    async restoreAppearance() {
+      await http.delete('/appearance')
+      return http.getJson<Appearance>('/appearance')
+    },
     // Asks for as little as possible, only to know whether the service answers
     async checkService() {
       await http.getJson('/copies?page=0&size=1', { timeoutMs: startupTimeoutMs })

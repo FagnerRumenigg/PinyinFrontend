@@ -1,3 +1,4 @@
+import type { Appearance } from '@/types/appearance'
 import type { CatalogEdition, CoverImage } from '@/types/catalog'
 import type { CoverTones, CustomTone, CustomTonePage } from '@/types/coverTones'
 import type {
@@ -130,6 +131,11 @@ export interface Backend {
   getCover(copyId: number): Promise<CoverImage>
   saveCover(copyId: number, image: CoverImage): Promise<void>
   removeCover(copyId: number): Promise<void>
+  /** The standard look while the user has not chosen one. */
+  getAppearance(): Promise<Appearance>
+  /** Replaces the look kept, colors included. */
+  saveAppearance(appearance: Appearance): Promise<Appearance>
+  restoreAppearance(): Promise<Appearance>
   /** Fails when the service does not answer. */
   checkService(): Promise<void>
 }
