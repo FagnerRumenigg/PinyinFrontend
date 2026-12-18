@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import AnimationSettings from '@/components/AnimationSettings.vue'
 import ButtonStyleSettings from '@/components/ButtonStyleSettings.vue'
 import ColorSettings from '@/components/ColorSettings.vue'
@@ -8,17 +10,34 @@ import FormStatus from '@/components/FormStatus.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
 import { useAppearance } from '@/composables/useAppearance'
 import { useSubmission } from '@/composables/useSubmission'
-import type { Look } from '@/types/look'
+import { LOOK_CHOICES, type LookChoice } from '@/types/look'
 import type { ThemePreference } from '@/types/theme'
 
-const { appearance, saveFailed, update, chooseLook, restore } = useAppearance()
+const { appearance, scheme, saveFailed, update, chooseLook, restore } = useAppearance()
 const { isSaving, errorMessage, submit: restoreStandard } = useSubmission<void, void>(restore)
 
-const looks: { value: Look; label: string; description: string }[] = [
-  { value: 'lavender', label: 'Lavanda', description: 'Azul-marinho, lilás e marfim.' },
-  { value: 'wood', label: 'Madeira e papel', description: 'Madeira e tons quentes.' },
-  { value: 'painted', label: 'Estante pintada', description: 'Verde-azulado e latão.' },
-]
+const currentLook = computed(
+  () => LOOK_CHOICES.find((look) => look.value === appearance.value.look) ?? LOOK_CHOICES[0]!,
+)
+
+// The miniatures of the themes are drawn with the colors of the look in use
+const themeColors = computed(() => ({
+  '--light-masthead': currentLook.value.light.masthead,
+  '--light-background': currentLook.value.light.background,
+  '--dark-masthead': currentLook.value.dark.masthead,
+  '--dark-background': currentLook.value.dark.background,
+}))
+
+/** The miniature of a look is drawn in the scheme in use. */
+function swatchColors(look: LookChoice) {
+  const swatch = scheme.value === 'dark' ? look.dark : look.light
+  return {
+    '--masthead': swatch.masthead,
+    '--background': swatch.background,
+    '--plank': swatch.plank,
+    '--frame': swatch.frame,
+  }
+}
 
 const options: { value: ThemePreference; label: string; description: string }[] = [
   { value: 'system', label: 'Sistema', description: 'Acompanha o tema do Windows.' },
@@ -40,8 +59,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
       <legend>Estilo</legend>
       <p class="subtitle">Escolha o jeito da sua biblioteca.</p>
       <div class="options">
-        <label v-for="option in looks" :key="option.value" class="option">
-          <span class="preview" :class="option.value" aria-hidden="true" />
+        <label v-for="option in LOOK_CHOICES" :key="option.value" class="option">
+          <span class="preview look" :style="swatchColors(option)" aria-hidden="true" />
           <span>
             <input
               type="radio"
@@ -62,7 +81,7 @@ const options: { value: ThemePreference; label: string; description: string }[] 
     <fieldset>
       <legend>Aparência</legend>
       <p class="subtitle">Escolha o tema do aplicativo.</p>
-      <div class="options">
+      <div class="options" :style="themeColors">
         <label v-for="option in options" :key="option.value" class="option">
           <span class="preview" :class="option.value" aria-hidden="true" />
           <span>
@@ -126,6 +145,7 @@ legend {
 
 .option {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 14px;
   border: 2px solid transparent;
@@ -158,58 +178,26 @@ small {
 }
 
 /* Miniatures show each choice, so they do not follow the current one */
-.preview.lavender {
+.preview.look {
   background:
-    linear-gradient(#22223b 22%, transparent 22%),
-    linear-gradient(#f2e9e4 58%, #c9ada7 58% 64%, #4a4e69 64% 76%, #f2e9e4 76%);
+    linear-gradient(var(--masthead) 22%, transparent 22%),
+    linear-gradient(
+      var(--background) 58%,
+      var(--plank) 58% 64%,
+      var(--frame) 64% 76%,
+      var(--background) 76%
+    );
 }
 
-.preview.wood {
-  background:
-    linear-gradient(#3a2a1e 22%, transparent 22%),
-    linear-gradient(#f3ecdf 58%, #b57c48 58% 64%, #8b5a32 64% 76%, #f3ecdf 76%);
-}
-
-.preview.painted {
-  background:
-    linear-gradient(#1d3a3c 22%, transparent 22%),
-    linear-gradient(#efe5d3 58%, #43807b 58% 70%, #e2a93b 70% 76%, #efe5d3 76%);
-}
-
-/* The themes are shown with the colors of the chosen style */
 .preview.system {
-  background: linear-gradient(135deg, #f2e9e4 50%, #22223b 50%);
+  background: linear-gradient(135deg, var(--light-background) 50%, var(--dark-background) 50%);
 }
 
 .preview.light {
-  background: linear-gradient(#22223b 22%, #f2e9e4 22%);
+  background: linear-gradient(var(--light-masthead) 22%, var(--light-background) 22%);
 }
 
 .preview.dark {
-  background: linear-gradient(#1c1c30 22%, #22223b 22%);
-}
-
-:root[data-look='wood'] .preview.system {
-  background: linear-gradient(135deg, #f3ecdf 50%, #1b1511 50%);
-}
-
-:root[data-look='wood'] .preview.light {
-  background: linear-gradient(#3a2a1e 22%, #f3ecdf 22%);
-}
-
-:root[data-look='wood'] .preview.dark {
-  background: linear-gradient(#130f0c 22%, #1b1511 22%);
-}
-
-:root[data-look='painted'] .preview.system {
-  background: linear-gradient(135deg, #efe5d3 50%, #0f1b1d 50%);
-}
-
-:root[data-look='painted'] .preview.light {
-  background: linear-gradient(#1d3a3c 22%, #efe5d3 22%);
-}
-
-:root[data-look='painted'] .preview.dark {
-  background: linear-gradient(#0a1315 22%, #0f1b1d 22%);
+  background: linear-gradient(var(--dark-masthead) 22%, var(--dark-background) 22%);
 }
 </style>

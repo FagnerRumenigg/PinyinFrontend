@@ -49,14 +49,14 @@ describe('useAppearance', () => {
   })
 
   it('opens already dressed with the copy of the last look, before the service answers', async () => {
-    localStorage.setItem('look', 'wood')
+    localStorage.setItem('look', 'walnut')
     localStorage.setItem('theme', 'dark')
     localStorage.setItem('buttonStyle', 'icons')
     localStorage.setItem('titleFont', 'georgia')
 
     await startAppearance()
 
-    expect(root.dataset.look).toBe('wood')
+    expect(root.dataset.look).toBe('walnut')
     expect(root.dataset.theme).toBe('dark')
     expect(root.dataset.buttons).toBe('icons')
     expect(root.style.getPropertyValue('--font-title')).toContain('Georgia')
@@ -123,22 +123,22 @@ describe('useAppearance', () => {
   })
 
   it('stays with the copy when the service does not answer', async () => {
-    localStorage.setItem('look', 'wood')
+    localStorage.setItem('look', 'walnut')
     api.getAppearance.mockRejectedValue(new Error('offline'))
     const { appearance, load } = await startAppearance()
 
     expect(await load()).toBe(false)
 
-    expect(appearance.value.look).toBe('wood')
+    expect(appearance.value.look).toBe('walnut')
   })
 
   it('does not undo a choice made while the service was answering', async () => {
     const { appearance, update, load } = await startAppearance()
 
-    update({ look: 'wood' })
+    update({ look: 'walnut' })
     await load()
 
-    expect(appearance.value.look).toBe('wood')
+    expect(appearance.value.look).toBe('walnut')
   })
 
   it('applies a choice at once and saves it once, with the whole look, after a short wait', async () => {
@@ -187,9 +187,9 @@ describe('useAppearance', () => {
     const { appearance, setColor, chooseLook } = await startAppearance()
     setColor('light', 'primary', '#112233')
 
-    chooseLook('wood')
+    chooseLook('walnut')
 
-    expect(appearance.value.look).toBe('wood')
+    expect(appearance.value.look).toBe('walnut')
     expect(appearance.value.colors).toEqual({ light: {}, dark: {} })
   })
 
@@ -218,7 +218,7 @@ describe('useAppearance', () => {
   })
 
   it('goes back to the standard look', async () => {
-    localStorage.setItem('look', 'wood')
+    localStorage.setItem('look', 'walnut')
     const { appearance, restore } = await startAppearance()
 
     await restore()
