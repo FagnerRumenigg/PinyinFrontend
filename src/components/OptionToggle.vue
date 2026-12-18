@@ -83,10 +83,12 @@ function choose(value: Value) {
   scale: 0.97;
 }
 
-/* The chosen one is raised and bold: not told apart by color alone */
+/* The chosen one is raised, bold and underlined: not told apart by color alone */
 .choice[aria-pressed='true'] {
   background: var(--color-choice);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+  box-shadow:
+    inset 0 -2px 0 var(--color-emphasis),
+    0 1px 4px rgb(0 0 0 / 28%);
   color: var(--color-choice-text);
   font-weight: 700;
 }
