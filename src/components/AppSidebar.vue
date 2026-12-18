@@ -33,8 +33,8 @@ aside {
   display: flex;
   flex-direction: column;
   padding: 24px 12px;
-  background: var(--color-sidebar);
-  color: var(--color-sidebar-text);
+  background: var(--color-masthead);
+  color: var(--color-masthead-text);
 }
 
 .brand {
@@ -68,22 +68,22 @@ a {
 }
 
 a:hover {
-  background: color-mix(in srgb, var(--color-sidebar-text) 10%, transparent);
+  background: color-mix(in srgb, var(--color-masthead-text) 10%, transparent);
 }
 
 a:focus-visible {
-  outline-color: var(--color-sidebar-text);
+  outline-color: var(--color-masthead-text);
 }
 
 /* The current place is marked like a bookmark: a strip on the edge and a light that fades */
 a.current {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-sidebar-text) 14%, var(--color-sidebar-current)),
-    var(--color-sidebar-current) 70%
+    color-mix(in srgb, var(--color-masthead-text) 14%, var(--color-masthead-current)),
+    var(--color-masthead-current) 70%
   );
-  box-shadow: inset 4px 0 0 var(--color-sidebar-text);
-  color: var(--color-sidebar-current-text);
+  box-shadow: inset 4px 0 0 var(--color-masthead-text);
+  color: var(--color-masthead-current-text);
   font-weight: 700;
 }
 </style>

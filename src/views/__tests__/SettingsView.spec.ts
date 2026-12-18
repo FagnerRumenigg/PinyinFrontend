@@ -41,9 +41,9 @@ describe('SettingsView', () => {
     expect(wrapper.get<HTMLInputElement>('input[value="dark"]').element.checked).toBe(true)
   })
 
-  it('uses wood and paper until the painted bookcase is chosen', async () => {
+  it('uses lavender until another palette is chosen', async () => {
     const wrapper = mount(SettingsView)
-    expect(wrapper.get<HTMLInputElement>('input[value="wood"]').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('input[value="lavender"]').element.checked).toBe(true)
 
     await wrapper.get('input[value="painted"]').setValue()
 
