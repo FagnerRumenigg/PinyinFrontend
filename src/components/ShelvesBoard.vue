@@ -171,23 +171,27 @@ onMounted(() => holdScreen(openBoard()))
     <template v-else>
       <div class="bar">
         <p v-if="!shelves.length">Você ainda não criou nenhuma estante.</p>
-        <nav v-else class="dots" aria-label="Estantes">
+        <nav v-else class="room-tabs" aria-label="Estantes">
           <button
             v-for="(shelf, index) in shelves"
             :key="index"
             type="button"
-            class="dot"
+            class="room-tab"
             :aria-current="current === index"
             :aria-label="`Ir para a estante ${shelf?.name ?? index + 1}`"
             @click="goTo(index)"
-          />
+          >
+            {{ shelf?.name ?? index + 1 }}
+          </button>
           <button
             type="button"
-            class="dot"
+            class="room-tab"
             :aria-current="current === shelves.length"
             aria-label="Ir para os livros sem estante"
             @click="goTo(shelves.length)"
-          />
+          >
+            Sem estante
+          </button>
         </nav>
         <button type="button" class="button" @click="isCreating = true">
           <ButtonContent icon="newBookcase" label="Nova estante" />
@@ -256,7 +260,7 @@ onMounted(() => holdScreen(openBoard()))
       </div>
       <p class="tip">
         Botão direito num livro mostra as opções. Arraste um livro para mudá-lo de lugar (ou use Alt
-        + ← / →). Use as setas dos lados para passar de uma estante para outra.
+        + ← / →). Use as abas ou as setas dos lados para passar de uma estante para outra.
       </p>
     </template>
 
@@ -269,43 +273,47 @@ onMounted(() => holdScreen(openBoard()))
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
   margin-top: 16px;
 }
 
-.dots {
+/* The tabs are the bookcases, side by side; the chosen one is joined to the bar below */
+.room-tabs {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 5px;
+  margin-bottom: -1px;
 }
 
-.dot {
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-text) 28%, transparent);
+.room-tab {
+  min-height: 43px;
+  padding: 10px 22px;
+  border: 1px solid var(--color-line);
+  border-bottom: 0;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+  color: var(--color-text);
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* The current one is also bigger: not told apart by color alone */
-.dot[aria-current='true'] {
-  background: var(--color-emphasis);
-  scale: 1.35;
+.room-tab:hover {
+  background: color-mix(in srgb, var(--color-text) 14%, var(--color-surface));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .dot {
-    transition: scale 160ms var(--ease-out);
-  }
+.room-tab[aria-current='true'] {
+  min-height: 49px;
+  border-color: var(--color-frame);
+  background: var(--color-frame);
+  color: var(--color-frame-text);
+  font-weight: 700;
 }
 
 .carousel {
   display: flex;
   gap: 4px;
-  margin-top: 16px;
 }
 
 /* The arrows stand in the margin of the page, so that the bookcase keeps its width */

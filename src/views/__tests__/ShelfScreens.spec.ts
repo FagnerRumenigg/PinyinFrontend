@@ -224,7 +224,9 @@ describe('Estante da biblioteca', () => {
     stubLibrary([{ ...LIVING_ROOM, rows: [{ ...first!, name: 'Mangás' }, second!] }])
     const { wrapper } = await open('/')
 
-    expect(wrapper.text()).toContain('Mangás · 2 exemplares')
+    const level = wrapper.get('.level')
+    expect(level.get('h3').text()).toBe('Mangás')
+    expect(level.get('.count').text()).toBe('2 exemplares')
     expect(wrapper.find('[aria-label="Ações da prateleira “Mangás”"]').exists()).toBe(true)
     expect(wrapper.text()).toContain('Prateleira 2')
   })
@@ -403,7 +405,7 @@ describe('Estante da biblioteca', () => {
 
     await wrapper.get('button[aria-label="Próxima estante"]').trigger('click')
 
-    expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+    expect(wrapper.findAll('.room-tab')[1]!.attributes('aria-current')).toBe('true')
     expect(previous().attributes('aria-disabled')).toBe('false')
   })
 
@@ -420,7 +422,7 @@ describe('Estante da biblioteca', () => {
 
     await wrapper.get('.track').trigger('keydown', { key: 'ArrowRight' })
 
-    expect(wrapper.findAll('.dot')[1]!.attributes('aria-current')).toBe('true')
+    expect(wrapper.findAll('.room-tab')[1]!.attributes('aria-current')).toBe('true')
   })
 })
 

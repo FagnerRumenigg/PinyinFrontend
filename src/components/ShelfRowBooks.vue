@@ -216,36 +216,29 @@ function pileMarker(pile: number) {
 
 <style scoped>
 .tray {
-  --cover-width: 150px;
-  --shelf-headroom: 74px;
+  --cover-width: 132px;
+  --shelf-headroom: 48px;
   --books-height: calc(var(--cover-width) * 1.5);
   --plank-top: calc(var(--shelf-headroom) + var(--books-height));
   /* The plank goes below the books, with its front and its shadow */
-  --shelf-row: calc(var(--plank-top) + 44px);
+  --shelf-row: calc(var(--plank-top) + 26px);
   /* How much of a pile each lying book takes */
   --lying-height: 40px;
-  /* The marks of drag and focus stand on the dark back of the bookcase */
-  --color-accent: var(--color-shelf-accent);
 
   position: relative;
+  min-width: 0;
   height: var(--shelf-row);
-  /* A little over the sides, so the plank goes from wall to wall */
-  margin: 4px -8px 0;
   overflow-x: auto;
   overflow-y: hidden;
   /* The plank stays in view while the books scroll over it: its top, its front and its shadow */
   background: linear-gradient(
     to bottom,
-    transparent 0 calc(var(--plank-top) - 10px),
-    var(--color-wood-dark) calc(var(--plank-top) - 10px),
-    var(--color-wood-light) calc(var(--plank-top) + 6px),
-    color-mix(in srgb, var(--color-wood-light) 65%, white) calc(var(--plank-top) + 6px)
-      calc(var(--plank-top) + 8px),
-    var(--color-wood) calc(var(--plank-top) + 8px),
-    var(--color-wood-dark) calc(var(--plank-top) + 32px),
-    var(--color-plank-edge) calc(var(--plank-top) + 32px) calc(var(--plank-top) + 36px),
-    rgb(0 0 0 / 35%) calc(var(--plank-top) + 36px),
-    transparent var(--shelf-row)
+    transparent 0 var(--plank-top),
+    color-mix(in srgb, var(--color-plank) 70%, white) var(--plank-top) calc(var(--plank-top) + 3px),
+    var(--color-plank) calc(var(--plank-top) + 3px) calc(var(--plank-top) + 13px),
+    var(--color-plank-edge) calc(var(--plank-top) + 13px) calc(var(--plank-top) + 16px),
+    rgb(0 0 0 / 14%) calc(var(--plank-top) + 16px) calc(var(--plank-top) + 22px),
+    transparent calc(var(--plank-top) + 22px) var(--shelf-row)
   );
 }
 
@@ -272,6 +265,7 @@ function pileMarker(pile: number) {
   width: max-content;
   min-width: 100%;
   min-height: var(--shelf-row);
+  padding: 0 14px;
   list-style: none;
 }
 
@@ -344,12 +338,6 @@ function pileMarker(pile: number) {
 
 .spines .books :deep(li.drop-after::after) {
   right: -2px;
-}
-
-/* The first and last books keep some distance from the sides of the furniture */
-.spines .row {
-  box-sizing: border-box;
-  padding: 0 10px;
 }
 
 /* A pile rests on the plank; the sides are room for the button and to start another pile */
