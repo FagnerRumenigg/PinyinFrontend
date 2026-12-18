@@ -314,11 +314,13 @@ onMounted(() => holdScreen(openBoard()))
 .carousel {
   display: flex;
   gap: 4px;
+  /* Takes back the room each slide leaves for the shadow, so the bookcase lines up with the tabs */
+  margin-inline: -8px;
 }
 
 /* The arrows stand in the margin of the page, so that the bookcase keeps its width */
 .carousel.flanked {
-  margin-inline: -40px;
+  margin-inline: -48px;
 }
 
 .track {
