@@ -25,3 +25,29 @@ describe('check of the service', () => {
     expect(getJson).toHaveBeenCalledWith('/copies?page=0&size=1', { timeoutMs: 70_000 })
   })
 })
+
+describe('appearance', () => {
+  const kept = { look: 'lavender' } as never
+
+  it('reads and replaces the look through /appearance', async () => {
+    const getJson = vi.fn(async () => kept)
+    const putJson = vi.fn(async () => kept)
+    const backend = createHttpBackend({ getJson, putJson } as unknown as HttpClient)
+
+    await backend.getAppearance()
+    await backend.saveAppearance(kept)
+
+    expect(getJson).toHaveBeenCalledWith('/appearance')
+    expect(putJson).toHaveBeenCalledWith('/appearance', kept)
+  })
+
+  it('restores the standard look and reads it back', async () => {
+    const deleteRequest = vi.fn(async () => undefined)
+    const getJson = vi.fn(async () => kept)
+    const backend = createHttpBackend({ getJson, delete: deleteRequest } as unknown as HttpClient)
+
+    expect(await backend.restoreAppearance()).toBe(kept)
+
+    expect(deleteRequest).toHaveBeenCalledWith('/appearance')
+  })
+})

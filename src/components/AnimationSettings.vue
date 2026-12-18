@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import {
-  isStillBySystem,
-  isTurnedOn,
-  turnAnimation,
-  type Animation,
-} from '@/composables/animations'
+import { isStillBySystem, type Animation } from '@/composables/animations'
+import { useAppearance } from '@/composables/useAppearance'
 
 const OPTIONS: { value: Animation; label: string; description: string }[] = [
   { value: 'screens', label: 'Troca de tela', description: 'A passagem de uma tela para outra.' },
@@ -19,10 +15,11 @@ const OPTIONS: { value: Animation; label: string; description: string }[] = [
   },
 ]
 
+const { appearance, setAnimation } = useAppearance()
 const isStill = isStillBySystem()
 
 function toggle(animation: Animation, event: Event) {
-  turnAnimation(animation, (event.target as HTMLInputElement).checked)
+  setAnimation(animation, (event.target as HTMLInputElement).checked)
 }
 </script>
 
@@ -43,7 +40,7 @@ function toggle(animation: Animation, event: Event) {
             <input
               type="checkbox"
               :value="option.value"
-              :checked="!isStill && isTurnedOn(option.value)"
+              :checked="!isStill && !appearance.stillAnimations.includes(option.value)"
               :disabled="isStill"
               @change="toggle(option.value, $event)"
             />

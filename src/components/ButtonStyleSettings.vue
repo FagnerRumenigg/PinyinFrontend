@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useButtonStyle } from '@/composables/useButtonStyle'
+import { useAppearance } from '@/composables/useAppearance'
 import type { ButtonStyle } from '@/types/buttonStyle'
 
-const { style, choose } = useButtonStyle()
+const { appearance, update } = useAppearance()
 
 const OPTIONS: { value: ButtonStyle; label: string; description: string }[] = [
   { value: 'text', label: 'Texto', description: 'Cada botão mostra o nome.' },
@@ -27,8 +27,8 @@ const OPTIONS: { value: ButtonStyle; label: string; description: string }[] = [
               type="radio"
               name="button-style"
               :value="option.value"
-              :checked="style === option.value"
-              @change="choose(option.value)"
+              :checked="appearance.buttonStyle === option.value"
+              @change="update({ buttonStyle: option.value })"
             />
             <span>
               {{ option.label }}
