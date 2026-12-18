@@ -12,7 +12,14 @@
   --text-body: 1.0625rem;
   --text-large: 1.25rem;
   --text-title: 1.5625rem;
-  --text-display: 2.25rem;
+  --text-display: 2.75rem;
+}
+
+/* The typefaces of the app: one for the titles and one for the text; the person can change them */
+:root {
+  --font-title: 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', Cambria, Georgia, serif;
 }
 
 /* A button or a field stands out from what it is on: the page, or a card over it */
@@ -35,7 +42,7 @@ dialog {
 :root[data-look='wood'] body {
   background-image: radial-gradient(
     1200px 600px at 60% -10%,
-    color-mix(in srgb, var(--color-wood-light) 14%, transparent),
+    color-mix(in srgb, var(--color-frame-light) 14%, transparent),
     transparent
   );
   background-attachment: fixed;
@@ -44,11 +51,7 @@ dialog {
 body {
   background: var(--color-background);
   color: var(--color-text);
-  font:
-    var(--text-body) / 1.45 'Source Serif 4 Variable',
-    Cambria,
-    Georgia,
-    serif;
+  font: var(--text-body) / 1.45 var(--font-body);
 }
 
 button,
@@ -95,17 +98,29 @@ input::placeholder {
   outline-offset: 2px;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+}
+
 h1 {
   font-size: var(--text-display);
-  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
 }
 
 h2 {
   font-size: var(--text-title);
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
 
 h3 {
   font-size: var(--text-large);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 small {
@@ -257,7 +272,7 @@ textarea {
 .tabs a[aria-current] {
   background: var(--color-choice);
   box-shadow:
-    inset 0 -2px 0 var(--color-emphasis),
+    inset 0 -2px 0 var(--color-choice-mark),
     0 1px 4px rgb(0 0 0 / 22%);
   color: var(--color-choice-text);
   font-weight: 700;

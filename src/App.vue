@@ -2,8 +2,8 @@
 import { RouterView, useRoute } from 'vue-router'
 
 import AppHeader from '@/components/AppHeader.vue'
+import AppMasthead from '@/components/AppMasthead.vue'
 import AppNotice from '@/components/AppNotice.vue'
-import AppSidebar from '@/components/AppSidebar.vue'
 import StartupFailure from '@/components/StartupFailure.vue'
 import UpdateBanner from '@/components/UpdateBanner.vue'
 import WelcomeTour from '@/components/WelcomeTour.vue'
@@ -22,7 +22,7 @@ check()
   <p v-if="status === 'checking'" class="opening" role="status">Abrindo sua biblioteca…</p>
   <StartupFailure v-else-if="status === 'unavailable'" @retry="check" />
   <div v-else class="app">
-    <AppSidebar />
+    <AppMasthead />
     <WelcomeTour />
     <div class="content">
       <AppHeader />
@@ -42,17 +42,16 @@ check()
 }
 
 .app {
-  display: grid;
-  grid-template-columns: 250px 1fr;
   min-height: 100vh;
 }
 
 .content {
-  min-width: 0;
-  padding: 18px 40px 40px;
+  max-width: 1540px;
+  margin: 0 auto;
+  padding: 20px 38px 48px;
 }
 
 main {
-  margin-top: 36px;
+  margin-top: 20px;
 }
 </style>

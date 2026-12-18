@@ -80,8 +80,8 @@ async function step(event: KeyboardEvent, id: number, direction: number) {
   background: repeating-linear-gradient(
     to bottom,
     transparent 0 var(--plank-top),
-    var(--color-wood-light) var(--plank-top) calc(var(--plank-top) + 4px),
-    var(--color-wood) calc(var(--plank-top) + 4px) calc(var(--plank-top) + 15px),
+    color-mix(in srgb, var(--color-plank) 70%, white) var(--plank-top) calc(var(--plank-top) + 4px),
+    var(--color-plank) calc(var(--plank-top) + 4px) calc(var(--plank-top) + 15px),
     var(--color-plank-edge) calc(var(--plank-top) + 15px) calc(var(--plank-top) + 18px),
     rgb(0 0 0 / 18%) calc(var(--plank-top) + 18px) calc(var(--plank-top) + 24px),
     transparent calc(var(--plank-top) + 24px) var(--shelf-row)

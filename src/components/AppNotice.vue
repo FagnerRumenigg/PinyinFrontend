@@ -26,8 +26,10 @@ watch(() => route.name, dismiss)
   gap: 14px;
   margin-top: 18px;
   padding: 10px 18px;
-  border: 2px solid var(--color-emphasis);
-  border-radius: 10px;
-  background: var(--color-surface);
+  border-left: 5px solid var(--color-choice-mark);
+  border-radius: var(--radius-surface);
+  background: var(--color-masthead);
+  box-shadow: var(--shadow);
+  color: var(--color-masthead-text);
 }
 </style>

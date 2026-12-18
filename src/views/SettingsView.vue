@@ -12,8 +12,9 @@ const { preference, choose } = useTheme()
 const { look, choose: chooseLook } = useLook()
 
 const looks: { value: Look; label: string; description: string }[] = [
+  { value: 'lavender', label: 'Lavanda', description: 'Azul-marinho, lilás e marfim.' },
   { value: 'wood', label: 'Madeira e papel', description: 'Madeira e tons quentes.' },
-  { value: 'painted', label: 'Estante pintada', description: 'Estante verde-azulada e latão.' },
+  { value: 'painted', label: 'Estante pintada', description: 'Verde-azulado e latão.' },
 ]
 
 const options: { value: ThemePreference; label: string; description: string }[] = [
@@ -132,29 +133,47 @@ small {
 }
 
 /* Miniatures show each choice, so they do not follow the current one */
+.preview.lavender {
+  background:
+    linear-gradient(#22223b 22%, transparent 22%),
+    linear-gradient(#f2e9e4 58%, #c9ada7 58% 64%, #4a4e69 64% 76%, #f2e9e4 76%);
+}
+
 .preview.wood {
   background:
-    linear-gradient(90deg, #3a2a1e 25%, transparent 25%),
+    linear-gradient(#3a2a1e 22%, transparent 22%),
     linear-gradient(#f3ecdf 58%, #b57c48 58% 64%, #8b5a32 64% 76%, #f3ecdf 76%);
 }
 
 .preview.painted {
   background:
-    linear-gradient(90deg, #1d3a3c 25%, transparent 25%),
+    linear-gradient(#1d3a3c 22%, transparent 22%),
     linear-gradient(#efe5d3 58%, #43807b 58% 70%, #e2a93b 70% 76%, #efe5d3 76%);
 }
 
 /* The themes are shown with the colors of the chosen style */
 .preview.system {
-  background: linear-gradient(135deg, #f3ecdf 50%, #1b1511 50%);
+  background: linear-gradient(135deg, #f2e9e4 50%, #22223b 50%);
 }
 
 .preview.light {
-  background: linear-gradient(90deg, #3a2a1e 25%, #f3ecdf 25%);
+  background: linear-gradient(#22223b 22%, #f2e9e4 22%);
 }
 
 .preview.dark {
-  background: linear-gradient(90deg, #130f0c 25%, #1b1511 25%);
+  background: linear-gradient(#1c1c30 22%, #22223b 22%);
+}
+
+:root[data-look='wood'] .preview.system {
+  background: linear-gradient(135deg, #f3ecdf 50%, #1b1511 50%);
+}
+
+:root[data-look='wood'] .preview.light {
+  background: linear-gradient(#3a2a1e 22%, #f3ecdf 22%);
+}
+
+:root[data-look='wood'] .preview.dark {
+  background: linear-gradient(#130f0c 22%, #1b1511 22%);
 }
 
 :root[data-look='painted'] .preview.system {
@@ -162,10 +181,10 @@ small {
 }
 
 :root[data-look='painted'] .preview.light {
-  background: linear-gradient(90deg, #1d3a3c 25%, #efe5d3 25%);
+  background: linear-gradient(#1d3a3c 22%, #efe5d3 22%);
 }
 
 :root[data-look='painted'] .preview.dark {
-  background: linear-gradient(90deg, #0a1315 25%, #0f1b1d 25%);
+  background: linear-gradient(#0a1315 22%, #0f1b1d 22%);
 }
 </style>

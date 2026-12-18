@@ -1,43 +1,101 @@
 /* Approved palettes: docs/Paletas-aprovadas.md */
 
-/* Wood and paper, the standard style */
+/* Lavender and ivory, the standard style; the design of the library comes with it */
 :root {
   color-scheme: light;
+  --color-background: #f2e9e4;
+  --color-surface: #fcfaf8;
+  /* The bar at the top, with the menu */
+  --color-masthead: #22223b;
+  --color-masthead-text: #f2e9e4;
+  --color-masthead-current: #4a4e69;
+  --color-masthead-current-text: #fffefa;
+  --color-text: #22223b;
+  --color-text-muted: #615d6a;
+  --color-primary: #4a4e69;
+  --color-on-primary: #fffefa;
+  --color-accent: #4a4e69;
+  /* Marks the chosen option */
+  --color-emphasis: #4a4e69;
+  --color-choice: #4a4e69;
+  --color-choice-text: #fffefa;
+  /* The strip under the chosen option; it stands out from the choice itself */
+  --color-choice-mark: #c9ada7;
+  --color-error: #9b3a30;
+  --color-line: rgb(34 34 59 / 18%);
+  /* The frame of a bookcase and the bar with its name */
+  --color-frame: #4a4e69;
+  --color-frame-light: #5c607a;
+  --color-frame-dark: #373b54;
+  --color-frame-text: #fffefa;
+  /* Where the books stand, and the side of each shelf with its name */
+  --color-shelf-back: #fcfaf8;
+  --color-shelf-side: #f8f4f1;
+  /* The plank under the books and the front of it */
+  --color-plank: #c9ada7;
+  --color-plank-edge: #a98b84;
+  --shadow: 0 1px 2px rgb(34 34 59 / 12%), 0 4px 10px rgb(34 34 59 / 10%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: #22223b;
+  --color-surface: #303149;
+  --color-masthead: #1c1c30;
+  --color-masthead-current: #4a4e69;
+  --color-text: #f2e9e4;
+  --color-text-muted: #d4c7d0;
+  --color-primary: #5c607a;
+  --color-on-primary: #fffefa;
+  --color-accent: #c9ada7;
+  --color-emphasis: #c9ada7;
+  --color-choice: #4a4e69;
+  --color-choice-text: #fffefa;
+  --color-error: #f0b4ab;
+  --color-line: rgb(242 233 228 / 16%);
+  --color-frame-dark: #34364f;
+  --color-shelf-back: #4b4353;
+  --color-shelf-side: #303149;
+  --color-plank: #a58f94;
+  --color-plank-edge: #7a6d78;
+  --shadow: 0 4px 10px rgb(0 0 0 / 40%);
+}
+
+/* Wood and paper */
+:root[data-look='wood'] {
   --color-background: #f3ecdf;
   --color-surface: #fdf9f1;
-  --color-sidebar: #3a2a1e;
-  --color-sidebar-text: #f3e9da;
-  --color-sidebar-current: #5a4535;
-  --color-sidebar-current-text: #fff8ef;
+  --color-masthead: #3a2a1e;
+  --color-masthead-text: #f3e9da;
+  --color-masthead-current: #5a4535;
+  --color-masthead-current-text: #fff8ef;
   --color-text: #2a2018;
   --color-text-muted: #665646;
   --color-primary: #a84c24;
   --color-on-primary: #fff8ef;
   --color-accent: #8a4a22;
-  /* Marks the chosen option */
   --color-emphasis: #a84c24;
   --color-choice: #fdf9f1;
   --color-choice-text: #2a2018;
+  --color-choice-mark: var(--color-emphasis);
   --color-error: #8f1d14;
   --color-line: rgb(90 60 30 / 18%);
-  --color-wood: #8b5a32;
-  --color-wood-light: #b57c48;
-  --color-wood-dark: #5f3b1f;
-  /* The boards at the back of a bookcase; its plate and marks have their own colors */
-  --color-shelf-back: #8a5a32;
-  --color-shelf-text: #f6ead8;
-  --color-shelf-accent: #ffeab8;
-  /* The front of each plank */
-  --color-plank-edge: var(--color-wood-dark);
+  --color-frame: #8b5a32;
+  --color-frame-light: #b57c48;
+  --color-frame-dark: #5f3b1f;
+  --color-frame-text: #fff8ef;
+  --color-shelf-back: #f8f0e3;
+  --color-shelf-side: #fdf9f1;
+  --color-plank: #c9955f;
+  --color-plank-edge: #8b5a32;
   --shadow: 0 1px 2px rgb(70 45 20 / 14%), 0 4px 10px rgb(70 45 20 / 12%);
 }
 
-:root[data-theme='dark'] {
-  color-scheme: dark;
+:root[data-look='wood'][data-theme='dark'] {
   --color-background: #1b1511;
   --color-surface: #2a211a;
-  --color-sidebar: #130f0c;
-  --color-sidebar-current: #35281f;
+  --color-masthead: #130f0c;
+  --color-masthead-current: #35281f;
   --color-text: #f1e7da;
   --color-text-muted: #bfab95;
   --color-primary: #e38f58;
@@ -48,10 +106,13 @@
   --color-choice-text: #f1e7da;
   --color-error: #ff9d92;
   --color-line: rgb(255 220 180 / 16%);
-  --color-wood: #6b4327;
-  --color-wood-light: #8c5c36;
-  --color-wood-dark: #45291a;
-  --color-shelf-back: #4e3522;
+  --color-frame: #6b4327;
+  --color-frame-light: #8c5c36;
+  --color-frame-dark: #45291a;
+  --color-shelf-back: #3a2d22;
+  --color-shelf-side: #2a211a;
+  --color-plank: #8c5c36;
+  --color-plank-edge: #5f3b1f;
   --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }
 
@@ -59,10 +120,10 @@
 :root[data-look='painted'] {
   --color-background: #efe5d3;
   --color-surface: #fffaf0;
-  --color-sidebar: #1d3a3c;
-  --color-sidebar-text: #f4ecdc;
-  --color-sidebar-current: #e2a93b;
-  --color-sidebar-current-text: #2b1c00;
+  --color-masthead: #1d3a3c;
+  --color-masthead-text: #f4ecdc;
+  --color-masthead-current: #e2a93b;
+  --color-masthead-current-text: #2b1c00;
   --color-text: #1f2f2e;
   --color-text-muted: #4b5e5f;
   --color-primary: #e2a93b;
@@ -71,30 +132,42 @@
   --color-emphasis: #7a5200;
   --color-choice: #e2a93b;
   --color-choice-text: #2b1c00;
+  --color-choice-mark: var(--color-emphasis);
+  --color-error: #8f1d14;
   --color-line: rgb(30 60 60 / 18%);
-  --color-wood: #2f5d5a;
-  --color-wood-light: #43807b;
-  --color-wood-dark: #1f4341;
-  --color-shelf-back: #4f8b86;
-  --color-shelf-accent: #f2cd7a;
-  --color-plank-edge: #d9ab55;
+  --color-frame: #2f5d5a;
+  --color-frame-light: #43807b;
+  --color-frame-dark: #1f4341;
+  --color-frame-text: #f6ead8;
+  --color-shelf-back: #f7efdd;
+  --color-shelf-side: #fffaf0;
+  --color-plank: #e2a93b;
+  --color-plank-edge: #b9852a;
   --shadow: 0 2px 0 rgb(30 60 60 / 12%), 0 4px 10px rgb(30 60 60 / 14%);
 }
 
 :root[data-look='painted'][data-theme='dark'] {
   --color-background: #0f1b1d;
   --color-surface: #1b2d2f;
-  --color-sidebar: #0a1315;
+  --color-masthead: #0a1315;
+  --color-masthead-current: #e9b853;
+  --color-masthead-current-text: #2b1c00;
   --color-text: #efe7d6;
   --color-text-muted: #a8b6b1;
   --color-primary: #e9b853;
+  --color-on-primary: #2b1c00;
   --color-accent: #e9b853;
   --color-emphasis: #e9b853;
   --color-choice: #e9b853;
+  --color-choice-text: #2b1c00;
+  --color-error: #ff9d92;
   --color-line: rgb(233 184 83 / 24%);
-  --color-wood: #2a504e;
-  --color-wood-light: #3b6e6a;
-  --color-wood-dark: #1a3635;
-  --color-shelf-back: #2c5653;
+  --color-frame: #2a504e;
+  --color-frame-light: #3b6e6a;
+  --color-frame-dark: #1a3635;
+  --color-shelf-back: #1f3638;
+  --color-shelf-side: #1b2d2f;
+  --color-plank: #e9b853;
+  --color-plank-edge: #b9923a;
   --shadow: 0 4px 10px rgb(0 0 0 / 45%);
 }

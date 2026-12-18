@@ -147,8 +147,9 @@ function finishDelete() {
 
     <div ref="cabinet" class="cabinet">
       <div v-for="row in shelf.rows" :key="row.id" class="level">
-        <div class="level-bar">
-          <h3>{{ rowLabel(row) }} · {{ copyCountLabel(row.copies.length) }}</h3>
+        <div class="side">
+          <h3>{{ rowLabel(row) }}</h3>
+          <p class="count">{{ copyCountLabel(row.copies.length) }}</p>
           <ActionMenu :label="`Ações da ${rowReference(row)}`">
             <button type="button" @click="placeBooks(row.id)">Adicionar livros</button>
             <button type="button" @click="renamedRow = row">Nomear prateleira</button>
@@ -220,11 +221,23 @@ function finishDelete() {
 </template>
 
 <style scoped>
+/* The bar with the name of the bookcase, over the frame that holds the levels */
 .heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
+  padding: 14px 22px;
+  border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+  background: linear-gradient(
+    104deg,
+    var(--color-frame),
+    var(--color-frame-light) 46%,
+    var(--color-frame)
+  );
+  color: var(--color-frame-text);
+  /* On the bar the focus is marked with the color of its text */
+  --color-accent: var(--color-frame-text);
 }
 
 .about {
@@ -237,144 +250,81 @@ h2 {
   line-height: 1.2;
 }
 
-/* The grain of the wood: long dark streaks along the board, as a picture drawn by the browser */
-.cabinet,
-.level {
-  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.45' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0 0.02 0 0 0 2.4 -0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --grain-strength: 1;
-
-  position: relative;
-  isolation: isolate;
+.about p {
+  font-size: var(--text-small);
 }
 
-/* In the dark the same streaks look rougher: they are softer */
-:root[data-theme='dark'] .cabinet,
-:root[data-theme='dark'] .level {
-  --grain-strength: 0.4;
-}
-
-/* Over the colour, under what is inside */
-.cabinet::before,
-.level::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--wood-grain);
-  opacity: var(--grain-strength);
-  pointer-events: none;
-}
-
-/* The piece of furniture: two sides and a top around the levels */
+/* The frame: a thin edge around the levels, which are apart from each other */
 .cabinet {
-  margin-top: 14px;
-  padding: 20px 20px 4px;
-  border-radius: 14px 14px 4px 4px;
-  background: linear-gradient(
-    var(--color-wood-light),
-    var(--color-wood) 35%,
-    var(--color-wood-dark)
-  );
-  /* Below only: the sides of the track would cut a wider shadow */
-  box-shadow: 0 14px 14px -10px rgb(0 0 0 / 40%);
-}
-
-/* The back is darker than the frame: the corners are the darkest, where the boards meet */
-.level {
-  --corner: rgb(0 0 0 / var(--corner-strength, 70%));
-
-  background:
-    radial-gradient(ellipse 55% 85% at 0 0, var(--corner), transparent 75%),
-    radial-gradient(ellipse 55% 85% at 100% 0, var(--corner), transparent 75%),
-    radial-gradient(ellipse 55% 85% at 0 100%, var(--corner), transparent 75%),
-    radial-gradient(ellipse 55% 85% at 100% 100%, var(--corner), transparent 75%),
-    linear-gradient(var(--color-shelf-back), color-mix(in srgb, var(--color-shelf-back) 80%, black));
-  box-shadow:
-    inset 0 30px 30px -8px rgb(0 0 0 / 65%),
-    inset 0 -22px 24px -10px rgb(0 0 0 / 45%),
-    inset 40px 0 30px -14px rgb(0 0 0 / 60%),
-    inset -40px 0 30px -14px rgb(0 0 0 / 60%);
-}
-
-/* In the dark and in the painted look the same shadow would turn into a black stain */
-:root[data-theme='dark'] .level,
-:root[data-look='painted'] .level {
-  --corner-strength: 50%;
-}
-
-.level:first-child {
-  border-radius: 8px 8px 0 0;
-}
-
-/* On the wood of the back, the focus is marked with a light color */
-.level-bar :deep(.toggle) {
-  --color-accent: var(--color-shelf-accent);
-}
-
-/* The name of the level and its menu stay above the books, never over them */
-.level-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px 0;
-}
-
-/* The name is on a label, not written on the wood */
-h3 {
-  min-width: 0;
-  padding: 3px 16px;
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  display: grid;
+  gap: 6px;
+  padding: 0 6px 6px;
+  border-radius: 0 0 var(--radius-surface) var(--radius-surface);
+  background: var(--color-frame);
   box-shadow: var(--shadow);
-  color: var(--color-text);
+}
+
+/* Each level has its name at the side and the books on a light back, over the plank */
+.level {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  min-width: 0;
+  background: linear-gradient(
+    155deg,
+    var(--color-shelf-back),
+    color-mix(in srgb, var(--color-shelf-back) 88%, var(--color-plank))
+  );
+  box-shadow: inset 0 10px 17px -15px rgb(60 40 50 / 60%);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 16px 14px;
+  border-right: 1px solid var(--color-line);
+  background: var(--color-shelf-side);
+}
+
+/* The name is the title of the level, not a label over it */
+h3 {
+  max-width: 100%;
+  font-size: var(--text-title);
+  line-height: 1.1;
   overflow-wrap: anywhere;
-  font-size: var(--text-body);
-  font-weight: 700;
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
+.side :deep(.menu) {
+  margin-top: auto;
 }
 
 .add-row {
   margin-top: 16px;
 }
 
-/* Painted: the name is on a brass plate, on the top of the bookcase itself */
-:root[data-look='painted'] .heading {
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  padding: 14px 16px 4px;
-  border-top: 12px solid var(--color-wood-light);
-  border-radius: 8px 8px 0 0;
-  background: var(--color-wood);
-  color: var(--color-shelf-text);
-  --color-accent: var(--color-shelf-accent);
-}
+/* A narrow window: the name goes above the books, on a line of its own */
+@media (max-width: 860px) {
+  .level {
+    grid-template-columns: 1fr;
+  }
 
-:root[data-look='painted'] .about {
-  grid-column: 2;
-  text-align: center;
-}
+  .side {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
 
-:root[data-look='painted'] h2 {
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: 2px 30px;
-  border-radius: 4px;
-  background: linear-gradient(#f3d58a, #d2a03a);
-  box-shadow: 0 2px 4px rgb(0 0 0 / 35%);
-  color: #3a2700;
-}
-
-:root[data-look='painted'] .cabinet,
-:root[data-look='painted'] .level {
-  /* Paint, not wood: the grain is barely there */
-  --grain-strength: 0.16;
-}
-
-:root[data-look='painted'] .cabinet {
-  margin-top: 0;
-  padding-bottom: 16px;
-  border-radius: 0 0 10px 10px;
-  background: linear-gradient(var(--color-wood), var(--color-wood-dark));
+  .side :deep(.menu) {
+    margin: 0 0 0 auto;
+  }
 }
 </style>

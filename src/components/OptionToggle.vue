@@ -87,7 +87,7 @@ function choose(value: Value) {
 .choice[aria-pressed='true'] {
   background: var(--color-choice);
   box-shadow:
-    inset 0 -2px 0 var(--color-emphasis),
+    inset 0 -2px 0 var(--color-choice-mark),
     0 1px 4px rgb(0 0 0 / 28%);
   color: var(--color-choice-text);
   font-weight: 700;

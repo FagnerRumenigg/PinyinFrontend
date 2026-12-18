@@ -6,7 +6,7 @@ const STORAGE_KEY = 'look'
 
 function storedLook(): Look {
   const stored = localStorage.getItem(STORAGE_KEY)
-  return LOOKS.find((look) => look === stored) ?? 'wood'
+  return LOOKS.find((look) => look === stored) ?? 'lavender'
 }
 
 function createLook() {

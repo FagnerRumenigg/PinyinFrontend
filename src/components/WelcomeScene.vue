@@ -100,9 +100,9 @@ const SPINES = [
 
 .plank {
   height: 16px;
-  border-top: 4px solid var(--color-wood-light);
+  border-top: 4px solid var(--color-frame-light);
   border-radius: 3px;
-  background: var(--color-wood);
+  background: var(--color-frame);
   box-shadow: 0 8px 12px rgb(0 0 0 / 22%);
 }
 

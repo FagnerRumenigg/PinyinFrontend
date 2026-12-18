@@ -10,6 +10,7 @@ import ListPagination from '@/components/ListPagination.vue'
 import LoanTable from '@/components/LoanTable.vue'
 import ReturnCopyDialog from '@/components/ReturnCopyDialog.vue'
 import { OUTCOME_LABELS, OUTCOMES, STATUS_LABELS, STATUSES } from '@/composables/loanLabels'
+import { useMenuCounts } from '@/composables/useMenuCounts'
 import { useNotice } from '@/composables/useNotice'
 import { usePagedList } from '@/composables/usePagedList'
 import { useTypedTerm } from '@/composables/useTypedTerm'
@@ -21,6 +22,7 @@ const PAGE_SIZE = 10
 const route = useRoute()
 const router = useRouter()
 const { notify } = useNotice()
+const { refresh: refreshMenu } = useMenuCounts()
 
 const filters = computed(() => loanFilters(route.query))
 const { items, total, totalPages, isLoading, errorMessage, load } = usePagedList(
@@ -85,7 +87,7 @@ async function finishReturn() {
   const title = returning.value?.copy.title
   returning.value = null
   notify(`Devolução de “${title}” registrada.`)
-  await Promise.all([reload(), countOpen()])
+  await Promise.all([reload(), countOpen(), refreshMenu()])
 }
 
 watch(

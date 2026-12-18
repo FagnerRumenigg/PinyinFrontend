@@ -32,12 +32,13 @@ const { text, searchNow, searchAfterPause } = useHeaderSearch()
 <style scoped>
 header {
   display: flex;
-  gap: 16px;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .search {
   display: flex;
-  flex: 1;
+  flex: 0 1 520px;
   align-items: stretch;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);

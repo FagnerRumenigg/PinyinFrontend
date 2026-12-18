@@ -37,6 +37,8 @@ dialog {
   margin: auto;
   padding: 28px;
   border: 1px solid var(--color-line);
+  /* A band of color on top, like the ribbon of a catalog card */
+  border-top: 6px solid var(--color-primary);
   border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
