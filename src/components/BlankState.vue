@@ -28,7 +28,7 @@
   gap: 10px;
   height: 120px;
   padding: 0 30px;
-  border-bottom: 10px solid var(--color-wood);
+  border-bottom: 10px solid var(--color-frame);
   border-radius: 3px;
 }
 

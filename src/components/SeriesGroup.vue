@@ -31,7 +31,7 @@ defineProps<{ series: string; copies: CopySummary[] }>()
   width: 8px;
   height: calc(var(--cover-width) * 1.5);
   border-radius: 3px;
-  background: var(--color-wood);
+  background: var(--color-frame);
 }
 
 .series::before {

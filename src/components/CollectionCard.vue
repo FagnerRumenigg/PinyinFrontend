@@ -75,7 +75,7 @@ defineEmits<{ edit: []; delete: [] }>()
   gap: 18px;
   height: 154px;
   margin-bottom: 12px;
-  border-bottom: 10px solid var(--color-wood);
+  border-bottom: 10px solid var(--color-frame);
   border-radius: 3px;
 }
 

@@ -42,7 +42,7 @@ dialog {
 :root[data-look='wood'] body {
   background-image: radial-gradient(
     1200px 600px at 60% -10%,
-    color-mix(in srgb, var(--color-wood-light) 14%, transparent),
+    color-mix(in srgb, var(--color-frame-light) 14%, transparent),
     transparent
   );
   background-attachment: fixed;
