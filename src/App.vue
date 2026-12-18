@@ -48,10 +48,10 @@ check()
 .content {
   max-width: 1540px;
   margin: 0 auto;
-  padding: 24px 38px 48px;
+  padding: 20px 38px 48px;
 }
 
 main {
-  margin-top: 28px;
+  margin-top: 20px;
 }
 </style>
