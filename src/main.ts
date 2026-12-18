@@ -6,18 +6,16 @@ import './assets/base.css'
 import './assets/motion.css'
 
 import App from './App.vue'
-import { useButtonStyle } from './composables/useButtonStyle'
-import { useLook } from './composables/useLook'
-import { useTheme } from './composables/useTheme'
+import { useAppearance } from './composables/useAppearance'
 import { installDesktop } from './desktop/installDesktop'
 import router from './router'
 
 installDesktop()
 
-// Applied before mounting so the window does not flash the wrong theme
-useTheme()
-useLook()
-useButtonStyle()
+// The copy of the look is applied before mounting so the window does not flash the wrong colors;
+// then the service says what is kept
+const { load: loadAppearance } = useAppearance()
+void loadAppearance()
 
 const app = createApp(App)
 
