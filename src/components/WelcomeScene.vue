@@ -117,7 +117,7 @@ const SPINES = [
 .tags span {
   padding: 4px 14px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 
@@ -132,7 +132,7 @@ const SPINES = [
   translate: -50%;
   white-space: nowrap;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
 }
 </style>

@@ -37,7 +37,7 @@ dialog {
   margin: auto;
   padding: 28px;
   border: 1px solid var(--color-line);
-  border-radius: 20px;
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: 0 24px 60px rgb(0 0 0 / 40%);
   color: var(--color-text);

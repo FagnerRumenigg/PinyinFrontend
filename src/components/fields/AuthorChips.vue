@@ -109,7 +109,7 @@ function press(event: KeyboardEvent) {
   min-height: 48px;
   padding: 6px 10px;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-button);
   box-shadow: var(--shadow);
   cursor: text;
@@ -139,7 +139,7 @@ function press(event: KeyboardEvent) {
   gap: 2px;
   padding: 3px 4px 3px 12px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
   font-weight: 700;
 }

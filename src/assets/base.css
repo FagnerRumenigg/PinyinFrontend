@@ -19,6 +19,9 @@
 :root {
   --color-button: var(--color-surface);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Square corners, like the edge of a book */
+  --radius-control: 4px;
+  --radius-surface: 8px;
 }
 
 .card,
@@ -57,7 +60,7 @@ textarea {
 select {
   padding: 9px 14px;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background-color: var(--color-button);
   cursor: pointer;
 }
@@ -116,7 +119,7 @@ small {
   margin-top: 28px;
   padding: 28px;
   border: 1px solid var(--color-line);
-  border-radius: 18px;
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: var(--shadow);
 }
@@ -142,7 +145,7 @@ textarea {
   width: 100%;
   padding: 11px 16px;
   border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-button);
   box-shadow: var(--shadow);
   font: inherit;
@@ -171,7 +174,7 @@ textarea {
   min-height: 44px;
   padding: 9px 22px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-button);
   box-shadow: var(--shadow);
   color: var(--color-text);
@@ -225,13 +228,13 @@ textarea {
   width: fit-content;
   margin-top: 22px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
 .tabs a {
   padding: 7px 24px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -275,7 +278,7 @@ textarea {
   margin-bottom: 14px;
   padding: 8px 18px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow);
   color: var(--color-text);

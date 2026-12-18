@@ -375,7 +375,7 @@ load()
   align-items: center;
   gap: 8px;
   padding: 4px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 

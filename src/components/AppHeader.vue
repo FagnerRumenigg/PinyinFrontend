@@ -40,7 +40,7 @@ header {
   gap: 12px;
   padding: 11px 20px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow);
 }

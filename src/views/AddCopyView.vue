@@ -236,7 +236,7 @@ async function addAndStartAnother() {
   margin-top: 12px;
   padding: 3px 16px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .saved {

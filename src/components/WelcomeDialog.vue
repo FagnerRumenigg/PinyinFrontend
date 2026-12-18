@@ -108,7 +108,7 @@ dialog {
   padding: 0;
   overflow-x: hidden;
   border: 1px solid var(--color-line);
-  border-radius: 18px;
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   color: var(--color-text);
   animation: rise 260ms cubic-bezier(0.23, 1, 0.32, 1);

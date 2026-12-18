@@ -58,7 +58,7 @@ function closeWhenLeft(event: FocusEvent) {
   min-width: 190px;
   padding: 6px;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
   /* The menu keeps its own color inside a bookcase, where the text is light */
@@ -69,7 +69,7 @@ function closeWhenLeft(event: FocusEvent) {
 .actions :slotted(button) {
   padding: 10px 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
   text-align: left;
   cursor: pointer;

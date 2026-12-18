@@ -60,7 +60,7 @@ function choose(value: Value) {
   flex-wrap: wrap;
   gap: 2px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
@@ -70,7 +70,7 @@ function choose(value: Value) {
   gap: 8px;
   padding: 6px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: transparent;
   cursor: pointer;
 }

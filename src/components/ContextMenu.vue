@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
   min-width: 220px;
   padding: 6px;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: var(--color-surface);
   box-shadow: 0 16px 40px rgb(0 0 0 / 35%);
   color: var(--color-text);
@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 .context-menu :slotted(button) {
   padding: 9px 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text);
   font: inherit;
