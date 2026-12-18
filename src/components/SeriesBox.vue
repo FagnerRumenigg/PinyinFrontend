@@ -66,15 +66,18 @@ const label = computed(() =>
   list-style: none;
 }
 
-/* As wide as the books, never wider because of a long name */
+/* As wide as the books, or as the name when it is longer, up to a limit; past it, the name goes on to the next line */
 .box-label {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  width: 0;
+  width: max-content;
   min-width: 100%;
-  height: 36px;
+  max-width: 280px;
+  /* A name that takes more lines makes the box grow upwards */
+  min-height: 36px;
+  padding-block: 2px;
   color: var(--color-text-muted);
   font-size: var(--text-small);
   font-weight: 700;
@@ -88,9 +91,7 @@ const label = computed(() =>
   left: 12px;
   max-width: 100%;
   padding: 0 6px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .edition-name {

@@ -217,7 +217,8 @@ function pileMarker(pile: number) {
 <style scoped>
 .tray {
   --cover-width: 132px;
-  --shelf-headroom: 48px;
+  /* Room above the books for the name of a series that takes three lines under them */
+  --shelf-headroom: 64px;
   --books-height: calc(var(--cover-width) * 1.5);
   --plank-top: calc(var(--shelf-headroom) + var(--books-height));
   /* The plank goes below the books, with its front and its shadow */
