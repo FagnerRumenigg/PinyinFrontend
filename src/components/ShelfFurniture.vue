@@ -305,6 +305,15 @@ h3 {
   margin-top: auto;
 }
 
+/* The button is at the foot of the column, against the left edge: the menu opens up and to the right */
+.side :deep(.actions) {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 4px);
+  left: 0;
+  transform-origin: bottom left;
+}
+
 .add-row {
   margin-top: 16px;
 }
@@ -325,6 +334,14 @@ h3 {
 
   .side :deep(.menu) {
     margin: 0 0 0 auto;
+  }
+
+  .side :deep(.actions) {
+    top: calc(100% + 4px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+    transform-origin: top right;
   }
 }
 </style>
