@@ -14,7 +14,7 @@ defineProps<{ name?: string | null }>()
   padding: 0 10px;
   overflow: hidden;
   border: 1px solid #d9b45c;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: #fdf6e3;
   color: #6d1f14;
   font-size: var(--text-small);

@@ -139,7 +139,7 @@ td {
   display: inline-block;
   padding: 2px 14px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .warning {

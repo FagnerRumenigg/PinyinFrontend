@@ -237,7 +237,7 @@ td:last-child {
 .situation {
   padding: 2px 12px;
   overflow-wrap: normal;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 

@@ -62,7 +62,7 @@ a {
   align-items: center;
   gap: 14px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: inherit;
   text-decoration: none;
 }
@@ -75,8 +75,14 @@ a:focus-visible {
   outline-color: var(--color-sidebar-text);
 }
 
+/* The current place is marked like a bookmark: a strip on the edge and a light that fades */
 a.current {
-  background: var(--color-sidebar-current);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-sidebar-text) 14%, var(--color-sidebar-current)),
+    var(--color-sidebar-current) 70%
+  );
+  box-shadow: inset 4px 0 0 var(--color-sidebar-text);
   color: var(--color-sidebar-current-text);
   font-weight: 700;
 }

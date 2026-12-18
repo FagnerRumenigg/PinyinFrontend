@@ -251,7 +251,7 @@ a:focus-visible,
   right: 6px;
   bottom: 10px;
   padding: 1px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: #fdf6e3;
   box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
   color: #6d1f14;

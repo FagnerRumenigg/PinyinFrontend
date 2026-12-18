@@ -12,7 +12,6 @@ const { text, searchNow, searchAfterPause } = useHeaderSearch()
 <template>
   <header>
     <form class="search" role="search" @submit.prevent="searchNow">
-      <AppIcon name="search" />
       <input
         type="search"
         aria-label="Pesquisar no meu acervo"
@@ -20,6 +19,9 @@ const { text, searchNow, searchAfterPause } = useHeaderSearch()
         v-model="text"
         @input="searchAfterPause"
       />
+      <button type="submit" class="button primary" aria-label="Pesquisar">
+        <AppIcon name="search" />
+      </button>
     </form>
     <RouterLink to="/adicionar" class="button primary">
       <ButtonContent icon="plus" label="Adicionar" />
@@ -36,11 +38,9 @@ header {
 .search {
   display: flex;
   flex: 1;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 20px;
+  align-items: stretch;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow);
 }
@@ -58,7 +58,17 @@ input:focus-visible {
 input {
   flex: 1;
   min-width: 0;
+  padding: 11px 20px;
   border: 0;
   background: none;
+}
+
+/* The button is part of the field, like in the bookstores */
+.search .button {
+  min-height: 0;
+  padding: 0 18px;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%);
+  translate: none;
 }
 </style>

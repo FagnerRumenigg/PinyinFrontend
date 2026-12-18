@@ -60,7 +60,7 @@ function choose(value: Value) {
   flex-wrap: wrap;
   gap: 2px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
@@ -70,7 +70,7 @@ function choose(value: Value) {
   gap: 8px;
   padding: 6px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: transparent;
   cursor: pointer;
 }
@@ -83,10 +83,12 @@ function choose(value: Value) {
   scale: 0.97;
 }
 
-/* The chosen one is raised and bold: not told apart by color alone */
+/* The chosen one is raised, bold and underlined: not told apart by color alone */
 .choice[aria-pressed='true'] {
   background: var(--color-choice);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 28%);
+  box-shadow:
+    inset 0 -2px 0 var(--color-emphasis),
+    0 1px 4px rgb(0 0 0 / 28%);
   color: var(--color-choice-text);
   font-weight: 700;
 }

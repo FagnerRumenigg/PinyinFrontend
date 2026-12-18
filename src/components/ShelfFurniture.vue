@@ -325,7 +325,7 @@ h2 {
 h3 {
   min-width: 0;
   padding: 3px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow);
   color: var(--color-text);

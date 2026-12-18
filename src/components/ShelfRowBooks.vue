@@ -410,7 +410,7 @@ function pileMarker(pile: number) {
   left: 50%;
   padding: 4px 16px;
   transform: translateX(-50%);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow);
   color: var(--color-text-muted);

@@ -186,7 +186,7 @@ ul {
   gap: 8px;
   padding: 2px 6px 2px 14px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
 }
 
 .tags button {

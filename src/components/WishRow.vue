@@ -101,7 +101,7 @@ h2 {
 .edition {
   padding: 2px 16px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   white-space: nowrap;
 }
 
