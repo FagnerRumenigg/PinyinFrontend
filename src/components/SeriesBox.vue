@@ -18,10 +18,7 @@ const label = computed(() =>
 </script>
 
 <template>
-  <li
-    :class="isBoxed ? 'box' : 'loose'"
-    :style="isBoxed ? { '--box-color': first.fallbackCoverColor } : undefined"
-  >
+  <li :class="isBoxed ? 'box' : 'loose'">
     <ul :aria-label="label">
       <slot />
     </ul>
@@ -40,35 +37,23 @@ const label = computed(() =>
   list-style: none;
 }
 
+/* A series is not in a box: its books stand together, with a line under them and the name below */
 .box {
   flex: none;
   /* A short series still leaves room for its name */
   min-width: 132px;
   width: fit-content;
-  margin: 0 6px;
-  padding: 8px 8px 0;
-  border-radius: 6px;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(255 255 255 / 12%),
-      transparent 14px calc(100% - 14px),
-      rgb(0 0 0 / 28%)
-    ),
-    color-mix(in srgb, var(--box-color) 68%, black);
-  box-shadow:
-    8px 0 12px rgb(0 0 0 / 40%),
-    inset 0 0 0 1px rgb(255 255 255 / 16%);
+  margin: 0 8px;
   list-style: none;
 }
 
-/* Inside the box the books are only as big as they are, with no room of the shelf around */
+/* Inside the line the books are only as big as they are, with no room of the shelf around */
 .box > ul {
   --shelf-row: auto;
   --shelf-headroom: 0px;
   --spine-room: auto;
   --marker-height: 100%;
-  /* Above the book: below it is the name of the box */
+  /* Above the book: below it is the name of the series */
   --take-out-top: -28px;
 
   display: flex;
@@ -76,9 +61,8 @@ const label = computed(() =>
   flex-direction: var(--box-direction, row);
   justify-content: center;
   align-items: var(--box-align, flex-end);
-  padding: 6px 4px 0;
-  background: rgb(0 0 0 / 40%);
-  box-shadow: inset 0 8px 10px rgb(0 0 0 / 50%);
+  padding: 0 4px;
+  border-bottom: 2px solid var(--color-text-muted);
   list-style: none;
 }
 
@@ -87,14 +71,11 @@ const label = computed(() =>
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   width: 0;
   min-width: 100%;
   height: 36px;
-  margin: 4px 0;
-  border-radius: 3px;
-  background: #fdf6e3;
-  color: #3a2700;
+  color: var(--color-text-muted);
   font-size: var(--text-small);
   font-weight: 700;
   line-height: 17px;
@@ -113,6 +94,6 @@ const label = computed(() =>
 }
 
 .edition-name {
-  color: #8a2b1c;
+  color: var(--color-emphasis);
 }
 </style>
