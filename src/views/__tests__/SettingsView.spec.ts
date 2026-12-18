@@ -7,10 +7,25 @@ import SettingsView from '../SettingsView.vue'
 
 const PALETTE = ['#1F4260', '#214E32', '#1C1C1C']
 
+const STANDARD_LOOK = {
+  look: 'lavender',
+  theme: 'system',
+  buttonStyle: 'text',
+  titleFont: 'arial',
+  bodyFont: 'arial',
+  stillAnimations: [],
+  colors: { light: {}, dark: {} },
+}
+
 /** Answers with the tones in use: the ones of the last choice. */
 function stubTones() {
   let selected = ['#1F4260']
   const fetchMock = vi.fn<typeof fetch>(async (path, init) => {
+    if (String(path) === '/api/appearance') {
+      return init?.method === 'DELETE'
+        ? new Response(null, { status: 204 })
+        : new Response(JSON.stringify(STANDARD_LOOK))
+    }
     if (String(path).startsWith('/api/cover-tones/saved')) {
       return new Response(JSON.stringify({ items: [], totalElements: 0, totalPages: 0 }))
     }
@@ -29,7 +44,10 @@ describe('SettingsView', () => {
     stubTones()
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
 
   it('applies and saves the chosen theme', async () => {
     const wrapper = mount(SettingsView)
@@ -71,6 +89,69 @@ describe('SettingsView', () => {
     expect(
       mount(SettingsView).get<HTMLInputElement>('input[value="arrival"]').element.checked,
     ).toBe(false)
+  })
+
+  it('changes the fonts of the titles and of the text', async () => {
+    const wrapper = mount(SettingsView)
+    const [titles, texts] = wrapper.findAll('select')
+
+    await titles!.setValue('georgia')
+    await texts!.setValue('source-serif-4')
+
+    const style = document.documentElement.style
+    expect(style.getPropertyValue('--font-title')).toContain('Georgia')
+    expect(style.getPropertyValue('--font-body')).toContain('Source Serif 4')
+    expect(localStorage.getItem('titleFont')).toBe('georgia')
+  })
+
+  it('changes one color over the look and takes it back', async () => {
+    const wrapper = mount(SettingsView)
+
+    await wrapper.get('input[name="color-primary"]').setValue('#123456')
+
+    const changed = document.getElementById('appearance-colors')!.textContent!
+    expect(changed).toContain('--color-primary: #123456;')
+
+    await wrapper
+      .get('button[aria-label^="Voltar a cor original: Botão principal"]')
+      .trigger('click')
+
+    expect(document.getElementById('appearance-colors')!.textContent).not.toContain(
+      '--color-primary',
+    )
+  })
+
+  it('saves the look on the service a moment after the last change', async () => {
+    vi.useFakeTimers()
+    const fetchMock = stubTones()
+    const wrapper = mount(SettingsView)
+
+    await wrapper.get('input[name="color-text"]').setValue('#010203')
+    await wrapper.get('input[name="color-text"]').setValue('#010204')
+    await vi.advanceTimersByTimeAsync(500)
+
+    const saves = fetchMock.mock.calls.filter(
+      ([path, init]) => path === '/api/appearance' && init?.method === 'PUT',
+    )
+    expect(saves).toHaveLength(1)
+    // The look is shared by the tests, so the scheme in use depends on the ones before
+    const { light, dark } = JSON.parse(String(saves[0]![1]?.body)).colors
+    expect([light.text, dark.text]).toContain('#010204')
+  })
+
+  it('restores the standard look on the service', async () => {
+    const fetchMock = stubTones()
+    const wrapper = mount(SettingsView)
+    await wrapper.get('input[value="painted"]').setValue()
+
+    await wrapper.get('button.restore').trigger('click')
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/appearance',
+      expect.objectContaining({ method: 'DELETE' }),
+    )
+    expect(document.documentElement.dataset.look).toBe('lavender')
   })
 
   it('marks another tone for the covers, keeping at least one', async () => {

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import AnimationSettings from '@/components/AnimationSettings.vue'
 import ButtonStyleSettings from '@/components/ButtonStyleSettings.vue'
+import ColorSettings from '@/components/ColorSettings.vue'
 import CoverToneSettings from '@/components/CoverToneSettings.vue'
+import FontSettings from '@/components/FontSettings.vue'
+import FormStatus from '@/components/FormStatus.vue'
 import UpdateSettings from '@/components/UpdateSettings.vue'
-import { useLook } from '@/composables/useLook'
-import { useTheme } from '@/composables/useTheme'
+import { useAppearance } from '@/composables/useAppearance'
+import { useSubmission } from '@/composables/useSubmission'
 import type { Look } from '@/types/look'
 import type { ThemePreference } from '@/types/theme'
 
-const { preference, choose } = useTheme()
-const { look, choose: chooseLook } = useLook()
+const { appearance, saveFailed, update, chooseLook, restore } = useAppearance()
+const { isSaving, errorMessage, submit: restoreStandard } = useSubmission<void, void>(restore)
 
 const looks: { value: Look; label: string; description: string }[] = [
   { value: 'lavender', label: 'Lavanda', description: 'Azul-marinho, lilás e marfim.' },
@@ -27,6 +30,11 @@ const options: { value: ThemePreference; label: string; description: string }[] 
 <template>
   <h1>Configurações</h1>
 
+  <FormStatus
+    v-if="saveFailed"
+    message="O serviço não respondeu, então o visual vale só nesta janela por enquanto."
+  />
+
   <section class="card">
     <fieldset>
       <legend>Estilo</legend>
@@ -39,7 +47,7 @@ const options: { value: ThemePreference; label: string; description: string }[] 
               type="radio"
               name="look"
               :value="option.value"
-              :checked="look === option.value"
+              :checked="appearance.look === option.value"
               @change="chooseLook(option.value)"
             />
             {{ option.label }}
@@ -62,8 +70,8 @@ const options: { value: ThemePreference; label: string; description: string }[] 
               type="radio"
               name="theme"
               :value="option.value"
-              :checked="preference === option.value"
-              @change="choose(option.value)"
+              :checked="appearance.theme === option.value"
+              @change="update({ theme: option.value })"
             />
             {{ option.label }}
           </span>
@@ -73,11 +81,28 @@ const options: { value: ThemePreference; label: string; description: string }[] 
     </fieldset>
   </section>
 
+  <FontSettings />
+
+  <ColorSettings />
+
   <ButtonStyleSettings />
 
   <CoverToneSettings />
 
   <AnimationSettings />
+
+  <section class="card">
+    <fieldset>
+      <legend>Visual padrão</legend>
+      <p class="subtitle">
+        Volta o estilo, as cores, as fontes, os botões e as animações ao que o aplicativo traz.
+      </p>
+      <FormStatus :message="errorMessage" />
+      <button type="button" class="button restore" :disabled="isSaving" @click="restoreStandard()">
+        Restaurar o visual padrão
+      </button>
+    </fieldset>
+  </section>
 
   <UpdateSettings />
 </template>
